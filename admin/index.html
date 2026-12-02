@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff8fb"><link rel="icon" type="image/svg+xml" href="/assets/arabesque-navicon.svg">
-<title>Arabesque · Administração</title><link rel="stylesheet" href="/admin/admin.css?v=admin-login-gradient"><script defer src="/admin/questions.js"></script><script defer src="/admin/admin.js?v=journey-delete-one-default-collapsed"></script>
+<title>Arabesque · Administração</title><link rel="stylesheet" href="/admin/admin.css?v=kelly-password-reminder"><script defer src="/admin/questions.js"></script><script defer src="/admin/admin.js?v=kelly-password-reminder"></script>
 </head>
 <body>
 <main class="admin-shell">
@@ -26,6 +26,7 @@
 <section id="profile-password-view" class="profile-view" hidden><form id="profile-password-form" class="profile-form"><label for="profile-new-password">Nova senha</label><input id="profile-new-password" type="password" minlength="12" maxlength="200" autocomplete="new-password" required><label for="profile-confirm-password">Confirme a nova senha</label><input id="profile-confirm-password" type="password" minlength="12" maxlength="200" autocomplete="new-password" required><button class="button button-green" type="submit">Salvar nova senha</button><p class="profile-feedback" role="status"></p></form></section>
 <section id="profile-create-view" class="profile-view" hidden><form id="profile-create-form" class="profile-form"><label for="new-admin-name">Nome de perfil</label><input id="new-admin-name" name="displayName" maxlength="80" autocomplete="name" required><label for="new-admin-username">Login</label><input id="new-admin-username" name="username" maxlength="40" autocomplete="username" required><label for="new-admin-password">Senha (mínimo de 12 caracteres)</label><input id="new-admin-password" name="password" type="password" minlength="12" maxlength="200" autocomplete="new-password" required><label for="new-admin-password-confirm">Confirme a senha</label><input id="new-admin-password-confirm" type="password" minlength="12" maxlength="200" autocomplete="new-password" required><button class="button button-green" type="submit">Criar administrador</button><p class="profile-feedback" role="status"></p></form></section>
 </dialog>
+<dialog id="password-reminder-modal" class="password-reminder-modal" aria-labelledby="password-reminder-copy"><p id="password-reminder-copy">Mude sua senha até o fim do dia<br>para garantir seu acesso</p><div class="password-reminder-countdown"><svg class="password-reminder-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><output id="password-reminder-timer" aria-live="off">00:00:00</output></div><button id="password-reminder-dismiss" class="button button-green" type="button">Entendi</button></dialog>
 </main>
 <dialog id="visitors-modal" class="admin-modal">
 <header class="modal-top"><div><p class="eyebrow">ADMINISTRAÇÃO · TOP 2027</p><h1>Jornada na página</h1><p id="visitor-modal-count" class="modal-subtitle"></p></div><button class="modal-close" type="button" data-close="visitors-modal" aria-label="Fechar">×</button></header>
