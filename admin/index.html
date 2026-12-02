@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff8fb">
+<title>Arabesque · Administração</title><link rel="stylesheet" href="admin.css"><script defer src="admin.js"></script>
+</head>
+<body>
+<main class="admin-shell">
+<section id="login-view" class="login-card"><a class="brand" href="/">arabesque<span>.</span></a><p class="eyebrow">PLANO TOP 2027</p><h1>Área da Kelly</h1><p class="muted">Entre para acompanhar os visitantes e os pedidos de rematrícula.</p>
+<form id="login-form"><label for="username">Login</label><input id="username" name="username" value="Kelly" autocomplete="username" required><label for="password">Senha</label><input id="password" name="password" type="password" autocomplete="current-password" required><button class="button" type="submit">Entrar</button><p id="login-error" class="error" role="alert" hidden></p></form></section>
+<section id="dashboard-view" hidden>
+<header class="topbar"><div><a class="brand" href="/">arabesque<span>.</span></a><p class="eyebrow">ADMINISTRAÇÃO · TOP 2027</p></div><div class="top-actions"><button id="teach-open" class="button button-teach" type="button">Ensinar IA</button><button id="refresh" class="button button-light" type="button">Atualizar</button><button id="logout" class="button button-light" type="button">Sair</button></div></header>
+<div class="page-title"><div><h1>Visitantes e rematrículas</h1><p class="muted">Tempo ativo conta enquanto há interação. Dados anônimos são apagados após 90 dias.</p></div><span id="updated" class="updated"></span></div>
+<section class="metrics" id="metrics" aria-label="Resumo da campanha"></section>
+<section class="list-card"><div class="list-heading"><div><h2>Jornada na página</h2><p class="muted">Avatar branco: visita sem formulário. Azul: iniciou. Estrela: concluiu. Verde: convertido.</p></div><span id="count" class="count"></span></div><div id="visitor-list" class="visitor-list" aria-live="polite"></div></section>
+<section class="list-card knowledge-card"><div class="list-heading"><div><h2>Conhecimento da Luna</h2><p class="muted">Só os fatos publicados aqui entram nas respostas do chat público.</p></div><span id="knowledge-count" class="count"></span></div><div id="knowledge-list" class="knowledge-list" aria-live="polite"></div></section>
+<p class="privacy">A identificação usa um código criptográfico derivado do IP; o IP puro não aparece neste painel.</p><p id="dashboard-error" class="error" role="alert" hidden></p>
+</section>
+</main>
+<dialog id="teach-modal" class="teach-modal">
+<header class="teach-top"><div><a class="brand" href="/">arabesque<span>.</span></a><p class="eyebrow">ENSINAR A LUNA</p></div><button id="teach-close" class="teach-close" type="button" aria-label="Fechar">×</button></header>
+<div class="teach-content"><p id="teach-progress" class="teach-progress"></p><h1 id="teach-question"></h1><p class="teach-intro">Leia a pergunta para a bailarina e toque no microfone para gravar a resposta. Também é possível digitar.</p><label for="teach-answer">Resposta transcrita ou digitada</label><textarea id="teach-answer" maxlength="2000" placeholder="A resposta vai aparecer aqui..."></textarea><p id="teach-message" class="teach-message" role="status"></p><p class="teach-privacy">O áudio será enviado apenas para transcrição e não será guardado. A resposta vira um rascunho; a Kelly revisa e publica antes de a Luna usar no chat.</p></div>
+<footer class="teach-actions"><button id="teach-skip" class="button button-light" type="button">Pular pergunta</button><div class="teach-action-right"><button id="teach-record" class="button button-mic" type="button">🎙 Gravar resposta</button><button id="teach-again" class="button button-red" type="button" hidden>Gravar de novo</button><button id="teach-save" class="button button-green" type="button">Salvar resposta</button></div></footer>
+</dialog>
+</body></html>
