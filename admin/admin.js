@@ -282,17 +282,7 @@
     progressFill.style.width = (progressValue / 8 * 100) + '%';
     progress.append(progressFill);
 
-    const action = document.createElement('button');
-    action.type = 'button';
-    action.className = 'status-button' + (row.converted ? ' is-converted' : '');
-    action.setAttribute('aria-label', row.converted ? 'Desmarcar conversão' : 'Marcar como convertido');
-    action.setAttribute('aria-pressed', String(Boolean(row.converted)));
-    action.title = row.converted ? 'Tocar para desmarcar convertido' : 'Marcar como convertido';
-    action.innerHTML = row.converted
-      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 1-2.34-5.66L20 8"/><path d="M20 3v5h-5"/></svg>'
-      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
-    action.addEventListener('click', () => setConverted(row.id, !row.converted, action));
-    article.append(person, progress, action);
+    article.append(person, progress);
     return article;
   }
   function makeJourneyAvatar(row) {
@@ -385,23 +375,6 @@
       button.disabled = false;
     }
   });
-  async function setConverted(id, converted, button) {
-    button.disabled = true;
-    try {
-      const response = await request('/visits/' + encodeURIComponent(id), {
-        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ converted })
-      });
-      const data = await response.json().catch(() => null);
-      if (!response.ok) throw Error(data?.error || 'Não foi possível atualizar.');
-      await loadDashboard();
-      return true;
-    } catch (error) {
-      dashboardError.textContent = error.message || 'Não foi possível atualizar.';
-      dashboardError.hidden = false;
-      button.disabled = false;
-      return false;
-    }
-  }
   function openDelete(row) {
     deleteVisitId = row.id;
     if (!deleteModal.open) deleteModal.showModal();
