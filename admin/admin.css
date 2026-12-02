@@ -124,13 +124,18 @@
 .metric--gradient .metric-head,.metric--gradient.is-expanded{background:linear-gradient(110deg,#c04488,#7050c5)}
 .metric-title{display:block!important;color:#fff!important;font-size:15px!important;font-weight:750}
 .metric-head .metric-value{display:block!important;flex:none;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:#fff!important;font:700 24px/1.1 system-ui,sans-serif!important;text-align:right}
-.metric-detail{margin:0;padding:0 17px 14px;color:#fff;font-size:12px;line-height:1.5}
-.metric.is-expanded .metric-head{border-radius:14px 14px 0 0}
-.metric.is-expanded .metric-detail{border-radius:0 0 14px 14px}
 .visitor-row{background:#b83d79;color:#fff}
 @media(max-width:560px){
  .metrics-toolbar{margin-top:2px}
  .metric-head{min-height:56px;padding:11px 13px}
  .metric-head .metric-value{font-size:22px!important}
- .metric-detail{padding:0 13px 12px}
 }
+/* Single global show/hide for the metric cards; voice control sits below the transcript. */
+.metrics[hidden]{display:none!important}
+.mic-button{width:82.5px;height:82.5px;margin:24px auto 12px}
+.mic-button svg{width:35px;height:35px}
+#teach-save{display:block;width:max-content;margin:12px auto;min-height:48px;padding:12px 22px;border-radius:13px}
+#teach-save[hidden]{display:none!important}
+#teach-see-answers{display:block;width:max-content;margin:18px auto 0}
+#teach-see-answers[hidden]{display:none!important}
+@media(max-width:600px){.mic-button{width:77.5px;height:77.5px;margin:22px auto 10px}.mic-button svg{width:33px;height:33px}}

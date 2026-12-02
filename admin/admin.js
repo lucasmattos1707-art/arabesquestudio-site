@@ -24,7 +24,7 @@
   let knowledgeFacts = [];
   let remainingQuestions = [];
   let questionIndex = 0;
-  let metricsExpanded = false;
+  let metricsExpanded = true;
   let editingFact = null;
   let transcript = '';
   let hasNewTranscript = false;
@@ -101,15 +101,16 @@
     }
   }
   const metricsSpec = [
-    ['unique_visitors', 'Visitas únicas', 'pink', 'Visitantes únicos identificados por um código anônimo.'],
-    ['form_starts', 'Iniciaram', 'navy', 'Visitantes que começaram o formulário.'],
-    ['completed_forms', 'Concluídos', 'blue', 'Formulários enviados com sucesso.'],
-    ['conversions', 'Convertidos', 'green', 'Visitantes marcados como convertidos pela Kelly.'],
-    ['active_seconds', 'Tempo de interação', 'gradient', 'Tempo ativo acumulado enquanto houve interação na página.']
+    ['unique_visitors', 'Visitas únicas', 'pink'],
+    ['form_starts', 'Iniciaram', 'navy'],
+    ['completed_forms', 'Concluídos', 'blue'],
+    ['conversions', 'Convertidos', 'green'],
+    ['active_seconds', 'Tempo de interação', 'gradient']
   ];
   function renderMetrics(metrics) {
     const host = document.getElementById('metrics');
-    host.replaceChildren(...metricsSpec.map(([key, label, tone, description]) => {
+    host.hidden = !metricsExpanded;
+    host.replaceChildren(...metricsSpec.map(([key, label, tone]) => {
       const card = document.createElement('article');
       card.className = 'metric metric--' + tone;
       const head = document.createElement('div');
@@ -121,12 +122,7 @@
       value.className = 'metric-value';
       value.textContent = key === 'active_seconds' ? formatTime(metrics[key]) : Number(metrics[key] || 0).toLocaleString('pt-BR');
       head.append(title, value);
-      const detail = document.createElement('p');
-      detail.className = 'metric-detail';
-      detail.textContent = description;
-      detail.hidden = !metricsExpanded;
-      card.classList.toggle('is-expanded', metricsExpanded);
-      card.append(head, detail);
+      card.append(head);
       return card;
     }));
   }
@@ -137,8 +133,7 @@
     button.setAttribute('aria-label', metricsExpanded ? 'Recolher todos os indicadores' : 'Expandir todos os indicadores');
     button.title = metricsExpanded ? 'Recolher todos os indicadores' : 'Expandir todos os indicadores';
     document.getElementById('metrics-toggle-icon').textContent = metricsExpanded ? '−' : '+';
-    document.querySelectorAll('.metric-detail').forEach(detail => { detail.hidden = !metricsExpanded; });
-    document.querySelectorAll('.metric').forEach(card => card.classList.toggle('is-expanded', metricsExpanded));
+    document.getElementById('metrics').hidden = !metricsExpanded;
   });
   function formatTime(value) {
     let seconds = Math.max(0, Number(value) || 0);
@@ -346,7 +341,6 @@
     teachMessage.textContent = '';
     libraryView.hidden = false;
     questionView.hidden = true;
-    document.querySelector('.teach-actions').hidden = true;
     try {
       await loadKnowledge();
       renderKnowledge();
@@ -360,7 +354,6 @@
   function returnToQuestions() {
     libraryView.hidden = true;
     questionView.hidden = false;
-    document.querySelector('.teach-actions').hidden = false;
     editingFact = null;
     showQuestion();
   }
@@ -376,7 +369,6 @@
       editingFact = null;
       libraryView.hidden = true;
       questionView.hidden = false;
-      document.querySelector('.teach-actions').hidden = false;
       showQuestion();
     } catch (error) {
       teachMessage.textContent = error.message || 'Não foi possível carregar as perguntas.';
@@ -404,7 +396,6 @@
     hasNewTranscript = false;
     libraryView.hidden = true;
     questionView.hidden = false;
-    document.querySelector('.teach-actions').hidden = false;
     renderTranscript();
     setMicState('idle');
     document.getElementById('teach-progress').textContent = 'ATUALIZAR RESPOSTA';
@@ -653,7 +644,6 @@
     teachMessage.textContent = '';
     libraryView.hidden = false;
     questionView.hidden = true;
-    document.querySelector('.teach-actions').hidden = true;
     try {
       await loadKnowledge();
       renderKnowledge();
@@ -667,7 +657,6 @@
   function returnToQuestions() {
     libraryView.hidden = true;
     questionView.hidden = false;
-    document.querySelector('.teach-actions').hidden = false;
     editingFact = null;
     showQuestion();
   }
@@ -683,7 +672,6 @@
       editingFact = null;
       libraryView.hidden = true;
       questionView.hidden = false;
-      document.querySelector('.teach-actions').hidden = false;
       showQuestion();
     } catch (error) {
       teachMessage.textContent = error.message || 'Não foi possível carregar as perguntas.';
