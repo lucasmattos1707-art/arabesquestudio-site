@@ -159,22 +159,26 @@
   function makeVisitorRow(row) {
     const article = document.createElement('article');
     article.className = 'visitor-row';
+    const avatarTone = row.converted ? 'avatar--green' : row.form_completed ? 'avatar--completed' : row.form_started ? 'avatar--started' : '';
+    const avatarSegment = row.converted ? '#2b9f62' : row.form_completed ? '#4285eb' : row.form_started ? '#243b78' : '#fff';
+    article.style.setProperty('--avatar-segment', avatarSegment);
     const person = document.createElement('div');
     person.className = 'person';
     const avatar = document.createElement('div');
-    const avatarTone = row.converted ? 'avatar--green' : row.form_completed ? 'avatar--completed' : row.form_started ? 'avatar--started' : '';
     avatar.className = 'avatar ' + avatarTone;
-    avatar.setAttribute('aria-label', row.converted ? 'Visitante convertido' : row.form_completed ? 'Formulário concluído' : row.form_started ? 'Iniciou o formulário' : 'Visitante anônimo');
-    avatar.innerHTML = row.converted
-      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>'
-      : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg>';
+    avatar.setAttribute('aria-label', 'Avatar do visitante');
+    avatar.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg>';
     const copy = document.createElement('div');
     copy.className = 'person-copy';
     const name = document.createElement('strong');
     name.textContent = row.responsible_name || 'Visitante ' + row.visit_number;
-    const sub = document.createElement('small');
-    sub.textContent = row.form_completed ? (row.student_name || 'Cadastro enviado') : 'Arabesque · visita anônima';
-    copy.append(name, sub);
+    const activeTime = document.createElement('small');
+    activeTime.className = 'person-active-time';
+    activeTime.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    const activeValue = document.createElement('span');
+    activeValue.textContent = formatTime(row.active_seconds);
+    activeTime.append(activeValue);
+    copy.append(name, activeTime);
     person.append(avatar, copy);
     let pressTimer = 0;
     person.addEventListener('contextmenu', event => { event.preventDefault(); openDelete(row); });
@@ -187,21 +191,18 @@
       pressTimer = 0;
     }, { passive: true }));
 
-    const journey = document.createElement('div');
-    journey.className = 'row-detail journey';
-    const journeyTitle = document.createElement('strong');
-    journeyTitle.textContent = row.converted ? 'Convertido' : row.form_completed ? 'Formulário concluído' : row.form_started ? 'Iniciou o formulário' : 'Visitou sem iniciar';
-    const journeySub = document.createElement('span');
-    journeySub.textContent = row.form_started && !row.form_completed ? 'Etapa ' + Math.max(1, Number(row.form_step || 1)) + ' de 7' : row.form_completed ? 'Cadastro recebido' : 'Nenhuma etapa iniciada';
-    journey.append(journeyTitle, journeySub);
-
-    const activity = document.createElement('div');
-    activity.className = 'row-detail activity';
-    const time = document.createElement('strong');
-    time.textContent = 'Tempo ativo: ' + formatTime(row.active_seconds);
-    const seen = document.createElement('span');
-    seen.textContent = 'Última atividade: ' + new Date(row.last_seen_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-    activity.append(time, seen);
+    const progress = document.createElement('div');
+    progress.className = 'form-progress';
+    const progressValue = row.form_completed ? 7 : Math.max(0, Math.min(7, Number(row.form_step) || 0));
+    progress.setAttribute('role', 'progressbar');
+    progress.setAttribute('aria-label', 'Progresso do formulário');
+    progress.setAttribute('aria-valuemin', '0');
+    progress.setAttribute('aria-valuemax', '7');
+    progress.setAttribute('aria-valuenow', String(progressValue));
+    const progressFill = document.createElement('span');
+    progressFill.className = 'form-progress-fill';
+    progressFill.style.width = (progressValue / 7 * 100) + '%';
+    progress.append(progressFill);
 
     const action = document.createElement('button');
     action.type = 'button';
@@ -211,7 +212,7 @@
     action.title = row.converted ? 'Tocar para desmarcar convertido' : 'Marcar como convertido';
     action.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
     action.addEventListener('click', () => setConverted(row.id, !row.converted, action));
-    article.append(person, journey, activity, action);
+    article.append(person, progress, action);
     return article;
   }
   async function setConverted(id, converted, button) {
