@@ -560,7 +560,6 @@
     document.getElementById('profile-truth-check').checked = false;
     document.getElementById('profile-truth-check').disabled = false;
     document.querySelector('.profile-truth-label').classList.remove('is-approved');
-    document.getElementById('profile-truth-feedback').textContent = '';
     const button = document.getElementById('verify-perfume');
     button.className = 'button profile-verify-button';
     button.textContent = 'Verificar perfume';
@@ -610,7 +609,6 @@
       document.getElementById('profile-truth-check').checked = false;
       document.getElementById('profile-truth-check').disabled = false;
       document.querySelector('.profile-truth-label').classList.remove('is-approved');
-      document.getElementById('profile-truth-feedback').textContent = '';
       showProfileView('profile-oath-view', 'Confirmação');
     } catch (error) {
       profileModal.classList.remove('is-perfume-feedback');
@@ -624,30 +622,27 @@
   document.getElementById('profile-truth-check').addEventListener('change', async event => {
     const checkbox = event.currentTarget;
     if (!checkbox.checked || !passwordVerificationToken) return;
-    const feedback = document.getElementById('profile-truth-feedback');
     const truthLabel = checkbox.closest('.profile-truth-label');
     checkbox.disabled = true;
-    feedback.textContent = 'Confirmando…';
     try {
       const response = await request('/password/confirm-truth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ verificationToken: passwordVerificationToken, confirmed: true }) });
       const data = await readProfileResponse(response);
       passwordVerificationToken = data.verificationToken;
-      feedback.textContent = '';
       truthLabel.classList.add('is-approved');
       await new Promise(resolve => window.setTimeout(resolve, 1000));
       showProfileView('profile-password-view', 'Nova senha');
     } catch (error) {
       checkbox.checked = false;
       truthLabel.classList.remove('is-approved');
-      feedback.textContent = error.message || 'Não foi possível confirmar agora. Tente novamente.';
     } finally { checkbox.disabled = false; }
   });
   document.getElementById('profile-password-form').addEventListener('submit', async event => {
     event.preventDefault();
+    const form = event.currentTarget;
     const password = document.getElementById('profile-new-password').value;
     const confirm = document.getElementById('profile-confirm-password').value;
-    const feedback = event.currentTarget.querySelector('.profile-feedback');
-    const button = event.currentTarget.querySelector('button[type="submit"]');
+    const feedback = form.querySelector('.profile-feedback');
+    const button = form.querySelector('button[type="submit"]');
     if (password.length < 4 || confirm.length < 4) { feedback.textContent = 'Pelo menos 4 digitos'; return; }
     if (password !== confirm) { feedback.textContent = 'As senhas não conferem.'; return; }
     button.disabled = true;
@@ -655,7 +650,7 @@
       await readProfileResponse(await request('/password/change', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adminId: selectedPasswordAdmin?.id, verificationToken: passwordVerificationToken, password }) }));
       passwordVerificationToken = '';
       feedback.textContent = 'Senha atualizada com sucesso.';
-      event.currentTarget.reset();
+      form.reset();
       if (selectedPasswordAdmin?.role === 'kelly') checkPasswordReminder();
     } catch (error) { feedback.textContent = error.message; }
     finally { button.disabled = false; }
