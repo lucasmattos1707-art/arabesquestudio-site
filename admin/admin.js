@@ -20,13 +20,7 @@
   document.getElementById('refresh').addEventListener('click',load);
   document.getElementById('logout').addEventListener('click',async()=>{try{await request('/logout',{method:'POST'});}catch(_error){}token='';sessionStorage.removeItem(TOKEN_KEY);showLogin();});
 
-  const questions=[
-    'Qual é o valor da rematrícula do Plano TOP 2027?',
-    'Quais modalidades estão disponíveis no Arabesque?',
-    'Qual período o Plano TOP 2027 cobre?',
-    'Quais são as condições de parcelamento aprovadas?',
-    'Como funcionam as regras aprovadas de pausa e cancelamento?'
-  ];
+  const questions=window.arabesqueTeachingQuestions||[];
   let questionIndex=0, recorder=null, audioStream=null, chunks=[], recordingTimer=0, cancelRecording=false;
   const teachModal=document.getElementById('teach-modal'), answerField=document.getElementById('teach-answer'), teachMessage=document.getElementById('teach-message'), recordButton=document.getElementById('teach-record'), againButton=document.getElementById('teach-again'), saveButton=document.getElementById('teach-save'), skipButton=document.getElementById('teach-skip');
   function openTeach(){questionIndex=0;teachModal.showModal();showQuestion();}
