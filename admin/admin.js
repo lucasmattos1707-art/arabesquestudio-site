@@ -511,6 +511,7 @@
     document.getElementById('profile-perfume').value = '';
     document.getElementById('profile-truth-check').checked = false;
     document.getElementById('profile-truth-check').disabled = false;
+    document.querySelector('.profile-truth-label').classList.remove('is-approved');
     document.getElementById('profile-truth-feedback').textContent = '';
     const button = document.getElementById('verify-perfume');
     button.className = 'button profile-verify-button';
@@ -536,6 +537,9 @@
       const response = await request('/password/verify-perfume', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adminId: selectedPasswordAdmin.id, perfume: document.getElementById('profile-perfume').value }) });
       const data = await readProfileResponse(response);
       if (!data.verified) {
+        button.className = 'button profile-verify-button is-rejected';
+        button.innerHTML = '<svg class="verify-result-icon" viewBox="0 0 24 24" aria-label="Reprovado"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>';
+        await new Promise(resolve => window.setTimeout(resolve, 1000));
         profileModal.classList.add('is-perfume-feedback');
         button.className = 'button profile-verify-button';
         button.textContent = 'Verificar perfume';
@@ -550,13 +554,14 @@
       }
       passwordVerificationToken = data.verificationToken;
       button.className = 'button profile-verify-button is-approved';
-      button.innerHTML = '✓ Aprovado';
+      button.innerHTML = '<svg class="verify-result-icon" viewBox="0 0 24 24" aria-label="Aprovado"><circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/></svg>';
       await new Promise(resolve => window.setTimeout(resolve, 1000));
       document.getElementById('profile-new-password').value = '';
       document.getElementById('profile-confirm-password').value = '';
       document.querySelector('#profile-password-form .profile-feedback').textContent = '';
       document.getElementById('profile-truth-check').checked = false;
       document.getElementById('profile-truth-check').disabled = false;
+      document.querySelector('.profile-truth-label').classList.remove('is-approved');
       document.getElementById('profile-truth-feedback').textContent = '';
       showProfileView('profile-oath-view', 'Confirmação');
     } catch (error) {
@@ -572,6 +577,7 @@
     const checkbox = event.currentTarget;
     if (!checkbox.checked || !passwordVerificationToken) return;
     const feedback = document.getElementById('profile-truth-feedback');
+    const truthLabel = checkbox.closest('.profile-truth-label');
     checkbox.disabled = true;
     feedback.textContent = 'Confirmando…';
     try {
@@ -579,9 +585,12 @@
       const data = await readProfileResponse(response);
       passwordVerificationToken = data.verificationToken;
       feedback.textContent = '';
+      truthLabel.classList.add('is-approved');
+      await new Promise(resolve => window.setTimeout(resolve, 1000));
       showProfileView('profile-password-view', 'Nova senha');
     } catch (error) {
       checkbox.checked = false;
+      truthLabel.classList.remove('is-approved');
       feedback.textContent = error.message || 'Não foi possível confirmar agora. Tente novamente.';
     } finally { checkbox.disabled = false; }
   });
