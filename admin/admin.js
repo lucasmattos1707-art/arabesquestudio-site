@@ -13,12 +13,15 @@
   const leadActionsModal = document.getElementById('lead-actions-modal');
   const leadDeleteModal = document.getElementById('lead-delete-modal');
   const profileModal = document.getElementById('profile-modal');
+  const profileMenuPopover = document.getElementById('profile-menu-popover');
+  const profileOpenButton = document.getElementById('profile-open');
   const teachModal = document.getElementById('teach-modal');
   const questionView = document.getElementById('teach-question-view');
   const libraryView = document.getElementById('teach-library-view');
   const knowledgeList = document.getElementById('knowledge-list');
   const transcriptView = document.getElementById('teach-transcript');
   const teachMessage = document.getElementById('teach-message');
+  const recordingIndicator = document.getElementById('teach-recording-indicator');
   const recordButton = document.getElementById('teach-record');
   const saveButton = document.getElementById('teach-save');
   const questionBank = window.arabesqueTeachingQuestions || [];
@@ -69,25 +72,57 @@
     document.getElementById('profile-menu-name').textContent = name;
     document.querySelector('#profile-modal .profile-modal-header .eyebrow').textContent = profile?.role === 'kelly' ? 'ÁREA DA KELLY' : 'ADMINISTRAÇÃO';
     document.getElementById('profile-password-open').hidden = profile?.role !== 'kelly';
+    document.getElementById('profile-audit-open').hidden = profile?.role !== 'kelly';
     document.getElementById('profile-create-open').hidden = profile?.role !== 'kelly';
   }
   function showProfileView(id, title, push = true) {
-    if (push) profileViewStack.push(document.querySelector('.profile-view:not([hidden])')?.id || 'profile-menu-view');
+    const activeView = document.querySelector('.profile-view:not([hidden])')?.id;
+    if (push && activeView) profileViewStack.push(activeView);
     document.querySelectorAll('.profile-view').forEach(view => { view.hidden = view.id !== id; });
     document.getElementById('profile-modal-title').textContent = title;
-    document.getElementById('profile-back').hidden = id === 'profile-menu-view';
+    document.getElementById('profile-back').hidden = profileViewStack.length === 0;
+    if (!profileModal.open) profileModal.showModal();
+  }
+  function positionProfileMenu() {
+    const anchor = profileOpenButton.getBoundingClientRect();
+    const width = profileMenuPopover.offsetWidth || 272;
+    const height = profileMenuPopover.offsetHeight || 220;
+    const left = Math.max(12, Math.min(anchor.left, window.innerWidth - width - 12));
+    let top = anchor.bottom + 10;
+    if (top + height > window.innerHeight - 12) top = Math.max(12, anchor.top - height - 10);
+    profileMenuPopover.style.left = left + 'px';
+    profileMenuPopover.style.top = top + 'px';
   }
   function openProfileMenu() {
     profileViewStack = [];
     updateProfileIdentity();
-    showProfileView('profile-menu-view', 'Meu perfil', false);
-    if (!profileModal.open) profileModal.showModal();
+    if (profileMenuPopover.matches(':popover-open')) {
+      profileMenuPopover.hidePopover();
+      profileOpenButton.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    if (typeof profileMenuPopover.showPopover === 'function') {
+      profileMenuPopover.hidden = false;
+      profileMenuPopover.showPopover();
+      positionProfileMenu();
+      requestAnimationFrame(positionProfileMenu);
+    } else {
+      profileMenuPopover.hidden = false;
+      positionProfileMenu();
+    }
+    profileOpenButton.setAttribute('aria-expanded', 'true');
   }
-  function profileMenu() { profileViewStack = []; showProfileView('profile-menu-view', 'Meu perfil', false); updateProfileIdentity(); }
+  function closeProfileMenu() {
+    if (typeof profileMenuPopover.hidePopover === 'function') {
+      if (profileMenuPopover.matches(':popover-open')) profileMenuPopover.hidePopover();
+    } else profileMenuPopover.hidden = true;
+    profileOpenButton.setAttribute('aria-expanded', 'false');
+  }
   function profileBack() {
-    const previous = profileViewStack.pop() || 'profile-menu-view';
-    const titles = { 'profile-menu-view': 'Meu perfil', 'profile-name-view': 'Nome de perfil', 'profile-admins-view': 'Mudar senha', 'profile-perfume-view': 'Mudar senha', 'profile-password-view': 'Nova senha', 'profile-create-view': 'Criar administrador' };
-    showProfileView(previous, titles[previous] || 'Meu perfil', false);
+    const previous = profileViewStack.pop();
+    if (!previous) { profileModal.close(); return; }
+    const titles = { 'profile-name-view': 'Nome de perfil', 'profile-admins-view': 'Mudar senha', 'profile-perfume-view': 'Mudar senha', 'profile-password-view': 'Nova senha', 'profile-create-view': 'Criar administrador' };
+    showProfileView(previous, titles[previous] || 'Perfil', false);
   }
   async function readProfileResponse(response) {
     const data = await response.json().catch(() => null);
@@ -141,7 +176,6 @@
       renderMetrics(data.metrics || {});
       renderVisitors(data.visitors || []);
       renderCompletedUsers(data.completedUsers || []);
-      document.getElementById('updated').textContent = 'Atualizado ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     } catch (error) {
       dashboardError.textContent = error.message || 'Não foi possível carregar os dados.';
       dashboardError.hidden = false;
@@ -394,14 +428,20 @@
   document.getElementById('journey-open').addEventListener('click', () => visitorsModal.showModal());
   document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.close).close()));
   document.getElementById('refresh').addEventListener('click', loadDashboard);
-  document.getElementById('profile-open').addEventListener('click', openProfileMenu);
+  profileOpenButton.addEventListener('click', openProfileMenu);
+  profileMenuPopover.addEventListener('toggle', event => {
+    if (event.newState === 'closed') profileOpenButton.setAttribute('aria-expanded', 'false');
+  });
+  window.addEventListener('resize', () => { if (profileMenuPopover.matches(':popover-open')) positionProfileMenu(); });
   document.getElementById('profile-modal-close').addEventListener('click', () => profileModal.close());
   document.getElementById('profile-back').addEventListener('click', profileBack);
   document.querySelectorAll('[data-profile-view]').forEach(button => button.addEventListener('click', () => {
+    closeProfileMenu();
+    profileViewStack = [];
     const input = document.getElementById('profile-display-name');
     input.value = profile?.displayName || '';
     document.querySelector('#profile-name-form .profile-feedback').textContent = '';
-    showProfileView(button.dataset.profileView, 'Nome de perfil');
+    showProfileView(button.dataset.profileView, 'Nome de perfil', false);
   }));
   document.getElementById('profile-name-form').addEventListener('submit', async event => {
     event.preventDefault();
@@ -418,7 +458,10 @@
     finally { button.disabled = false; }
   });
   document.getElementById('profile-password-open').addEventListener('click', async () => {
+    closeProfileMenu();
     if (profile?.role !== 'kelly') return;
+    profileViewStack = [];
+    document.querySelectorAll('.profile-view').forEach(view => { view.hidden = true; });
     const button = document.getElementById('profile-password-open');
     button.disabled = true;
     try {
@@ -513,10 +556,13 @@
     finally { button.disabled = false; }
   });
   document.getElementById('profile-create-open').addEventListener('click', () => {
+    closeProfileMenu();
     if (profile?.role !== 'kelly') return;
+    profileViewStack = [];
+    document.querySelectorAll('.profile-view').forEach(view => { view.hidden = true; });
     document.getElementById('profile-create-form').reset();
     document.querySelector('#profile-create-form .profile-feedback').textContent = '';
-    showProfileView('profile-create-view', 'Criar administrador');
+    showProfileView('profile-create-view', 'Criar administrador', false);
   });
   document.getElementById('profile-create-form').addEventListener('submit', async event => {
     event.preventDefault();
@@ -533,7 +579,8 @@
     } catch (error) { feedback.textContent = error.message; }
     finally { button.disabled = false; }
   });
-  document.getElementById('profile-logout').addEventListener('click', logoutAdmin);
+  document.getElementById('profile-logout').addEventListener('click', () => { closeProfileMenu(); logoutAdmin(); });
+  document.getElementById('profile-audit-open').addEventListener('click', () => { closeProfileMenu(); window.location.href = '/kellypass'; });
   async function logoutAdmin() {
     try { await request('/logout', { method: 'POST' }); } catch (_error) { }
     token = '';
@@ -700,6 +747,7 @@
     recordButton.classList.toggle('is-recording', state === 'recording');
     recordButton.classList.toggle('is-transcribing', state === 'transcribing');
     recordButton.disabled = state === 'transcribing';
+    recordingIndicator.hidden = state !== 'recording';
     recordButton.setAttribute('aria-label', state === 'recording' ? 'Enviar gravação' : state === 'transcribing' ? 'Transcrevendo resposta' : 'Gravar resposta');
     recordButton.title = recordButton.getAttribute('aria-label');
     recordButton.replaceChildren();
@@ -961,7 +1009,7 @@
   document.getElementById('knowledge-open').addEventListener('click', openKnowledge);
   document.getElementById('knowledge-back').addEventListener('click', returnToQuestions);
   document.getElementById('teach-see-answers').addEventListener('click', openKnowledge);
-  document.getElementById('teach-open').addEventListener('click', openTeach);
+  document.getElementById('teach-open').addEventListener('click', () => { closeProfileMenu(); openTeach(); });
   document.getElementById('teach-close').addEventListener('click', () => {
     if (recorder?.state === 'recording') {
       clearTimeout(recordingTimer);
