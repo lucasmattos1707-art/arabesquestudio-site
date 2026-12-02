@@ -25,10 +25,6 @@
   <script>
     (()=>{
       const API='https://fluentlevelup.com/api/arabesque/admin/password/activity';
-      const sharedKey=window.location.hash.slice(1);
-      if(/^[a-f0-9]{64}$/i.test(sharedKey))sessionStorage.setItem('kellypassSharedLinkKey',sharedKey);
-      if(window.location.hash)history.replaceState(null,'',window.location.pathname+window.location.search);
-      const token=sessionStorage.getItem('kellypassSharedLinkKey')||sessionStorage.getItem('arabesqueTop2027AdminToken')||'';
       const list=document.getElementById('activity');
       const status=document.getElementById('status');
       let lastSignature='';
@@ -40,9 +36,8 @@
         item.append(time,message);return item;
       };
       async function load(){
-        if(!token){status.textContent='Abra o link compartilhado para acompanhar os movimentos.';return;}
         try{
-          const response=await fetch(API,{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+          const response=await fetch(API,{cache:'no-store'});
           const data=await response.json().catch(()=>null);
           if(!response.ok)throw Error(data?.error||'Não foi possível carregar a atividade.');
           const events=Array.isArray(data.events)?data.events:[];
