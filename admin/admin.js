@@ -72,7 +72,6 @@
     document.getElementById('profile-menu-name').textContent = name;
     document.querySelector('#profile-modal .profile-modal-header .eyebrow').textContent = profile?.role === 'kelly' ? 'ÁREA DA KELLY' : 'ADMINISTRAÇÃO';
     document.getElementById('profile-password-open').hidden = profile?.role !== 'kelly';
-    document.getElementById('profile-audit-open').hidden = profile?.role !== 'kelly';
     document.getElementById('profile-create-open').hidden = profile?.role !== 'kelly';
   }
   function showProfileView(id, title, push = true) {
@@ -121,7 +120,7 @@
   function profileBack() {
     const previous = profileViewStack.pop();
     if (!previous) { profileModal.close(); return; }
-    const titles = { 'profile-name-view': 'Nome de perfil', 'profile-admins-view': 'Mudar senha', 'profile-perfume-view': 'Mudar senha', 'profile-password-view': 'Nova senha', 'profile-create-view': 'Criar administrador' };
+    const titles = { 'profile-name-view': 'Nome de perfil', 'profile-admins-view': 'Mudar senha', 'profile-perfume-view': 'Mudar senha', 'profile-oath-view': 'Confirmação', 'profile-password-view': 'Nova senha', 'profile-create-view': 'Criar administrador' };
     showProfileView(previous, titles[previous] || 'Perfil', false);
   }
   async function readProfileResponse(response) {
@@ -489,15 +488,21 @@
     } finally { button.disabled = false; }
   });
   function beginPerfumeCheck(admin) {
+    clearTimeout(perfumeFeedbackTimer);
+    perfumeFeedbackTimer = 0;
+    profileModal.classList.remove('is-perfume-rejecting');
     selectedPasswordAdmin = admin;
     passwordVerificationToken = '';
-    document.getElementById('profile-password-target').textContent = admin.id === profile?.id ? 'Alterar sua senha' : 'Alterar a senha de ' + admin.displayName;
     document.getElementById('profile-perfume').value = '';
+    document.getElementById('profile-truth-check').checked = false;
+    document.getElementById('profile-truth-check').disabled = false;
+    document.getElementById('profile-truth-feedback').textContent = '';
     const button = document.getElementById('verify-perfume');
     button.className = 'button profile-verify-button';
     button.textContent = 'Verificar perfume';
     button.disabled = false;
     document.getElementById('perfume-feedback').hidden = true;
+    document.getElementById('perfume-request-error').hidden = true;
     showProfileView('profile-perfume-view', 'Mudar senha');
   }
   document.getElementById('profile-perfume-form').addEventListener('submit', async event => {
@@ -505,8 +510,10 @@
     if (!selectedPasswordAdmin) return;
     const button = document.getElementById('verify-perfume');
     const feedback = document.getElementById('perfume-feedback');
+    const requestError = document.getElementById('perfume-request-error');
     clearTimeout(perfumeFeedbackTimer);
     feedback.hidden = true;
+    requestError.hidden = true;
     button.disabled = true;
     button.className = 'button profile-verify-button is-verifying';
     button.innerHTML = '<span class="verify-spinner" aria-hidden="true"></span> Verificando perfume';
@@ -514,12 +521,14 @@
       const response = await request('/password/verify-perfume', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adminId: selectedPasswordAdmin.id, perfume: document.getElementById('profile-perfume').value }) });
       const data = await readProfileResponse(response);
       if (!data.verified) {
-        feedback.innerHTML = 'Esse não parece um nome de perfume, tente novamente.<span class="profile-feedback-countdown"><span></span></span>';
-        feedback.className = 'profile-feedback is-invalid';
+        profileModal.classList.add('is-perfume-rejecting');
         feedback.hidden = false;
-        button.className = 'button profile-verify-button';
-        button.textContent = 'Verificar perfume';
-        perfumeFeedbackTimer = window.setTimeout(() => { feedback.hidden = true; feedback.className = 'profile-feedback'; feedback.textContent = ''; button.disabled = false; document.getElementById('profile-perfume').focus(); }, 3000);
+        perfumeFeedbackTimer = window.setTimeout(() => {
+          feedback.hidden = true;
+          profileModal.classList.remove('is-perfume-rejecting');
+          button.disabled = false;
+          document.getElementById('profile-perfume').focus();
+        }, 3000);
         return;
       }
       passwordVerificationToken = data.verificationToken;
@@ -529,15 +538,35 @@
       document.getElementById('profile-new-password').value = '';
       document.getElementById('profile-confirm-password').value = '';
       document.querySelector('#profile-password-form .profile-feedback').textContent = '';
-      showProfileView('profile-password-view', 'Nova senha');
+      document.getElementById('profile-truth-check').checked = false;
+      document.getElementById('profile-truth-check').disabled = false;
+      document.getElementById('profile-truth-feedback').textContent = '';
+      showProfileView('profile-oath-view', 'Confirmação');
     } catch (error) {
-      feedback.textContent = error.message || 'A Luna não conseguiu verificar agora. Tente novamente.';
-      feedback.className = 'profile-feedback';
-      feedback.hidden = false;
+      profileModal.classList.remove('is-perfume-rejecting');
+      requestError.textContent = error.message || 'A Luna não conseguiu verificar agora. Tente novamente.';
+      requestError.hidden = false;
       button.className = 'button profile-verify-button';
       button.textContent = 'Verificar perfume';
       button.disabled = false;
     }
+  });
+  document.getElementById('profile-truth-check').addEventListener('change', async event => {
+    const checkbox = event.currentTarget;
+    if (!checkbox.checked || !passwordVerificationToken) return;
+    const feedback = document.getElementById('profile-truth-feedback');
+    checkbox.disabled = true;
+    feedback.textContent = 'Confirmando…';
+    try {
+      const response = await request('/password/confirm-truth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ verificationToken: passwordVerificationToken, confirmed: true }) });
+      const data = await readProfileResponse(response);
+      passwordVerificationToken = data.verificationToken;
+      feedback.textContent = '';
+      showProfileView('profile-password-view', 'Nova senha');
+    } catch (error) {
+      checkbox.checked = false;
+      feedback.textContent = error.message || 'Não foi possível confirmar agora. Tente novamente.';
+    } finally { checkbox.disabled = false; }
   });
   document.getElementById('profile-password-form').addEventListener('submit', async event => {
     event.preventDefault();
@@ -580,7 +609,6 @@
     finally { button.disabled = false; }
   });
   document.getElementById('profile-logout').addEventListener('click', () => { closeProfileMenu(); logoutAdmin(); });
-  document.getElementById('profile-audit-open').addEventListener('click', () => { closeProfileMenu(); window.location.href = '/kellypass'; });
   async function logoutAdmin() {
     try { await request('/logout', { method: 'POST' }); } catch (_error) { }
     token = '';
