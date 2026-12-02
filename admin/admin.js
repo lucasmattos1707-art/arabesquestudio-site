@@ -32,7 +32,7 @@
   let knowledgeFacts = [];
   let remainingQuestions = [];
   let questionIndex = 0;
-  let metricsExpanded = true;
+  let metricsExpanded = false;
   let editingFact = null;
   let transcript = '';
   let hasNewTranscript = false;

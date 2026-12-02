@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff8fb"><link rel="icon" type="image/svg+xml" href="/assets/arabesque-navicon.svg">
-<title>Arabesque · Administração</title><link rel="stylesheet" href="/admin/admin.css?v=admin-login-gradient"><script defer src="/admin/questions.js"></script><script defer src="/admin/admin.js?v=journey-remove-status-icons"></script>
+<title>Arabesque · Administração</title><link rel="stylesheet" href="/admin/admin.css?v=admin-login-gradient"><script defer src="/admin/questions.js"></script><script defer src="/admin/admin.js?v=journey-delete-one-default-collapsed"></script>
 </head>
 <body>
 <main class="admin-shell">
@@ -11,8 +11,8 @@
 <section id="dashboard-view" hidden>
 <header class="topbar"><div class="topbar-identity"><button id="profile-open" class="profile-avatar-button" type="button" aria-label="Abrir menu do perfil" aria-haspopup="menu" aria-expanded="false"><img src="/assets/kellyinha.png" alt="Perfil de Kelly"></button><div><a class="brand" href="/">arabesque<span>.</span></a></div></div></header>
 <section class="completed-users-section" aria-label="Inscrições concluídas"><h2 class="sr-only">Inscrições concluídas</h2><div id="completed-users" class="completed-users" aria-live="polite"></div></section>
-<div class="metrics-toolbar"><h2>Resumo</h2><button id="metrics-toggle" class="metrics-global-toggle" type="button" aria-expanded="true" aria-label="Recolher todos os indicadores" title="Recolher todos os indicadores"><span id="metrics-toggle-icon" aria-hidden="true">−</span></button></div>
-<section class="metrics" id="metrics" aria-label="Resumo da campanha"></section><div class="metrics-toolbar history-toolbar"><h2>Histórico</h2></div>
+<div class="metrics-toolbar"><h2>Resumo</h2><button id="metrics-toggle" class="metrics-global-toggle" type="button" aria-expanded="false" aria-label="Expandir todos os indicadores" title="Expandir todos os indicadores"><span id="metrics-toggle-icon" aria-hidden="true">+</span></button></div>
+<section class="metrics" id="metrics" aria-label="Resumo da campanha" hidden></section><div class="metrics-toolbar history-toolbar"><h2>Histórico</h2></div>
 <button id="journey-open" class="journey-trigger" type="button" aria-haspopup="dialog"><span><strong>Jornada na página</strong><small>Toque para abrir os visitantes</small></span><span id="count" class="count">0 visitas</span><span class="metric-plus" aria-hidden="true">+</span></button>
 <p id="dashboard-error" class="error" role="alert" hidden></p>
 </section>
@@ -32,7 +32,7 @@
 <div id="visitor-list" class="visitor-list" aria-live="polite"></div>
 </dialog>
 <dialog id="delete-visitor-modal" class="confirm-modal">
-<p class="eyebrow">EXCLUSÃO DE DADOS</p><h1>Excluir estes dados?</h1><p>Isso apaga todas as visitas e formulários associados a esta identificação. Pessoas que usam o mesmo Wi-Fi podem estar agrupadas. A ação não pode ser desfeita.</p><div class="confirm-actions"><button id="delete-cancel" class="button button-light" type="button">Cancelar</button><button id="delete-confirm" class="button button-red" type="button">Excluir dados</button></div>
+<p class="eyebrow">EXCLUSÃO DE DADOS</p><h1>Excluir este visitante?</h1><p>Isso apaga somente esta visita e o formulário vinculado a ela. Os outros visitantes e cadastros serão mantidos. A ação não pode ser desfeita.</p><div class="confirm-actions"><button id="delete-cancel" class="button button-light" type="button">Cancelar</button><button id="delete-confirm" class="button button-red" type="button">Excluir dados</button></div>
 </dialog>
 <dialog id="lead-actions-modal" class="lead-actions-modal"><header class="lead-modal-header"><div id="lead-modal-avatar"></div><div><strong id="lead-modal-responsible"></strong><small id="lead-modal-student"></small></div><button class="modal-close" type="button" data-close="lead-actions-modal" aria-label="Fechar">×</button></header><div class="lead-action-buttons"><button id="lead-confirm-enrollment" class="button button-green" type="button">Confirmar inscrição</button><button id="lead-undo-enrollment" class="button button-blue" type="button" hidden>Desfazer inscrição</button><button id="lead-delete-open" class="button button-red" type="button">Excluir</button></div></dialog>
 <dialog id="lead-delete-modal" class="confirm-modal"><p class="eyebrow">EXCLUSÃO DE DADOS</p><h1>Excluir inscrição?</h1><p id="lead-delete-copy">Os dados deste formulário serão removidos.</p><div class="confirm-actions"><button id="lead-delete-cancel" class="button button-light" type="button">Cancelar</button><button id="lead-delete-confirm" class="button button-red" type="button">Excluir</button></div></dialog>
