@@ -522,6 +522,8 @@
       const data = await readProfileResponse(response);
       if (!data.verified) {
         profileModal.classList.add('is-perfume-rejecting');
+        button.className = 'button profile-verify-button';
+        button.textContent = 'Verificar perfume';
         feedback.hidden = false;
         perfumeFeedbackTimer = window.setTimeout(() => {
           feedback.hidden = true;
