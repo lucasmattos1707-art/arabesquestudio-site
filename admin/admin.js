@@ -51,7 +51,7 @@
   let passwordReminderClock = 0;
   let passwordReminderDeadline = 0;
   let passwordReminderRequiredAfter = '';
-  const passwordReminderAcknowledgementKey = 'arabesqueKellyPasswordReminderAcknowledgedAt';
+  let passwordReminderDismissedThisPage = false;
 
   function request(path, options = {}) {
     return fetch(API + path, {
@@ -110,9 +110,11 @@
         clearInterval(passwordReminderClock);
         return;
       }
-      passwordReminderRequiredAfter = String(data.requiredAfter || '');
-      if (!passwordReminderRequiredAfter) return;
-      try { if (localStorage.getItem(passwordReminderAcknowledgementKey) === passwordReminderRequiredAfter) return; } catch (_error) { }
+      const nextRequiredAfter = String(data.requiredAfter || '');
+      if (!nextRequiredAfter) return;
+      if (passwordReminderRequiredAfter && nextRequiredAfter !== passwordReminderRequiredAfter) passwordReminderDismissedThisPage = false;
+      passwordReminderRequiredAfter = nextRequiredAfter;
+      if (passwordReminderDismissedThisPage) return;
       passwordReminderDeadline = Date.parse(data.deadlineAt);
       if (!Number.isFinite(passwordReminderDeadline) || passwordReminderDeadline <= Date.now()) return;
       paintPasswordReminderClock();
@@ -663,7 +665,7 @@
   });
   document.getElementById('profile-logout').addEventListener('click', () => { closeProfileMenu(); logoutAdmin(); });
   document.getElementById('password-reminder-dismiss').addEventListener('click', () => {
-    try { if (passwordReminderRequiredAfter) localStorage.setItem(passwordReminderAcknowledgementKey, passwordReminderRequiredAfter); } catch (_error) { }
+    passwordReminderDismissedThisPage = true;
     document.getElementById('password-reminder-modal').close();
     clearInterval(passwordReminderClock);
   });
