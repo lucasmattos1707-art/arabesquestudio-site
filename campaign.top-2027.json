@@ -1,0 +1,11 @@
+{
+  "campaign": "TOP2027",
+  "period": "fevereiro a dezembro de 2027",
+  "audience": "alunas atuais",
+  "offer": "mensalidade de 2027 pelo valor de 2026",
+  "modalities": ["Ballet", "Jazz", "Ballet e Jazz"],
+  "installments": "possibilidade no cartão; condições a confirmar",
+  "pause": "possibilidade de trancamento por até um mês; regras a confirmar",
+  "signup": "pedido de contato; não confirma matrícula ou pagamento",
+  "mediaPrefix": "arabesque/top-2027/assets/"
+}
