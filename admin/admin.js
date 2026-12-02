@@ -7,8 +7,11 @@
   const loginError = document.getElementById('login-error');
   const dashboardError = document.getElementById('dashboard-error');
   const visitorList = document.getElementById('visitor-list');
+  const completedUsers = document.getElementById('completed-users');
   const visitorsModal = document.getElementById('visitors-modal');
   const deleteModal = document.getElementById('delete-visitor-modal');
+  const leadActionsModal = document.getElementById('lead-actions-modal');
+  const leadDeleteModal = document.getElementById('lead-delete-modal');
   const teachModal = document.getElementById('teach-modal');
   const questionView = document.getElementById('teach-question-view');
   const libraryView = document.getElementById('teach-library-view');
@@ -33,6 +36,7 @@
   let chunks = [];
   let recordingTimer = 0;
   let deleteVisitId = '';
+  let selectedCompletedLead = null;
 
   function request(path, options = {}) {
     return fetch(API + path, {
@@ -92,6 +96,7 @@
       if (!response.ok) throw Error(data?.error || 'Não foi possível carregar os dados.');
       renderMetrics(data.metrics || {});
       renderVisitors(data.visitors || []);
+      renderCompletedUsers(data.completedUsers || []);
       document.getElementById('updated').textContent = 'Atualizado ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     } catch (error) {
       dashboardError.textContent = error.message || 'Não foi possível carregar os dados.';
@@ -159,15 +164,11 @@
   function makeVisitorRow(row) {
     const article = document.createElement('article');
     article.className = 'visitor-row';
-    const avatarTone = row.converted ? 'avatar--green' : row.form_completed ? 'avatar--completed' : row.form_started ? 'avatar--started' : '';
     const avatarSegment = row.converted ? '#2b9f62' : row.form_completed ? '#4285eb' : row.form_started ? '#243b78' : '#fff';
     article.style.setProperty('--avatar-segment', avatarSegment);
     const person = document.createElement('div');
     person.className = 'person';
-    const avatar = document.createElement('div');
-    avatar.className = 'avatar ' + avatarTone;
-    avatar.setAttribute('aria-label', 'Avatar do visitante');
-    avatar.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg>';
+    const avatar = makeJourneyAvatar(row);
     const copy = document.createElement('div');
     copy.className = 'person-copy';
     const name = document.createElement('strong');
@@ -215,6 +216,96 @@
     article.append(person, progress, action);
     return article;
   }
+  function makeJourneyAvatar(row) {
+    const avatarTone = row.converted ? 'avatar--green' : row.form_completed ? 'avatar--completed' : row.form_started ? 'avatar--started' : '';
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar ' + avatarTone;
+    avatar.setAttribute('aria-label', 'Avatar do visitante');
+    avatar.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg>';
+    return avatar;
+  }
+  function renderCompletedUsers(rows) {
+    completedUsers.replaceChildren();
+    if (!rows.length) {
+      const empty = document.createElement('p');
+      empty.className = 'completed-users-empty';
+      empty.textContent = 'Ainda não há formulários concluídos.';
+      completedUsers.append(empty);
+      return;
+    }
+    rows.forEach(row => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'completed-user-row';
+      const avatar = makeJourneyAvatar(row);
+      const copy = document.createElement('span');
+      copy.className = 'completed-user-copy';
+      const responsible = document.createElement('strong');
+      responsible.textContent = row.responsible_name || 'Responsável';
+      const student = document.createElement('small');
+      student.textContent = row.student_name || 'Aluna';
+      copy.append(responsible, student);
+      button.append(avatar, copy);
+      button.addEventListener('click', () => openLeadActions(row));
+      completedUsers.append(button);
+    });
+  }
+  function openLeadActions(row) {
+    selectedCompletedLead = row;
+    document.getElementById('lead-modal-avatar').replaceChildren(makeJourneyAvatar(row));
+    document.getElementById('lead-modal-responsible').textContent = row.responsible_name || 'Responsável';
+    document.getElementById('lead-modal-student').textContent = row.student_name || 'Aluna';
+    document.getElementById('lead-confirm-enrollment').hidden = Boolean(row.converted);
+    document.getElementById('lead-undo-enrollment').hidden = !row.converted;
+    if (!leadActionsModal.open) leadActionsModal.showModal();
+  }
+  async function updateCompletedLead(converted, button) {
+    if (!selectedCompletedLead?.lead_id) return;
+    button.disabled = true;
+    dashboardError.hidden = true;
+    try {
+      const response = await request('/leads/' + encodeURIComponent(selectedCompletedLead.lead_id), {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ converted })
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw Error(data?.error || 'Não foi possível atualizar a inscrição.');
+      await loadDashboard();
+      leadActionsModal.close();
+    } catch (error) {
+      dashboardError.textContent = error.message || 'Não foi possível atualizar a inscrição.';
+      dashboardError.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  }
+  document.getElementById('lead-confirm-enrollment').addEventListener('click', event => updateCompletedLead(true, event.currentTarget));
+  document.getElementById('lead-undo-enrollment').addEventListener('click', event => updateCompletedLead(false, event.currentTarget));
+  document.getElementById('lead-delete-open').addEventListener('click', () => {
+    if (!selectedCompletedLead) return;
+    document.getElementById('lead-delete-copy').textContent = `Os dados de ${selectedCompletedLead.student_name || 'esta aluna'} e do responsável serão removidos. Esta ação não pode ser desfeita.`;
+    leadDeleteModal.showModal();
+  });
+  document.getElementById('lead-delete-cancel').addEventListener('click', () => leadDeleteModal.close());
+  document.getElementById('lead-delete-confirm').addEventListener('click', async event => {
+    if (!selectedCompletedLead?.lead_id) return;
+    const button = event.currentTarget;
+    button.disabled = true;
+    dashboardError.hidden = true;
+    try {
+      const response = await request('/leads/' + encodeURIComponent(selectedCompletedLead.lead_id), { method: 'DELETE' });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw Error(data?.error || 'Não foi possível excluir a inscrição.');
+      leadDeleteModal.close();
+      leadActionsModal.close();
+      selectedCompletedLead = null;
+      await loadDashboard();
+    } catch (error) {
+      dashboardError.textContent = error.message || 'Não foi possível excluir a inscrição.';
+      dashboardError.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  });
   async function setConverted(id, converted, button) {
     button.disabled = true;
     try {
@@ -224,10 +315,12 @@
       const data = await response.json().catch(() => null);
       if (!response.ok) throw Error(data?.error || 'Não foi possível atualizar.');
       await loadDashboard();
+      return true;
     } catch (error) {
       dashboardError.textContent = error.message || 'Não foi possível atualizar.';
       dashboardError.hidden = false;
       button.disabled = false;
+      return false;
     }
   }
   function openDelete(row) {
