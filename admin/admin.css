@@ -210,3 +210,5 @@
 
 .journey-menu-button{display:grid;place-items:center;width:48px;height:48px;flex:none;padding:0;border:0;border-radius:50%;background:#c04487;color:#fff;box-shadow:0 5px 16px #a83d702e;transition:background .15s,transform .15s}.journey-menu-button:hover{background:#a83273;transform:translateY(-1px)}.journey-menu-button svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media(max-width:560px){.journey-menu-button{width:44px;height:44px}.journey-menu-button svg{width:21px;height:21px}}
+
+.perfume-identity-copy{display:inline-block;opacity:0;animation:perfume-identity-dissolve 1s ease-out forwards}@keyframes perfume-identity-dissolve{from{opacity:0;filter:blur(2px)}to{opacity:1;filter:blur(0)}}.perfume-question-letter{animation-duration:.3s;animation-delay:calc(var(--letter-index)*46.154ms)}@media(prefers-reduced-motion:reduce){.perfume-identity-copy,.perfume-question-letter{animation-duration:.01ms;animation-delay:0ms;opacity:1}}

@@ -133,6 +133,13 @@
   function animatePerfumeQuestion() {
     const question = document.querySelector('#profile-perfume-view .profile-identity-prompt p');
     if (!question) return;
+    const identity = document.querySelector('#profile-perfume-view .profile-identity-prompt label');
+    if (identity) {
+      const copy = document.createElement('span');
+      copy.className = 'perfume-identity-copy';
+      copy.textContent = identity.textContent || '';
+      identity.replaceChildren(copy);
+    }
     const text = question.textContent || '';
     question.replaceChildren(...Array.from(text, (character, index) => {
       const letter = document.createElement('span');
