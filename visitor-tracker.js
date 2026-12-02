@@ -45,7 +45,7 @@
   }, true);
 
   window.arabesqueTrackFormStep = step => {
-    const value = Math.max(0, Math.min(7, Number(step) || 0));
+    const value = Math.max(0, Math.min(8, Number(step) || 0));
     maxFormStep = Math.max(maxFormStep, value);
     formStarted = formStarted || value > 0;
     dirty = true;
@@ -53,7 +53,7 @@
   window.arabesqueTrackCompleted = () => {
     formStarted = true;
     formCompleted = true;
-    maxFormStep = 7;
+    maxFormStep = 8;
     dirty = true;
     flush(false);
   };

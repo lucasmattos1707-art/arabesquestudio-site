@@ -12,6 +12,7 @@
   const deleteModal = document.getElementById('delete-visitor-modal');
   const leadActionsModal = document.getElementById('lead-actions-modal');
   const leadDeleteModal = document.getElementById('lead-delete-modal');
+  const profileModal = document.getElementById('profile-modal');
   const teachModal = document.getElementById('teach-modal');
   const questionView = document.getElementById('teach-question-view');
   const libraryView = document.getElementById('teach-library-view');
@@ -37,6 +38,11 @@
   let recordingTimer = 0;
   let deleteVisitId = '';
   let selectedCompletedLead = null;
+  let profile = null;
+  let profileViewStack = [];
+  let selectedPasswordAdmin = null;
+  let passwordVerificationToken = '';
+  let perfumeFeedbackTimer = 0;
 
   function request(path, options = {}) {
     return fetch(API + path, {
@@ -49,12 +55,50 @@
     dashboardView.hidden = true;
     clearInterval(refreshTimer);
   }
-  function showDashboard() {
+  function showDashboard(profileData) {
+    if (profileData) profile = profileData;
+    updateProfileIdentity();
     loginView.hidden = true;
     dashboardView.hidden = false;
     loadDashboard();
     clearInterval(refreshTimer);
     refreshTimer = setInterval(loadDashboard, 30000);
+  }
+  function updateProfileIdentity() {
+    const name = profile?.displayName || profile?.username || 'Administrador';
+    document.getElementById('profile-menu-name').textContent = name;
+    document.querySelector('#profile-modal .profile-modal-header .eyebrow').textContent = profile?.role === 'kelly' ? 'ÁREA DA KELLY' : 'ADMINISTRAÇÃO';
+    document.getElementById('profile-password-open').hidden = profile?.role !== 'kelly';
+    document.getElementById('profile-create-open').hidden = profile?.role !== 'kelly';
+  }
+  function showProfileView(id, title, push = true) {
+    if (push) profileViewStack.push(document.querySelector('.profile-view:not([hidden])')?.id || 'profile-menu-view');
+    document.querySelectorAll('.profile-view').forEach(view => { view.hidden = view.id !== id; });
+    document.getElementById('profile-modal-title').textContent = title;
+    document.getElementById('profile-back').hidden = id === 'profile-menu-view';
+  }
+  function openProfileMenu() {
+    profileViewStack = [];
+    updateProfileIdentity();
+    showProfileView('profile-menu-view', 'Meu perfil', false);
+    if (!profileModal.open) profileModal.showModal();
+  }
+  function profileMenu() { profileViewStack = []; showProfileView('profile-menu-view', 'Meu perfil', false); updateProfileIdentity(); }
+  function profileBack() {
+    const previous = profileViewStack.pop() || 'profile-menu-view';
+    const titles = { 'profile-menu-view': 'Meu perfil', 'profile-name-view': 'Nome de perfil', 'profile-admins-view': 'Mudar senha', 'profile-perfume-view': 'Mudar senha', 'profile-password-view': 'Nova senha', 'profile-create-view': 'Criar administrador' };
+    showProfileView(previous, titles[previous] || 'Meu perfil', false);
+  }
+  async function readProfileResponse(response) {
+    const data = await response.json().catch(() => null);
+    if (response.status === 401) {
+      token = '';
+      profile = null;
+      sessionStorage.removeItem(TOKEN_KEY);
+      showLogin();
+    }
+    if (!response.ok) throw Error(data?.error || 'Não foi possível concluir agora.');
+    return data;
   }
   loginForm.addEventListener('submit', async event => {
     event.preventDefault();
@@ -71,7 +115,7 @@
       token = data.token;
       sessionStorage.setItem(TOKEN_KEY, token);
       document.getElementById('password').value = '';
-      showDashboard();
+      showDashboard(data.profile);
     } catch (error) {
       loginError.textContent = error.message || 'Não foi possível entrar.';
       loginError.hidden = false;
@@ -164,8 +208,6 @@
   function makeVisitorRow(row) {
     const article = document.createElement('article');
     article.className = 'visitor-row';
-    const avatarSegment = row.converted ? '#2b9f62' : row.form_completed ? '#4285eb' : row.form_started ? '#243b78' : '#fff';
-    article.style.setProperty('--avatar-segment', avatarSegment);
     const person = document.createElement('div');
     person.className = 'person';
     const avatar = makeJourneyAvatar(row);
@@ -194,24 +236,26 @@
 
     const progress = document.createElement('div');
     progress.className = 'form-progress';
-    const progressValue = row.form_completed ? 7 : Math.max(0, Math.min(7, Number(row.form_step) || 0));
+    const progressValue = row.form_completed ? 8 : Math.max(0, Math.min(8, Number(row.form_step) || 0));
     progress.setAttribute('role', 'progressbar');
     progress.setAttribute('aria-label', 'Progresso do formulário');
     progress.setAttribute('aria-valuemin', '0');
-    progress.setAttribute('aria-valuemax', '7');
+    progress.setAttribute('aria-valuemax', '8');
     progress.setAttribute('aria-valuenow', String(progressValue));
     const progressFill = document.createElement('span');
     progressFill.className = 'form-progress-fill';
-    progressFill.style.width = (progressValue / 7 * 100) + '%';
+    progressFill.style.width = (progressValue / 8 * 100) + '%';
     progress.append(progressFill);
 
     const action = document.createElement('button');
     action.type = 'button';
-    action.className = 'status-button is-converted';
+    action.className = 'status-button' + (row.converted ? ' is-converted' : '');
     action.setAttribute('aria-label', row.converted ? 'Desmarcar conversão' : 'Marcar como convertido');
     action.setAttribute('aria-pressed', String(Boolean(row.converted)));
     action.title = row.converted ? 'Tocar para desmarcar convertido' : 'Marcar como convertido';
-    action.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+    action.innerHTML = row.converted
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 1-2.34-5.66L20 8"/><path d="M20 3v5h-5"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
     action.addEventListener('click', () => setConverted(row.id, !row.converted, action));
     article.append(person, progress, action);
     return article;
@@ -350,12 +394,154 @@
   document.getElementById('journey-open').addEventListener('click', () => visitorsModal.showModal());
   document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.close).close()));
   document.getElementById('refresh').addEventListener('click', loadDashboard);
-  document.getElementById('logout').addEventListener('click', async () => {
+  document.getElementById('profile-open').addEventListener('click', openProfileMenu);
+  document.getElementById('profile-modal-close').addEventListener('click', () => profileModal.close());
+  document.getElementById('profile-back').addEventListener('click', profileBack);
+  document.querySelectorAll('[data-profile-view]').forEach(button => button.addEventListener('click', () => {
+    const input = document.getElementById('profile-display-name');
+    input.value = profile?.displayName || '';
+    document.querySelector('#profile-name-form .profile-feedback').textContent = '';
+    showProfileView(button.dataset.profileView, 'Nome de perfil');
+  }));
+  document.getElementById('profile-name-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const feedback = event.currentTarget.querySelector('.profile-feedback');
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const response = await request('/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ displayName: document.getElementById('profile-display-name').value }) });
+      const data = await readProfileResponse(response);
+      profile = data.profile;
+      updateProfileIdentity();
+      feedback.textContent = 'Nome atualizado.';
+    } catch (error) { feedback.textContent = error.message; }
+    finally { button.disabled = false; }
+  });
+  document.getElementById('profile-password-open').addEventListener('click', async () => {
+    if (profile?.role !== 'kelly') return;
+    const button = document.getElementById('profile-password-open');
+    button.disabled = true;
+    try {
+      const data = await readProfileResponse(await request('/admins'));
+      const admins = data.admins || [];
+      if (admins.length > 1) {
+        const host = document.getElementById('profile-admin-list');
+        host.replaceChildren();
+        admins.forEach(admin => {
+          const choice = document.createElement('button');
+          choice.type = 'button';
+          choice.className = 'profile-admin-choice';
+          choice.innerHTML = `<span><strong></strong><small></small></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`;
+          choice.querySelector('strong').textContent = admin.displayName;
+          choice.querySelector('small').textContent = admin.username;
+          choice.addEventListener('click', () => beginPerfumeCheck(admin));
+          host.append(choice);
+        });
+        showProfileView('profile-admins-view', 'Mudar senha');
+      } else if (admins[0]) beginPerfumeCheck(admins[0]);
+      else throw Error('Nenhum administrador ativo foi encontrado.');
+    } catch (error) {
+      dashboardError.textContent = error.message;
+      dashboardError.hidden = false;
+    } finally { button.disabled = false; }
+  });
+  function beginPerfumeCheck(admin) {
+    selectedPasswordAdmin = admin;
+    passwordVerificationToken = '';
+    document.getElementById('profile-password-target').textContent = admin.id === profile?.id ? 'Alterar sua senha' : 'Alterar a senha de ' + admin.displayName;
+    document.getElementById('profile-perfume').value = '';
+    const button = document.getElementById('verify-perfume');
+    button.className = 'button profile-verify-button';
+    button.textContent = 'Verificar perfume';
+    button.disabled = false;
+    document.getElementById('perfume-feedback').hidden = true;
+    showProfileView('profile-perfume-view', 'Mudar senha');
+  }
+  document.getElementById('profile-perfume-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!selectedPasswordAdmin) return;
+    const button = document.getElementById('verify-perfume');
+    const feedback = document.getElementById('perfume-feedback');
+    clearTimeout(perfumeFeedbackTimer);
+    feedback.hidden = true;
+    button.disabled = true;
+    button.className = 'button profile-verify-button is-verifying';
+    button.innerHTML = '<span class="verify-spinner" aria-hidden="true"></span> Verificando perfume';
+    try {
+      const response = await request('/password/verify-perfume', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adminId: selectedPasswordAdmin.id, perfume: document.getElementById('profile-perfume').value }) });
+      const data = await readProfileResponse(response);
+      if (!data.verified) {
+        feedback.innerHTML = 'Esse não parece um nome de perfume, tente novamente.<span class="profile-feedback-countdown"><span></span></span>';
+        feedback.className = 'profile-feedback is-invalid';
+        feedback.hidden = false;
+        button.className = 'button profile-verify-button';
+        button.textContent = 'Verificar perfume';
+        perfumeFeedbackTimer = window.setTimeout(() => { feedback.hidden = true; feedback.className = 'profile-feedback'; feedback.textContent = ''; button.disabled = false; document.getElementById('profile-perfume').focus(); }, 3000);
+        return;
+      }
+      passwordVerificationToken = data.verificationToken;
+      button.className = 'button profile-verify-button is-approved';
+      button.innerHTML = '✓ Aprovado';
+      await new Promise(resolve => window.setTimeout(resolve, 1000));
+      document.getElementById('profile-new-password').value = '';
+      document.getElementById('profile-confirm-password').value = '';
+      document.querySelector('#profile-password-form .profile-feedback').textContent = '';
+      showProfileView('profile-password-view', 'Nova senha');
+    } catch (error) {
+      feedback.textContent = error.message || 'A Luna não conseguiu verificar agora. Tente novamente.';
+      feedback.className = 'profile-feedback';
+      feedback.hidden = false;
+      button.className = 'button profile-verify-button';
+      button.textContent = 'Verificar perfume';
+      button.disabled = false;
+    }
+  });
+  document.getElementById('profile-password-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const password = document.getElementById('profile-new-password').value;
+    const confirm = document.getElementById('profile-confirm-password').value;
+    const feedback = event.currentTarget.querySelector('.profile-feedback');
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    if (password !== confirm) { feedback.textContent = 'As senhas não conferem.'; return; }
+    button.disabled = true;
+    try {
+      await readProfileResponse(await request('/password/change', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adminId: selectedPasswordAdmin?.id, verificationToken: passwordVerificationToken, password }) }));
+      passwordVerificationToken = '';
+      feedback.textContent = 'Senha atualizada com sucesso.';
+      event.currentTarget.reset();
+    } catch (error) { feedback.textContent = error.message; }
+    finally { button.disabled = false; }
+  });
+  document.getElementById('profile-create-open').addEventListener('click', () => {
+    if (profile?.role !== 'kelly') return;
+    document.getElementById('profile-create-form').reset();
+    document.querySelector('#profile-create-form .profile-feedback').textContent = '';
+    showProfileView('profile-create-view', 'Criar administrador');
+  });
+  document.getElementById('profile-create-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const feedback = form.querySelector('.profile-feedback');
+    const button = form.querySelector('button[type="submit"]');
+    const password = document.getElementById('new-admin-password').value;
+    if (password !== document.getElementById('new-admin-password-confirm').value) { feedback.textContent = 'As senhas não conferem.'; return; }
+    button.disabled = true;
+    try {
+      const data = await readProfileResponse(await request('/admins', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: document.getElementById('new-admin-username').value, displayName: document.getElementById('new-admin-name').value, password }) }));
+      form.reset();
+      feedback.textContent = 'Administrador ' + data.profile.displayName + ' criado com sucesso.';
+    } catch (error) { feedback.textContent = error.message; }
+    finally { button.disabled = false; }
+  });
+  document.getElementById('profile-logout').addEventListener('click', logoutAdmin);
+  async function logoutAdmin() {
     try { await request('/logout', { method: 'POST' }); } catch (_error) { }
     token = '';
+    profile = null;
     sessionStorage.removeItem(TOKEN_KEY);
+    if (profileModal.open) profileModal.close();
     showLogin();
-  });
+  }
 
   async function loadKnowledge() {
     const response = await request('/knowledge');
@@ -788,9 +974,10 @@
 
   if (token) {
     request('/session').then(response => {
-      if (response.ok) showDashboard();
+      if (response.ok) return response.json().then(data => showDashboard(data.profile));
       else {
         token = '';
+        profile = null;
         sessionStorage.removeItem(TOKEN_KEY);
         showLogin();
       }
