@@ -1,5 +1,5 @@
 (() => {
-  const API_URL = 'https://playtalk-dvv5.onrender.com/api/chat/openai';
+  const API_URL = 'https://fluentlevelup.com/api/chat/openai';
   const MODEL = 'gpt-6-luna';
   const SYSTEM_PROMPT = [
     'Voce e um assistente de demonstracao integrado ao site do Arabesque Studio.',
