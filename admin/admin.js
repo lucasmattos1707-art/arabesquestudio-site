@@ -24,6 +24,7 @@
   let knowledgeFacts = [];
   let remainingQuestions = [];
   let questionIndex = 0;
+  let metricsExpanded = false;
   let editingFact = null;
   let transcript = '';
   let hasNewTranscript = false;
@@ -100,44 +101,45 @@
     }
   }
   const metricsSpec = [
-    ['unique_visitors', 'Visitas únicas', 'pink'],
-    ['form_starts', 'Iniciaram', 'navy'],
-    ['completed_forms', 'Concluídos', 'blue'],
-    ['conversions', 'Convertidos', 'green'],
-    ['active_seconds', 'Tempo de interação', 'gradient']
+    ['unique_visitors', 'Visitas únicas', 'pink', 'Visitantes únicos identificados por um código anônimo.'],
+    ['form_starts', 'Iniciaram', 'navy', 'Visitantes que começaram o formulário.'],
+    ['completed_forms', 'Concluídos', 'blue', 'Formulários enviados com sucesso.'],
+    ['conversions', 'Convertidos', 'green', 'Visitantes marcados como convertidos pela Kelly.'],
+    ['active_seconds', 'Tempo de interação', 'gradient', 'Tempo ativo acumulado enquanto houve interação na página.']
   ];
   function renderMetrics(metrics) {
     const host = document.getElementById('metrics');
-    host.replaceChildren(...metricsSpec.map(([key, label, tone]) => {
+    host.replaceChildren(...metricsSpec.map(([key, label, tone, description]) => {
       const card = document.createElement('article');
       card.className = 'metric metric--' + tone;
-      const toggle = document.createElement('button');
-      toggle.type = 'button';
-      toggle.className = 'metric-toggle';
-      toggle.setAttribute('aria-expanded', 'false');
+      const head = document.createElement('div');
+      head.className = 'metric-head';
       const title = document.createElement('span');
+      title.className = 'metric-title';
       title.textContent = label;
-      const plus = document.createElement('span');
-      plus.className = 'metric-plus';
-      plus.textContent = '+';
-      plus.setAttribute('aria-hidden', 'true');
-      toggle.append(title, plus);
-      const details = document.createElement('div');
-      details.className = 'metric-value';
-      details.hidden = true;
       const value = document.createElement('strong');
+      value.className = 'metric-value';
       value.textContent = key === 'active_seconds' ? formatTime(metrics[key]) : Number(metrics[key] || 0).toLocaleString('pt-BR');
-      details.append(value);
-      toggle.addEventListener('click', () => {
-        const expanded = toggle.getAttribute('aria-expanded') !== 'true';
-        toggle.setAttribute('aria-expanded', String(expanded));
-        plus.textContent = expanded ? '−' : '+';
-        details.hidden = !expanded;
-      });
-      card.append(toggle, details);
+      head.append(title, value);
+      const detail = document.createElement('p');
+      detail.className = 'metric-detail';
+      detail.textContent = description;
+      detail.hidden = !metricsExpanded;
+      card.classList.toggle('is-expanded', metricsExpanded);
+      card.append(head, detail);
       return card;
     }));
   }
+  document.getElementById('metrics-toggle').addEventListener('click', event => {
+    metricsExpanded = !metricsExpanded;
+    const button = event.currentTarget;
+    button.setAttribute('aria-expanded', String(metricsExpanded));
+    button.setAttribute('aria-label', metricsExpanded ? 'Recolher todos os indicadores' : 'Expandir todos os indicadores');
+    button.title = metricsExpanded ? 'Recolher todos os indicadores' : 'Expandir todos os indicadores';
+    document.getElementById('metrics-toggle-icon').textContent = metricsExpanded ? '−' : '+';
+    document.querySelectorAll('.metric-detail').forEach(detail => { detail.hidden = !metricsExpanded; });
+    document.querySelectorAll('.metric').forEach(card => card.classList.toggle('is-expanded', metricsExpanded));
+  });
   function formatTime(value) {
     let seconds = Math.max(0, Number(value) || 0);
     const hours = Math.floor(seconds / 3600);

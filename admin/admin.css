@@ -109,3 +109,28 @@
 #teach-save[hidden]{display:none!important}
 .teach-content .teach-message{min-height:24px}
 @media(max-width:600px){.teach-actions{align-items:center;flex-direction:row;min-height:86px;padding:10px 14px max(12px,env(safe-area-inset-bottom))}.mic-button{width:62px;height:62px}.teach-transcript{margin:28px 0 18px;padding:15px;font-size:15px}}
+/* Universal metric expansion and pink visitor rows */
+.metrics-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 10px}
+.metrics-toolbar h2{margin:0;color:var(--ink);font:400 22px/1.2 Georgia,serif}
+.metrics-global-toggle{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:#c0447d;color:#fff;font-size:27px;line-height:1}
+.metrics-global-toggle:hover{background:#a83268}
+.metrics{grid-template-columns:1fr;gap:9px;margin-bottom:14px}
+.metric{padding:0;border:0;border-radius:14px;background:transparent;box-shadow:none;color:#fff}
+.metric-head{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:13px 17px;border-radius:14px;color:#fff}
+.metric--pink .metric-head,.metric--pink.is-expanded{background:#c0447d}
+.metric--navy .metric-head,.metric--navy.is-expanded{background:#243b78}
+.metric--blue .metric-head,.metric--blue.is-expanded{background:#4285eb}
+.metric--green .metric-head,.metric--green.is-expanded{background:#2b9f62}
+.metric--gradient .metric-head,.metric--gradient.is-expanded{background:linear-gradient(110deg,#c04488,#7050c5)}
+.metric-title{display:block!important;color:#fff!important;font-size:15px!important;font-weight:750}
+.metric-head .metric-value{display:block!important;flex:none;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:#fff!important;font:700 24px/1.1 system-ui,sans-serif!important;text-align:right}
+.metric-detail{margin:0;padding:0 17px 14px;color:#fff;font-size:12px;line-height:1.5}
+.metric.is-expanded .metric-head{border-radius:14px 14px 0 0}
+.metric.is-expanded .metric-detail{border-radius:0 0 14px 14px}
+.visitor-row{background:#b83d79;color:#fff}
+@media(max-width:560px){
+ .metrics-toolbar{margin-top:2px}
+ .metric-head{min-height:56px;padding:11px 13px}
+ .metric-head .metric-value{font-size:22px!important}
+ .metric-detail{padding:0 13px 12px}
+}
