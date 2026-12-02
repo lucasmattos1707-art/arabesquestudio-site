@@ -14,6 +14,7 @@
   const leadDeleteModal = document.getElementById('lead-delete-modal');
   const profileModal = document.getElementById('profile-modal');
   const profileMenuPopover = document.getElementById('profile-menu-popover');
+  const profileMenuBackdrop = document.getElementById('profile-menu-backdrop');
   const profileOpenButton = document.getElementById('profile-open');
   const teachModal = document.getElementById('teach-modal');
   const questionView = document.getElementById('teach-question-view');
@@ -96,10 +97,10 @@
     profileViewStack = [];
     updateProfileIdentity();
     if (profileMenuPopover.matches(':popover-open')) {
-      profileMenuPopover.hidePopover();
-      profileOpenButton.setAttribute('aria-expanded', 'false');
+      closeProfileMenu();
       return;
     }
+    profileMenuBackdrop.hidden = false;
     if (typeof profileMenuPopover.showPopover === 'function') {
       profileMenuPopover.hidden = false;
       profileMenuPopover.showPopover();
@@ -112,6 +113,7 @@
     profileOpenButton.setAttribute('aria-expanded', 'true');
   }
   function closeProfileMenu() {
+    profileMenuBackdrop.hidden = true;
     if (typeof profileMenuPopover.hidePopover === 'function') {
       if (profileMenuPopover.matches(':popover-open')) profileMenuPopover.hidePopover();
     } else profileMenuPopover.hidden = true;
@@ -426,10 +428,23 @@
   });
   document.getElementById('journey-open').addEventListener('click', () => visitorsModal.showModal());
   document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.close).close()));
-  document.getElementById('refresh').addEventListener('click', loadDashboard);
   profileOpenButton.addEventListener('click', openProfileMenu);
+  profileMenuBackdrop.addEventListener('click', event => {
+    event.preventDefault();
+    event.stopPropagation();
+    closeProfileMenu();
+    profileOpenButton.focus();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !profileMenuPopover.matches(':popover-open')) return;
+    event.preventDefault();
+    closeProfileMenu();
+    profileOpenButton.focus();
+  });
   profileMenuPopover.addEventListener('toggle', event => {
-    if (event.newState === 'closed') profileOpenButton.setAttribute('aria-expanded', 'false');
+    const isOpen = event.newState === 'open';
+    profileOpenButton.setAttribute('aria-expanded', String(isOpen));
+    profileMenuBackdrop.hidden = !isOpen;
   });
   window.addEventListener('resize', () => { if (profileMenuPopover.matches(':popover-open')) positionProfileMenu(); });
   document.getElementById('profile-modal-close').addEventListener('click', () => profileModal.close());
@@ -488,6 +503,7 @@
     } finally { button.disabled = false; }
   });
   function beginPerfumeCheck(admin) {
+    profileModal.classList.remove('is-perfume-feedback');
     clearTimeout(perfumeFeedbackTimer);
     perfumeFeedbackTimer = 0;
     selectedPasswordAdmin = admin;
@@ -520,11 +536,13 @@
       const response = await request('/password/verify-perfume', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adminId: selectedPasswordAdmin.id, perfume: document.getElementById('profile-perfume').value }) });
       const data = await readProfileResponse(response);
       if (!data.verified) {
+        profileModal.classList.add('is-perfume-feedback');
         button.className = 'button profile-verify-button';
         button.textContent = 'Verificar perfume';
         feedback.hidden = false;
         perfumeFeedbackTimer = window.setTimeout(() => {
           feedback.hidden = true;
+          profileModal.classList.remove('is-perfume-feedback');
           button.disabled = false;
           document.getElementById('profile-perfume').focus();
         }, 3000);
@@ -542,6 +560,7 @@
       document.getElementById('profile-truth-feedback').textContent = '';
       showProfileView('profile-oath-view', 'Confirmação');
     } catch (error) {
+      profileModal.classList.remove('is-perfume-feedback');
       requestError.textContent = error.message || 'A Luna não conseguiu verificar agora. Tente novamente.';
       requestError.hidden = false;
       button.className = 'button profile-verify-button';
