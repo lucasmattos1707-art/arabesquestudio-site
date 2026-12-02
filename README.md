@@ -1,20 +1,13 @@
-# Arabesque Studio
+# Arabesque Studio de Dança
 
-Landing page estática inicial para o Arabesque Studio, com identidade em rosa claro, ilustração vetorial e layout responsivo.
+Página de links responsiva em HTML, CSS e JavaScript, sem dependências ou build.
 
-## Publicar no Render
+## Publicação
 
-Crie um **Static Site** conectado a este repositório. Os arquivos ficam na raiz:
+- GitHub: envie os arquivos desta pasta para a raiz do repositório.
+- GitHub Pages: Settings > Pages > Deploy from a branch > main > / (root). Configure o DNS do domínio conforme as instruções do GitHub Pages e habilite HTTPS quando disponível.
+- Cloudflare Pages: conecte o repositório, escolha nenhum framework, deixe o comando de build vazio e use `.` como diretório de saída. Adicione o domínio em Custom domains. O arquivo CNAME é destinado ao GitHub Pages e não substitui a configuração de DNS.
 
-- Build Command: deixe vazio
-- Publish Directory: .
+## Personalização
 
-Depois, adicione arabesquestudio.art em **Settings → Custom Domains** e use os registros DNS fornecidos pelo Render.
-
-## Personalizar antes de divulgar
-
-- Troque o e-mail ola@arabesquestudio.art em index.html pelo contato ativo.
-- Confirme os nomes e descrições das aulas.
-- Acrescente redes sociais e localização quando definidos.
-
-Este projeto é somente frontend estático, sem backend.
+Edite `index.html`. Preencha a variável `whatsapp` com 55 + DDD + número, somente dígitos. Os botões de matrícula, aulas e espetáculos usam o Instagram enquanto os links oficiais não forem definidos. A localização abre uma busca no Google Maps, não um endereço confirmado. A marca é tipográfica, sem o arquivo de logo oficial.
