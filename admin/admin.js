@@ -648,6 +648,7 @@
     const confirm = document.getElementById('profile-confirm-password').value;
     const feedback = event.currentTarget.querySelector('.profile-feedback');
     const button = event.currentTarget.querySelector('button[type="submit"]');
+    if (password.length < 4 || confirm.length < 4) { feedback.textContent = 'Pelo menos 4 digitos'; return; }
     if (password !== confirm) { feedback.textContent = 'As senhas não conferem.'; return; }
     button.disabled = true;
     try {
