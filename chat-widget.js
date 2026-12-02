@@ -13,8 +13,19 @@
   const input = document.getElementById('chat-input');
   const feed = document.getElementById('chat-feed');
   const sendButton = document.getElementById('chat-send');
+  const panel = document.getElementById('chat-panel');
+  const launcher = document.getElementById('chat-launcher');
+  const minimizeButton = document.getElementById('chat-minimize');
   const conversation = [];
   let isSending = false;
+
+  function setChatOpen(open) {
+    panel.hidden = !open;
+    panel.setAttribute('aria-hidden', String(!open));
+    launcher.hidden = open;
+    launcher.setAttribute('aria-expanded', String(open));
+    if (!open) launcher.focus();
+  }
 
   function appendMessage(role, text, pending = false) {
     const message = document.createElement('div');
@@ -77,6 +88,12 @@
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     sendMessage();
+  });
+
+  launcher.addEventListener('click', () => setChatOpen(true));
+  minimizeButton.addEventListener('click', () => setChatOpen(false));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !panel.hidden) setChatOpen(false);
   });
 
   input.addEventListener('input', resizeInput);
