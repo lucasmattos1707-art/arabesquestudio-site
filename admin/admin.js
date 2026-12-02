@@ -490,7 +490,6 @@
   function beginPerfumeCheck(admin) {
     clearTimeout(perfumeFeedbackTimer);
     perfumeFeedbackTimer = 0;
-    profileModal.classList.remove('is-perfume-rejecting');
     selectedPasswordAdmin = admin;
     passwordVerificationToken = '';
     document.getElementById('profile-perfume').value = '';
@@ -521,13 +520,11 @@
       const response = await request('/password/verify-perfume', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adminId: selectedPasswordAdmin.id, perfume: document.getElementById('profile-perfume').value }) });
       const data = await readProfileResponse(response);
       if (!data.verified) {
-        profileModal.classList.add('is-perfume-rejecting');
         button.className = 'button profile-verify-button';
         button.textContent = 'Verificar perfume';
         feedback.hidden = false;
         perfumeFeedbackTimer = window.setTimeout(() => {
           feedback.hidden = true;
-          profileModal.classList.remove('is-perfume-rejecting');
           button.disabled = false;
           document.getElementById('profile-perfume').focus();
         }, 3000);
@@ -545,7 +542,6 @@
       document.getElementById('profile-truth-feedback').textContent = '';
       showProfileView('profile-oath-view', 'Confirmação');
     } catch (error) {
-      profileModal.classList.remove('is-perfume-rejecting');
       requestError.textContent = error.message || 'A Luna não conseguiu verificar agora. Tente novamente.';
       requestError.hidden = false;
       button.className = 'button profile-verify-button';
