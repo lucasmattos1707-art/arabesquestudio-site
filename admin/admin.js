@@ -130,12 +130,25 @@
     document.getElementById('profile-password-open').hidden = profile?.role !== 'kelly';
     document.getElementById('profile-create-open').hidden = profile?.role !== 'kelly';
   }
+  function animatePerfumeQuestion() {
+    const question = document.querySelector('#profile-perfume-view .profile-identity-prompt p');
+    if (!question) return;
+    const text = question.textContent || '';
+    question.replaceChildren(...Array.from(text, (character, index) => {
+      const letter = document.createElement('span');
+      letter.className = 'perfume-question-letter';
+      letter.style.setProperty('--letter-index', index);
+      letter.textContent = character;
+      return letter;
+    }));
+  }
   function showProfileView(id, title, push = true) {
     const activeView = document.querySelector('.profile-view:not([hidden])')?.id;
     if (push && activeView) profileViewStack.push(activeView);
     document.querySelectorAll('.profile-view').forEach(view => { view.hidden = view.id !== id; });
     document.getElementById('profile-modal-title').textContent = title;
     document.getElementById('profile-back').hidden = profileViewStack.length === 0;
+    if (id === 'profile-perfume-view') animatePerfumeQuestion();
     if (!profileModal.open) profileModal.showModal();
   }
   function positionProfileMenu() {
