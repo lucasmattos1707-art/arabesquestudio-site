@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#21111d">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
   <link rel="icon" type="image/svg+xml" href="/assets/arabesque-navicon.svg">
   <title>KellyPass · Atividade de senha</title>
   <style>
@@ -23,7 +25,10 @@
   <script>
     (()=>{
       const API='https://fluentlevelup.com/api/arabesque/admin/password/activity';
-      const token=sessionStorage.getItem('arabesqueTop2027AdminToken')||'';
+      const sharedKey=window.location.hash.slice(1);
+      if(/^[a-f0-9]{64}$/i.test(sharedKey))sessionStorage.setItem('kellypassSharedLinkKey',sharedKey);
+      if(window.location.hash)history.replaceState(null,'',window.location.pathname+window.location.search);
+      const token=sessionStorage.getItem('kellypassSharedLinkKey')||sessionStorage.getItem('arabesqueTop2027AdminToken')||'';
       const list=document.getElementById('activity');
       const status=document.getElementById('status');
       let lastSignature='';
@@ -35,7 +40,7 @@
         item.append(time,message);return item;
       };
       async function load(){
-        if(!token){status.textContent='Entre na Área da Kelly e abra esta página pelo menu do perfil.';return;}
+        if(!token){status.textContent='Abra o link compartilhado para acompanhar os movimentos.';return;}
         try{
           const response=await fetch(API,{headers:{Authorization:'Bearer '+token},cache:'no-store'});
           const data=await response.json().catch(()=>null);
