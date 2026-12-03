@@ -83,12 +83,12 @@
 
 /* Arte panorâmica atrás do hero e da faixa de palavras da home. */
 .home-intro{position:relative;isolation:isolate;overflow:hidden;background-color:#f9edf3;background-image:none!important}
-.home-intro::before,.home-intro::after{content:'';position:absolute;inset:0;background-image:url('/assets/benefit-backgrounds/home-hero-pastel.webp');background-repeat:no-repeat;background-size:cover;background-position:0% 50%;filter:brightness(1.08) saturate(.9);pointer-events:none;animation:home-intro-pan 15s linear infinite both}
-.home-intro::before{z-index:-2;animation-delay:7.5s}
+.home-intro::before,.home-intro::after{content:'';position:absolute;inset:0;background-image:url('/assets/benefit-backgrounds/home-hero-pastel.webp');background-repeat:no-repeat;background-size:cover;background-position:0% 50%;filter:brightness(1.08) saturate(.9);pointer-events:none;animation:home-intro-pan 18s linear infinite both}
+.home-intro::before{z-index:-2;animation-delay:9s}
 .home-intro::after{z-index:-1}
-@keyframes home-intro-pan{0%{background-position:0% 50%;opacity:0}20%{background-position:28% 50%;opacity:1}50%{background-position:72% 50%;opacity:1}70%{background-position:100% 50%;opacity:0}100%{background-position:100% 50%;opacity:0}}
+@keyframes home-intro-pan{0%{background-position:0% 50%;opacity:0}20%{background-position:28% 50%;opacity:.7}50%{background-position:72% 50%;opacity:.7}70%{background-position:100% 50%;opacity:0}100%{background-position:100% 50%;opacity:0}}
 @media(max-width:760px){.home-intro::before,.home-intro::after{background-size:cover;background-position:0% 50%}}
-@media(prefers-reduced-motion:reduce){.home-intro::before{display:none}.home-intro::after{animation:none;background-position:center center;opacity:1}}
+@media(prefers-reduced-motion:reduce){.home-intro::before{display:none}.home-intro::after{animation:none;background-position:center center;opacity:.7}}
 
 /* Carrossel com um pouco dos slides vizinhos visível nas laterais. */
 .experience-carousel{overflow:hidden}
