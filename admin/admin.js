@@ -28,7 +28,6 @@
   const questionBank = window.arabesqueTeachingQuestions || [];
   let token = sessionStorage.getItem(TOKEN_KEY) || '';
   let refreshTimer = 0;
-  let journeyMetaTimer = 0;
   let busy = false;
   let knowledgeFacts = [];
   let remainingQuestions = [];
@@ -254,7 +253,6 @@
     return hours ? hours + 'h ' + minutes + 'min' : minutes + 'min ' + rest + 's';
   }
   function renderVisitors(rows) {
-    if (journeyMetaTimer) clearInterval(journeyMetaTimer);
     document.getElementById('count').textContent = rows.length + ' visitas';
     document.getElementById('visitor-modal-count').textContent = rows.length + ' visitas recentes';
     visitorList.replaceChildren();
@@ -266,14 +264,6 @@
       return;
     }
     rows.forEach(row => visitorList.append(makeVisitorRow(row)));
-    journeyMetaTimer = window.setInterval(() => {
-      visitorList.querySelectorAll('.journey-meta').forEach(meta => {
-        const showCity = meta.dataset.mode !== 'city';
-        meta.dataset.mode = showCity ? 'city' : 'time';
-        meta.querySelector('[data-meta="time"]')?.classList.toggle('is-active', !showCity);
-        meta.querySelector('[data-meta="city"]')?.classList.toggle('is-active', showCity);
-      });
-    }, 2000);
   }
   function makeVisitorRow(row) {
     const article = document.createElement('article');
@@ -286,23 +276,11 @@
     const name = document.createElement('strong');
     name.textContent = row.responsible_name || 'Visitante ' + row.visit_number;
     const activeTime = document.createElement('small');
-    activeTime.className = 'person-active-time journey-meta';
-    activeTime.dataset.mode = 'time';
-    const timeOption = document.createElement('span');
-    timeOption.className = 'journey-meta-option is-active';
-    timeOption.dataset.meta = 'time';
-    timeOption.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    activeTime.className = 'person-active-time';
+    activeTime.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
     const activeValue = document.createElement('span');
     activeValue.textContent = formatTime(row.active_seconds);
-    timeOption.append(activeValue);
-    const cityOption = document.createElement('span');
-    cityOption.className = 'journey-meta-option';
-    cityOption.dataset.meta = 'city';
-    cityOption.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
-    const cityValue = document.createElement('span');
-    cityValue.textContent = row.visitor_city || 'Cidade não identificada';
-    cityOption.append(cityValue);
-    activeTime.append(timeOption, cityOption);
+    activeTime.append(activeValue);
     copy.append(name, activeTime);
     person.append(avatar, copy);
     let pressTimer = 0;
