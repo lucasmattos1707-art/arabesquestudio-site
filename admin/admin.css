@@ -223,3 +223,5 @@
 /* Keep the admin header layout without a visible container; the public home keeps its own white logo. */
 .topbar{padding:0 0 24px;border:0;border-radius:0;background:transparent;box-shadow:none}
 .admin-logo img{filter:none}
+
+.teach-content{touch-action:pan-y}

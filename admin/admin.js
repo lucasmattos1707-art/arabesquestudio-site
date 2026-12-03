@@ -31,8 +31,10 @@
   let busy = false;
   let knowledgeFacts = [];
   let pendingKnowledgeSaves = 0;
+  const pendingTeachQuestions = new Set();
   let remainingQuestions = [];
   let questionIndex = 0;
+  const teachDrafts = new Map();
   let metricsExpanded = false;
   let editingFact = null;
   let transcript = '';
@@ -817,7 +819,7 @@
     try {
       await loadKnowledge();
       const answered = new Set(knowledgeFacts.map(fact => fact.question));
-      remainingQuestions = questionBank.filter(question => !answered.has(question));
+      remainingQuestions = questionBank.filter(question => !answered.has(question) && !pendingTeachQuestions.has(question));
       questionIndex = 0;
       editingFact = null;
       libraryView.hidden = true;
@@ -830,9 +832,10 @@
   }
   function showQuestion() {
     editingFact = null;
-    transcript = '';
-    hasNewTranscript = false;
     const done = questionIndex >= remainingQuestions.length;
+    const activeQuestion = done ? '' : remainingQuestions[questionIndex];
+    transcript = activeQuestion ? (teachDrafts.get(activeQuestion) || '') : '';
+    hasNewTranscript = transcript.trim().length >= 2;
     renderTranscript(!done);
     setMicState('idle');
     document.getElementById('teach-progress').textContent = done ? 'FILA CONCLUÍDA' : 'PERGUNTA ' + (questionIndex + 1) + ' DE ' + remainingQuestions.length;
@@ -842,9 +845,51 @@
       : '';
     teachMessage.classList.remove('is-error');
     recordButton.hidden = done;
-    saveButton.hidden = true;
+    saveButton.hidden = !hasNewTranscript;
     document.getElementById('teach-see-answers').hidden = !done;
   }
+  function navigateTeachQuestion(direction) {
+    if (!teachModal.open || questionView.hidden || editingFact || recordButton.dataset.state !== 'idle') return false;
+    const currentQuestion = remainingQuestions[questionIndex];
+    if (currentQuestion && transcript.trim()) teachDrafts.set(currentQuestion, transcript);
+    else if (currentQuestion) teachDrafts.delete(currentQuestion);
+    const nextIndex = questionIndex + direction;
+    if (nextIndex < 0 || nextIndex >= remainingQuestions.length) return false;
+    questionIndex = nextIndex;
+    showQuestion();
+    return true;
+  }
+  let teachSwipeStart = null;
+  questionView.addEventListener('touchstart', event => {
+    if (!teachModal.open || questionView.hidden || editingFact || event.touches.length !== 1 || event.target.closest('textarea,input,select,[contenteditable="true"]')) {
+      teachSwipeStart = null;
+      return;
+    }
+    teachSwipeStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+  }, { passive: true });
+  questionView.addEventListener('touchend', event => {
+    if (!teachSwipeStart || !event.changedTouches.length) return;
+    const start = teachSwipeStart;
+    teachSwipeStart = null;
+    const dx = event.changedTouches[0].clientX - start.x;
+    const dy = event.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) < 52 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+    navigateTeachQuestion(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  document.addEventListener('keydown', event => {
+    if (!teachModal.open || questionView.hidden || editingFact || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+    const direction = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    if (!direction) return;
+    const editingField = event.target.closest('textarea,input,select,[contenteditable="true"]');
+    if (editingField && editingField !== transcriptView) return;
+    if (editingField === transcriptView) {
+      const atEdge = direction > 0
+        ? transcriptView.selectionStart === transcriptView.value.length && transcriptView.selectionEnd === transcriptView.value.length
+        : transcriptView.selectionStart === 0 && transcriptView.selectionEnd === 0;
+      if (!atEdge) return;
+    }
+    if (navigateTeachQuestion(direction)) event.preventDefault();
+  });
   function editFact(fact) {
     editingFact = fact;
     transcript = fact.fact_text;
@@ -1012,12 +1057,14 @@
 
     if (!isEditing) {
       pendingKnowledgeSaves++;
+      pendingTeachQuestions.add(question);
+      teachDrafts.delete(question);
       remainingQuestions.splice(questionIndex, 1);
       questionIndex = Math.min(questionIndex, remainingQuestions.length);
       showQuestion();
       teachMessage.textContent = 'Resposta enviada para processamento. Pode seguir para a próxima pergunta.';
       setTeachBusy(false);
-      void persistAnswerInBackground(endpoint, payload, question);
+      void persistAnswerInBackground(endpoint, payload, question, answer);
       return;
     }
 
@@ -1041,25 +1088,32 @@
     }
   }
 
-  async function persistAnswerInBackground(endpoint, payload, question) {
+  async function persistAnswerInBackground(endpoint, payload, question, answer) {
     try {
       const response = await request(endpoint, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) throw Error(data?.error || 'Não consegui salvar essa resposta.');
+      pendingTeachQuestions.delete(question);
       if (!libraryView.hidden && teachModal.open) {
         await loadKnowledge();
         renderKnowledge();
       }
     } catch (error) {
+      pendingTeachQuestions.delete(question);
+      teachDrafts.set(question, answer);
       const insertionIndex = Math.min(questionIndex, remainingQuestions.length);
-      const currentAnswerInProgress = hasNewTranscript || recordButton.dataset.state !== 'idle';
+      const visibleQuestion = questionView.hidden || editingFact ? '' : document.getElementById('teach-question').textContent;
+      const visibleDraft = transcript.trim();
       remainingQuestions.splice(insertionIndex, 0, question);
-      if (currentAnswerInProgress) {
-        if (questionIndex >= insertionIndex) questionIndex++;
+      if (editingFact) {
+        // Keep an open answer edit in place while the background save is restored.
+      } else if (visibleQuestion && remainingQuestions.includes(visibleQuestion)) {
+        if (visibleDraft) teachDrafts.set(visibleQuestion, visibleDraft);
+        questionIndex = remainingQuestions.indexOf(visibleQuestion);
         document.getElementById('teach-progress').textContent = 'PERGUNTA ' + (questionIndex + 1) + ' DE ' + remainingQuestions.length;
-      } else if (!libraryView.hidden) {
+      } else if (!questionView.hidden) {
         showQuestion();
       }
       teachMessage.textContent = (error.message || 'Não consegui salvar essa resposta.') + ' Ela voltou para a fila.';
@@ -1172,7 +1226,7 @@
     try {
       await loadKnowledge();
       const answered = new Set(knowledgeFacts.map(fact => fact.question));
-      remainingQuestions = questionBank.filter(question => !answered.has(question));
+      remainingQuestions = questionBank.filter(question => !answered.has(question) && !pendingTeachQuestions.has(question));
       questionIndex = 0;
       editingFact = null;
       libraryView.hidden = true;
