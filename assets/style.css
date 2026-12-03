@@ -79,4 +79,4 @@
 .experience-carousel{background:transparent;border-radius:0}.experience-carousel .experience-slide{border-radius:18px}
 @media(max-width:760px){.benefit-card .benefit-copy{grid-template-columns:56px minmax(0,1fr);column-gap:16px}.benefit-card .benefit-icon{display:block!important;width:52px;height:52px}.experience-carousel .experience-slide{border-radius:16px}}
 
-@media(max-width:760px){.benefit-card::before{background:linear-gradient(180deg,#42112c0d 0%,#42112c2e 40%,#351027d9 100%)}}
+@media(max-width:760px){.benefit-card::before{background:linear-gradient(180deg,rgba(117,37,70,.82) 0%,rgba(163,61,107,.84) 52%,rgba(199,92,141,.86) 100%)}}
