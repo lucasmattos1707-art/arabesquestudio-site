@@ -77,10 +77,27 @@ $('#duplicate-another').addEventListener('click',()=>{duplicateModal.close();sub
 $('#duplicate-delete').addEventListener('click',async()=>{const button=$('#duplicate-delete');button.disabled=true;try{const response=await fetch('https://fluentlevelup.com/api/arabesque/top-2027/leads/delete-previous',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitId:window.arabesqueTrackRefreshVisitId?.()||window.arabesqueVisitId||''})});const data=await response.json().catch(()=>null);if(!response.ok)throw Error(data?.error||'Não foi possível apagar o cadastro anterior.');duplicateModal.close();finishWithMessage('Cadastro anterior apagado.');}catch(error){$('#duplicate-registration-students').textContent=error.message;}finally{button.disabled=false;}});
 const info=$('#infoDialog');function showPrivacy(){$('#infoBody').innerHTML='<h2>Privacidade</h2><p>O nome e telefone do responsável, o nome e a idade da aluna e a modalidade serão usados pelo Studio Arabesque para responder sobre o Plano TOP 2027. O formulário só é enviado com autorização do responsável e fica guardado na área de banco de dados reservada a esta campanha.</p><p>Para entender o uso da página, registramos tempo de interação e avanço no formulário. Um código criptográfico derivado do IP ajuda a agrupar visitas; o IP puro não é guardado. Um mesmo Wi-Fi pode representar mais de uma pessoa.</p><p>O chat não mantém histórico. Respostas de voz dadas na área administrativa são enviadas à OpenAI para transcrição; o áudio não é salvo. A Luna só recebe fatos depois que a Kelly os revisa e publica.</p><p>Para pedir acesso, correção ou exclusão dos dados, fale com o Studio pelo Instagram oficial <a href="https://www.instagram.com/arabesquestudio.d/" target="_blank" rel="noopener noreferrer">@arabesquestudio.d</a>. Evite enviar dados pessoais à Luna.</p>';info.showModal();}
 $('#closeInfo').addEventListener('click',()=>info.close());$('#infoOk').addEventListener('click',()=>info.close());document.addEventListener('click',e=>{if(e.target.closest('[data-privacy]'))showPrivacy();if(e.target.closest('[data-help]'))$('#chat-launcher').click();});
-const studioVideo=$('.studio-video'),studioVideoFrame=$('.studio-video-frame'),studioVideoPlay=$('.studio-video-play');
-if(studioVideo&&studioVideoFrame&&studioVideoPlay){
- studioVideoPlay.addEventListener('click',()=>{void studioVideo.play().catch(()=>{});});
- studioVideo.addEventListener('play',()=>studioVideoFrame.classList.add('is-playing'));
- studioVideo.addEventListener('pause',()=>studioVideoFrame.classList.remove('is-playing'));
- studioVideo.addEventListener('ended',()=>studioVideoFrame.classList.remove('is-playing'));
+const studioVideo=$('.studio-video'),studioVideoFrame=$('.studio-video-frame'),studioVideoPlay=$('.studio-video-play'),studioVideoToggle=$('.studio-video-toggle'),studioVideoProgress=$('.studio-video-progress'),studioVideoTime=$('.studio-video-time');
+if(studioVideo&&studioVideoFrame&&studioVideoPlay&&studioVideoToggle&&studioVideoProgress&&studioVideoTime){
+ const formatVideoTime=value=>{const seconds=Math.max(0,Math.floor(value||0));return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;};
+ const syncStudioVideo=()=>{
+  const playing=!studioVideo.paused&&!studioVideo.ended;
+  studioVideoFrame.classList.toggle('is-playing',playing);
+  studioVideoToggle.setAttribute('aria-label',playing?'Pausar vídeo':'Reproduzir vídeo');
+  studioVideoToggle.innerHTML=playing?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM14 5h4v14h-4z" fill="currentColor"></path></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.8c0-.8.9-1.3 1.6-.9l9.1 6.1a1.2 1.2 0 0 1 0 2l-9.1 6.1c-.7.5-1.6 0-1.6-.9V5.8Z" fill="currentColor"></path></svg>';
+  const percent=Number.isFinite(studioVideo.duration)&&studioVideo.duration>0?studioVideo.currentTime/studioVideo.duration*100:0;
+  studioVideoProgress.value=String(percent);
+  studioVideoProgress.style.setProperty('--progress',`${percent}%`);
+  studioVideoTime.textContent=formatVideoTime(studioVideo.currentTime);
+ };
+ const toggleStudioVideo=()=>{if(studioVideo.paused||studioVideo.ended)void studioVideo.play().catch(()=>{});else studioVideo.pause();};
+ studioVideoPlay.addEventListener('click',toggleStudioVideo);
+ studioVideoToggle.addEventListener('click',toggleStudioVideo);
+ studioVideo.addEventListener('loadedmetadata',syncStudioVideo);
+ studioVideo.addEventListener('timeupdate',syncStudioVideo);
+ studioVideo.addEventListener('play',syncStudioVideo);
+ studioVideo.addEventListener('pause',syncStudioVideo);
+ studioVideo.addEventListener('ended',syncStudioVideo);
+ studioVideoProgress.addEventListener('input',()=>{if(Number.isFinite(studioVideo.duration)&&studioVideo.duration>0)studioVideo.currentTime=(Number(studioVideoProgress.value)/100)*studioVideo.duration;});
+ syncStudioVideo();
 }
