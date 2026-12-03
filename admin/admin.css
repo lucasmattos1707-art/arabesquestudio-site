@@ -223,3 +223,14 @@
 .topbar{padding:10px 16px;border:0;border-radius:18px;background:linear-gradient(110deg,#aa3c75,#c64a91 58%,#984898);box-shadow:0 8px 24px #6a25501a}.topbar-identity{flex:1}.admin-logo{display:flex;align-items:center;width:210px;height:58px}.admin-logo img{display:block;max-width:100%;max-height:100%;object-fit:contain}.profile-avatar-button{width:52px;height:52px}.profile-avatar-button img{object-fit:cover}@media(max-width:560px){.topbar{display:grid;grid-template-columns:1fr 1fr;align-items:center;position:relative;min-height:66px;padding:7px 10px}.topbar-identity{display:contents}.profile-avatar-button{grid-column:1;grid-row:1;width:44px;height:44px;z-index:1}.admin-logo{position:absolute;left:50%;top:50%;width:147px;height:42px;transform:translate(-50%,-50%)}.journey-menu-button{grid-column:2;grid-row:1;justify-self:end;z-index:1}}.profile-menu-backdrop{background:#fff9;backdrop-filter:blur(8px)}
 
 .teach-transcript,.teach-transcript:focus{background:#efb5d1;color:#fff;font-size:25px;font-weight:700;border-color:#fff8;box-shadow:none}.teach-transcript::placeholder{color:#fff;opacity:.9}@media(max-width:600px){.teach-transcript,.teach-transcript:focus{font-size:24px}}
+
+/* Keep the admin header layout without a visible container; the public home keeps its own white logo. */
+.topbar{padding:0 0 24px;border:0;border-radius:0;background:transparent;box-shadow:none}
+.admin-logo img{filter:none}
+.journey-meta{height:auto!important;min-height:14px;overflow:visible!important}
+.journey-meta-option{position:static;inset:auto;display:none;align-items:flex-start;max-width:100%;overflow:visible;white-space:normal;text-overflow:clip;opacity:0;visibility:hidden}
+.journey-meta-option.is-active{display:inline-flex;opacity:1;visibility:visible;animation:journey-meta-dissolve .24s ease both}
+.journey-meta-option[data-meta="time"]{white-space:nowrap}
+.journey-meta-option>span{min-width:0;max-width:calc(100% - 17px);overflow:visible;white-space:normal;text-overflow:clip;overflow-wrap:anywhere}
+.journey-meta-option svg{margin-top:1px}
+@keyframes journey-meta-dissolve{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
