@@ -12,7 +12,7 @@
     :root{color-scheme:dark;--bg:#21111d;--panel:#2b1928;--line:#593249;--pink:#f28abd;--soft:#d9c4d2;--muted:#ad95a7}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;background:var(--bg);color:var(--soft);font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
     main{width:min(760px,100%);margin:0 auto;padding-top:7vh}h1{margin:0 0 18px;color:var(--pink);font:700 19px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.04em}
-    ol{display:grid;gap:8px;margin:0;padding:0;list-style:none}.event{display:grid;grid-template-columns:82px 1fr;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}time{color:var(--muted);font-size:12px}.message{color:#fff;font-weight:650;overflow-wrap:anywhere}.status{margin:0 0 10px;color:var(--muted);font:12px/1.5 system-ui,sans-serif}.empty{color:var(--muted);font:13px/1.5 system-ui,sans-serif}.restore-button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin:4px 0 10px;padding:10px 16px;border:1px solid #f28abd;border-radius:10px;background:linear-gradient(120deg,#d94d98,#a846a2);color:#fff;font:700 13px/1.3 system-ui,sans-serif;cursor:pointer}.restore-button:disabled{opacity:.65;cursor:wait}.restore-status{min-height:18px;margin:0 0 12px;color:var(--pink);font:12px/1.5 system-ui,sans-serif}
+    ol{display:grid;gap:8px;margin:0;padding:0;list-style:none}.event{display:grid;grid-template-columns:82px 1fr;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}time{color:var(--muted);font-size:12px}.message{color:#fff;font-weight:650;overflow-wrap:anywhere}.status{margin:0 0 10px;color:var(--muted);font:12px/1.5 system-ui,sans-serif}.empty{color:var(--muted);font:13px/1.5 system-ui,sans-serif}
     @media(max-width:480px){body{padding:16px}.event{grid-template-columns:1fr;gap:3px;padding:11px 12px}main{padding-top:4vh}}
   </style>
 </head>
@@ -20,18 +20,13 @@
   <main>
     <h1>KellyPass</h1>
     <p id="status" class="status" role="status">Carregando atividade…</p>
-    <button id="restore-reminder" class="restore-button" type="button">Trazer lembrete de volta</button>
-    <p id="restore-status" class="restore-status" role="status" aria-live="polite"></p>
     <ol id="activity" aria-live="polite"></ol>
   </main>
   <script>
     (()=>{
       const API='https://fluentlevelup.com/api/arabesque/admin/password/activity';
-      const RESTORE_API='https://fluentlevelup.com/api/arabesque/admin/password/reminder/restore';
       const list=document.getElementById('activity');
       const status=document.getElementById('status');
-      const restoreButton=document.getElementById('restore-reminder');
-      const restoreStatus=document.getElementById('restore-status');
       let lastSignature='';
       const messages={opened:()=> 'Kelly abriu mudança de senha',perfume_rejected:e=>`Kelly tentou ${e.perfume||''}`.trim(),perfume_accepted:e=>`Kelly conseguiu ${e.perfume||''}`.trim(),password_changed:()=> 'Kelly trocou a senha',reminder_restored:()=> 'Lembrete de troca de senha reativado'};
       const renderEvent=e=>{
@@ -51,12 +46,6 @@
           status.textContent=events.length?'Acompanhando atividade':'Nenhuma atividade registrada.';
         }catch(error){status.textContent=error.message||'Não foi possível carregar a atividade.';}
       }
-      restoreButton.addEventListener('click',async()=>{
-        restoreButton.disabled=true;restoreStatus.textContent='Reativando lembrete…';
-        try{const response=await fetch(RESTORE_API,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});const data=await response.json().catch(()=>null);if(!response.ok)throw Error(data?.error||'Não foi possível reativar o lembrete.');restoreStatus.textContent='Lembrete reativado. Uma nova troca de senha será necessária.';lastSignature='';await load();}
-        catch(error){restoreStatus.textContent=error.message||'Não foi possível reativar o lembrete.';}
-        finally{restoreButton.disabled=false;}
-      });
       load();window.setInterval(load,5000);
     })();
   </script>

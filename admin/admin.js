@@ -47,11 +47,6 @@
   let selectedPasswordAdmin = null;
   let passwordVerificationToken = '';
   let perfumeFeedbackTimer = 0;
-  let passwordReminderPoll = 0;
-  let passwordReminderClock = 0;
-  let passwordReminderDeadline = 0;
-  let passwordReminderRequiredAfter = '';
-  let passwordReminderDismissedThisPage = false;
 
   function request(path, options = {}) {
     return fetch(API + path, {
@@ -63,9 +58,6 @@
     loginView.hidden = false;
     dashboardView.hidden = true;
     clearInterval(refreshTimer);
-    clearInterval(passwordReminderPoll);
-    clearInterval(passwordReminderClock);
-    document.getElementById('password-reminder-modal').close?.();
   }
   function showDashboard(profileData) {
     if (profileData) profile = profileData;
@@ -75,53 +67,6 @@
     loadDashboard();
     clearInterval(refreshTimer);
     refreshTimer = setInterval(loadDashboard, 30000);
-    clearInterval(passwordReminderPoll);
-    if (profile?.role === 'kelly') {
-      checkPasswordReminder();
-      passwordReminderPoll = setInterval(checkPasswordReminder, 30000);
-    } else {
-      clearInterval(passwordReminderClock);
-      const reminder = document.getElementById('password-reminder-modal');
-      if (reminder.open) reminder.close();
-    }
-  }
-  function paintPasswordReminderClock() {
-    const left = Math.max(0, passwordReminderDeadline - Date.now());
-    const totalSeconds = Math.floor(left / 1000);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    document.getElementById('password-reminder-timer').textContent = [hours, minutes, seconds].map(value => String(value).padStart(2, '0')).join(':');
-    if (left <= 0) {
-      clearInterval(passwordReminderClock);
-      const reminder = document.getElementById('password-reminder-modal');
-      if (reminder.open) reminder.close();
-    }
-  }
-  async function checkPasswordReminder() {
-    if (profile?.role !== 'kelly' || !token) return;
-    try {
-      const response = await request('/password/reminder', { cache: 'no-store' });
-      const data = await response.json().catch(() => null);
-      if (!response.ok) return;
-      const reminder = document.getElementById('password-reminder-modal');
-      if (!data?.show) {
-        if (reminder.open) reminder.close();
-        clearInterval(passwordReminderClock);
-        return;
-      }
-      const nextRequiredAfter = String(data.requiredAfter || '');
-      if (!nextRequiredAfter) return;
-      if (passwordReminderRequiredAfter && nextRequiredAfter !== passwordReminderRequiredAfter) passwordReminderDismissedThisPage = false;
-      passwordReminderRequiredAfter = nextRequiredAfter;
-      if (passwordReminderDismissedThisPage) return;
-      passwordReminderDeadline = Date.parse(data.deadlineAt);
-      if (!Number.isFinite(passwordReminderDeadline) || passwordReminderDeadline <= Date.now()) return;
-      paintPasswordReminderClock();
-      if (!reminder.open) reminder.showModal();
-      clearInterval(passwordReminderClock);
-      passwordReminderClock = setInterval(paintPasswordReminderClock, 1000);
-    } catch (_error) { }
   }
   function updateProfileIdentity() {
     const name = profile?.displayName || profile?.username || 'Administrador';
@@ -733,11 +678,6 @@
     finally { button.disabled = false; }
   });
   document.getElementById('profile-logout').addEventListener('click', () => { closeProfileMenu(); logoutAdmin(); });
-  document.getElementById('password-reminder-dismiss').addEventListener('click', () => {
-    passwordReminderDismissedThisPage = true;
-    document.getElementById('password-reminder-modal').close();
-    clearInterval(passwordReminderClock);
-  });
   async function logoutAdmin() {
     try { await request('/logout', { method: 'POST' }); } catch (_error) { }
     token = '';
