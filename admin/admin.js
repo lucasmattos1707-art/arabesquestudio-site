@@ -272,7 +272,7 @@
   }
   function makeVisitorRow(row) {
     const article = document.createElement('article');
-    article.className = 'visitor-row';
+    article.className = 'visitor-row' + (row.page_path === '/mirror' ? ' visitor-row--mirror' : '');
     const person = document.createElement('div');
     person.className = 'person';
     const avatar = makeJourneyAvatar(row);
@@ -335,7 +335,7 @@
     rows.forEach(row => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'completed-user-row';
+      button.className = 'completed-user-row' + (row.page_path === '/mirror' ? ' completed-user-row--mirror' : '');
       button.setAttribute('aria-label', `${row.responsible_name || 'Responsável'}, ${row.student_name || 'Aluna'}. Toque para abrir opções; segure para excluir.`);
       const avatar = makeJourneyAvatar(row);
       const copy = document.createElement('span');

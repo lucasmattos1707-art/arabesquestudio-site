@@ -1,5 +1,6 @@
 (() => {
-  if (window.location.pathname !== '/' && window.location.pathname !== '/index.html') return;
+  const pagePath = window.location.pathname === '/mirror' || window.location.pathname === '/mirror/' ? '/mirror' : '/';
+  if (pagePath !== '/' && pagePath !== '/mirror') return;
   const ADMIN_TOKEN_KEY = 'arabesqueTop2027AdminToken';
   let adminIsLoggedIn = false;
   try { adminIsLoggedIn = Boolean(sessionStorage.getItem(ADMIN_TOKEN_KEY)); } catch (_error) { }
@@ -11,8 +12,8 @@
     return;
   }
   const API = 'https://fluentlevelup.com/api/arabesque/top-2027/track';
-  const ID_KEY = 'arabesqueTop2027VisitId';
-  const ACTIVITY_KEY = 'arabesqueTop2027LastActivity';
+  const ID_KEY = 'arabesqueTop2027VisitId:' + pagePath;
+  const ACTIVITY_KEY = 'arabesqueTop2027LastActivity:' + pagePath;
   const HOUR = 60 * 60 * 1000;
   let visitId = sessionStorage.getItem(ID_KEY) || '';
   let activeSeconds = 0;
@@ -86,7 +87,7 @@
     if (!dirty && !needsCreate) return;
     if (lastInputAt) sessionStorage.setItem(ACTIVITY_KEY, String(lastInputAt));
     const body = JSON.stringify({
-      visitId, pagePath: '/', activeSeconds, formStep: maxFormStep, formStarted, formCompleted
+      visitId, pagePath, activeSeconds, formStep: maxFormStep, formStarted, formCompleted
     });
     dirty = false;
     needsCreate = false;
@@ -104,7 +105,7 @@
   setInterval(() => flush(false), 30000);
   window.addEventListener('pagehide', () => {
     if (lastInputAt) sessionStorage.setItem(ACTIVITY_KEY, String(lastInputAt));
-    const body = JSON.stringify({ visitId, pagePath: '/', activeSeconds, formStep: maxFormStep, formStarted, formCompleted });
+    const body = JSON.stringify({ visitId, pagePath, activeSeconds, formStep: maxFormStep, formStarted, formCompleted });
     navigator.sendBeacon(API, new Blob([body], { type: 'text/plain;charset=UTF-8' }));
   });
 })();

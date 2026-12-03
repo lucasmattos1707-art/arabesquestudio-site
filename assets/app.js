@@ -53,7 +53,7 @@ function finishWithMessage(message,wasLeadSubmitted=false){complete=true;complet
 async function submitLead(duplicateAction=''){
  sending=true;render();
  try{
-  const payload={...draft,age:Number(draft.age),visitId:window.arabesqueTrackRefreshVisitId?.()||window.arabesqueVisitId||'',website:$('.honeypot')?.value||'',...(duplicateAction?{duplicateAction}:{})};
+  const payload={...draft,age:Number(draft.age),visitId:window.arabesqueTrackRefreshVisitId?.()||window.arabesqueVisitId||'',pagePath:window.location.pathname.startsWith('/mirror')?'/mirror':'/',website:$('.honeypot')?.value||'',...(duplicateAction?{duplicateAction}:{})};
   const r=await fetch('https://fluentlevelup.com/api/arabesque/top-2027/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await r.json().catch(()=>null);
   if(r.status===409&&data?.duplicate){showDuplicateRegistration(data);sending=false;render();return;}
   if(!r.ok)throw Error(data?.error||'Não foi possível enviar agora. Tente novamente.');
