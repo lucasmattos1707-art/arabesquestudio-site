@@ -87,8 +87,8 @@
 .home-intro::before{z-index:-2;animation-delay:9s}
 .home-intro::after{z-index:-1}
 @keyframes home-intro-pan{0%{background-position:0% 50%;opacity:0}20%{background-position:28% 50%;opacity:.7}50%{background-position:72% 50%;opacity:.7}70%{background-position:100% 50%;opacity:0}100%{background-position:100% 50%;opacity:0}}
-@media(max-width:760px){.home-intro::before,.home-intro::after{background-size:cover;background-position:0% 50%;animation-name:home-intro-pan-mobile;animation-duration:23.4s}.home-intro::before{animation-delay:11.7s}}
-@keyframes home-intro-pan-mobile{0%{background-position:0% 50%;opacity:0;clip-path:inset(0 0 0 0)}20%{background-position:28% 50%;opacity:.7;clip-path:inset(0 0 0 0)}50%{background-position:72% 50%;opacity:.7;clip-path:inset(0 0 0 0)}70%{background-position:100% 50%;opacity:0;clip-path:inset(100% 0 0 0)}100%{background-position:100% 50%;opacity:0;clip-path:inset(100% 0 0 0)}}
+@media(max-width:760px){.home-intro::before,.home-intro::after{background-size:cover;background-position:0% 50%;animation-name:home-intro-pan-mobile;animation-duration:23.4s;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%);mask-size:100% 100%;mask-repeat:no-repeat}.home-intro::before{animation-delay:11.7s}}
+@keyframes home-intro-pan-mobile{0%{background-position:0% 50%;opacity:0}20%{background-position:28% 50%;opacity:.7}50%{background-position:72% 50%;opacity:.7}70%{background-position:100% 50%;opacity:0}100%{background-position:100% 50%;opacity:0}}
 @media(prefers-reduced-motion:reduce){.home-intro::before{display:none}.home-intro::after{animation:none;background-position:center center;opacity:.7}}
 
 /* Carrossel com um pouco dos slides vizinhos visível nas laterais. */
