@@ -7,7 +7,12 @@ const faqs=[['Quem pode participar?','O Plano TOP 2027 é uma campanha de rematr
 $('#benefitGrid').innerHTML=benefits.map(([i,t,p])=>`<article class="benefit-card scroll-reveal"><div class="benefit-icon">${ico(i)}</div><div class="benefit-copy"><h3>${t}</h3><p>${p}</p></div></article>`).join('');
 $('#experienceList').innerHTML=experiences.map(t=>`<div class="experience-item">${ico('check')}<span>${t}</span></div>`).join('');
 $('#faqList').innerHTML=faqs.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
-if('IntersectionObserver'in window){
+const experienceCarousel=$('#experienceCarousel');
+if(experienceCarousel&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const slides=[...experienceCarousel.querySelectorAll('.experience-slide')];
+ let activeSlide=0;
+ if(slides.length>1)window.setInterval(()=>{slides[activeSlide].classList.remove('is-active');activeSlide=(activeSlide+1)%slides.length;slides[activeSlide].classList.add('is-active');},2200);
+}if('IntersectionObserver'in window){
  const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-revealed');revealObserver.unobserve(entry.target);}}),{threshold:.12,rootMargin:'0px 0px -5% 0px'});
  const revealTargets=new Set($$('.scroll-reveal'));
  $$('.reveal-stagger').forEach(parent=>[...parent.children].forEach((element,index)=>{element.classList.add('scroll-reveal');element.style.setProperty('--reveal-delay',`${index*110}ms`);revealTargets.add(element);}));
