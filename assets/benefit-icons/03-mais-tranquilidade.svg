@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Mais tranquilidade"><title>Mais tranquilidade</title><defs><linearGradient id="pink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF0F7"/><stop offset="1" stop-color="#F5B9D9"/></linearGradient><linearGradient id="lilac" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F4D8F2"/><stop offset="1" stop-color="#DFA5DB"/></linearGradient></defs>
-<path fill="url(#lilac)" d="M18 57c10-4 25-1 35 8l11 10 11-10c10-9 25-12 35-8 2 24-12 45-33 51-8 3-18 3-26 0-21-6-35-27-33-51Z"/>
-<path fill="#F6C5E2" d="M32 33c20 4 32 20 32 45 0-25 12-41 32-45 10 24 3 49-19 64-8 5-18 5-26 0-22-15-29-40-19-64Z"/>
-<path fill="url(#pink)" d="M64 11c15 14 23 30 23 47 0 21-10 35-23 44C51 93 41 79 41 58c0-17 8-33 23-47Z"/>
-<path fill="#FFF" d="M64 33c7 7 11 16 11 25 0 12-4 22-11 29-7-7-11-17-11-29 0-9 4-18 11-25Z"/>
-<path fill="#FFF" d="M17 21c2 9 5 12 14 14-9 2-12 5-14 14-2-9-5-12-14-14 9-2 12-5 14-14Zm94 0c2 9 5 12 14 14-9 2-12 5-14 14-2-9-5-12-14-14 9-2 12-5 14-14Z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Mais tranquilidade"><title>Mais tranquilidade</title><g fill="white"><path d="M64 11C48 27 41 44 42 60c0 17 9 31 22 41 13-10 22-24 22-41 1-16-6-33-22-49Z"/><path d="M33 35c-3 22 3 43 22 62C35 92 20 75 18 51c5-7 10-12 15-16Zm62 0c3 22-3 43-22 62 20-5 35-22 37-46-5-7-10-12-15-16Z"/><path d="M11 65c4 23 23 43 53 48 30-5 49-25 53-48-2 19-24 34-53 39-29-5-51-20-53-39Z"/><path d="M17 10c2 9 5 12 14 14-9 2-12 5-14 14-2-9-5-12-14-14 9-2 12-5 14-14Zm94 0c2 9 5 12 14 14-9 2-12 5-14 14-2-9-5-12-14-14 9-2 12-5 14-14Z"/></g></svg>
