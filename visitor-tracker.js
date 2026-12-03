@@ -1,5 +1,15 @@
 (() => {
   if (window.location.pathname !== '/' && window.location.pathname !== '/index.html') return;
+  const ADMIN_TOKEN_KEY = 'arabesqueTop2027AdminToken';
+  let adminIsLoggedIn = false;
+  try { adminIsLoggedIn = Boolean(sessionStorage.getItem(ADMIN_TOKEN_KEY)); } catch (_error) { }
+  if (adminIsLoggedIn) {
+    window.arabesqueVisitId = '';
+    window.arabesqueTrackRefreshVisitId = () => '';
+    window.arabesqueTrackFormStep = () => {};
+    window.arabesqueTrackCompleted = () => {};
+    return;
+  }
   const API = 'https://fluentlevelup.com/api/arabesque/top-2027/track';
   const ID_KEY = 'arabesqueTop2027VisitId';
   const ACTIVITY_KEY = 'arabesqueTop2027LastActivity';
