@@ -80,3 +80,10 @@
 @media(max-width:760px){.benefit-card .benefit-copy{grid-template-columns:56px minmax(0,1fr);column-gap:16px}.benefit-card .benefit-icon{display:block!important;width:52px;height:52px}.experience-carousel .experience-slide{border-radius:16px}}
 
 @media(max-width:760px){.benefit-card::before{background:linear-gradient(180deg,rgba(117,37,70,.82) 0%,rgba(163,61,107,.84) 52%,rgba(199,92,141,.86) 100%)}}
+
+/* Primeira vantagem: arte de ballet em escala reduzida no desktop e panorâmica no mobile. */
+.benefit-card:nth-child(1){background-image:none;background-color:#a33d6b}
+.benefit-card:nth-child(1)::after{content:'';position:absolute;inset:0;z-index:-2;background-image:url('/assets/benefit-backgrounds/home-first-benefit.webp');background-repeat:no-repeat;background-size:75% auto;background-position:center center}
+@media(max-width:760px){.benefit-card:nth-child(1)::after{background-size:auto 200%;background-position:0% 68%;animation:first-benefit-pan 7s linear infinite}}
+@keyframes first-benefit-pan{0%{background-position:0% 68%;opacity:1}71.428%{background-position:72% 68%;opacity:1}100%{background-position:100% 68%;opacity:0}}
+@media(prefers-reduced-motion:reduce){.benefit-card:nth-child(1)::after{animation:none;background-position:50% 68%;opacity:1}}
