@@ -30,6 +30,7 @@
   let refreshTimer = 0;
   let busy = false;
   let knowledgeFacts = [];
+  let pendingKnowledgeSaves = 0;
   let remainingQuestions = [];
   let questionIndex = 0;
   let metricsExpanded = false;
@@ -836,7 +837,9 @@
     setMicState('idle');
     document.getElementById('teach-progress').textContent = done ? 'FILA CONCLUÍDA' : 'PERGUNTA ' + (questionIndex + 1) + ' DE ' + remainingQuestions.length;
     document.getElementById('teach-question').textContent = done ? 'Todas as perguntas pendentes foram respondidas.' : remainingQuestions[questionIndex];
-    teachMessage.textContent = done ? 'As respostas aguardam revisão na lista.' : '';
+    teachMessage.textContent = done
+      ? (pendingKnowledgeSaves ? 'A Ana está preparando ' + pendingKnowledgeSaves + (pendingKnowledgeSaves === 1 ? ' resposta no servidor.' : ' respostas no servidor.') : 'As respostas aguardam revisão na lista.')
+      : '';
     teachMessage.classList.remove('is-error');
     recordButton.hidden = done;
     saveButton.hidden = true;
@@ -999,34 +1002,76 @@
   saveButton.addEventListener('click', saveAnswer);
   async function saveAnswer() {
     if (!hasNewTranscript || transcript.trim().length < 2) return;
-    setTeachBusy(true);
-    teachMessage.textContent = 'Preparando a resposta…';
+    const answer = transcript.trim();
+    const isEditing = Boolean(editingFact);
+    const endpoint = isEditing ? '/knowledge/' + encodeURIComponent(editingFact.id) + '/rewrite' : '/knowledge';
+    const question = editingFact?.question || remainingQuestions[questionIndex];
+    const payload = JSON.stringify({ question, answer });
+    hasNewTranscript = false;
     teachMessage.classList.remove('is-error');
+
+    if (!isEditing) {
+      pendingKnowledgeSaves++;
+      remainingQuestions.splice(questionIndex, 1);
+      questionIndex = Math.min(questionIndex, remainingQuestions.length);
+      showQuestion();
+      teachMessage.textContent = 'Resposta enviada para processamento. Pode seguir para a próxima pergunta.';
+      setTeachBusy(false);
+      void persistAnswerInBackground(endpoint, payload, question);
+      return;
+    }
+
+    setTeachBusy(true);
+    teachMessage.textContent = 'Atualizando resposta…';
     try {
-      const endpoint = editingFact ? '/knowledge/' + encodeURIComponent(editingFact.id) + '/rewrite' : '/knowledge';
-      const question = editingFact?.question || remainingQuestions[questionIndex];
       const response = await request(endpoint, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question, answer: transcript })
+        body: payload
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) throw Error(data?.error || 'Não consegui aprovar essa resposta.');
-      hasNewTranscript = false;
-      if (editingFact) {
-        editingFact = null;
-        await loadKnowledge();
-        await openKnowledge();
-      } else {
-        remainingQuestions.splice(questionIndex, 1);
-        questionIndex = Math.min(questionIndex, remainingQuestions.length);
-        showQuestion();
-        teachMessage.textContent = 'Resposta gravada e já disponível para a Ana no chat.';
-      }
+      editingFact = null;
+      await loadKnowledge();
+      await openKnowledge();
     } catch (error) {
       teachMessage.textContent = error.message || 'Não consegui aprovar essa resposta.';
       teachMessage.classList.add('is-error');
     } finally {
       setTeachBusy(false);
+    }
+  }
+
+  async function persistAnswerInBackground(endpoint, payload, question) {
+    try {
+      const response = await request(endpoint, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw Error(data?.error || 'Não consegui salvar essa resposta.');
+      if (!libraryView.hidden && teachModal.open) {
+        await loadKnowledge();
+        renderKnowledge();
+      }
+    } catch (error) {
+      const insertionIndex = Math.min(questionIndex, remainingQuestions.length);
+      const currentAnswerInProgress = hasNewTranscript || recordButton.dataset.state !== 'idle';
+      remainingQuestions.splice(insertionIndex, 0, question);
+      if (currentAnswerInProgress) {
+        if (questionIndex >= insertionIndex) questionIndex++;
+        document.getElementById('teach-progress').textContent = 'PERGUNTA ' + (questionIndex + 1) + ' DE ' + remainingQuestions.length;
+      } else if (!libraryView.hidden) {
+        showQuestion();
+      }
+      teachMessage.textContent = (error.message || 'Não consegui salvar essa resposta.') + ' Ela voltou para a fila.';
+      teachMessage.classList.add('is-error');
+    } finally {
+      pendingKnowledgeSaves = Math.max(0, pendingKnowledgeSaves - 1);
+      if (questionIndex >= remainingQuestions.length && !editingFact && !questionView.hidden && teachModal.open) {
+        teachMessage.textContent = pendingKnowledgeSaves
+          ? 'A Ana está preparando ' + pendingKnowledgeSaves + (pendingKnowledgeSaves === 1 ? ' resposta no servidor.' : ' respostas no servidor.')
+          : 'As respostas estão prontas para revisão na lista.';
+      }
+      if (!libraryView.hidden) renderKnowledge();
     }
   }
 
@@ -1048,7 +1093,9 @@
     if (!knowledgeFacts.length) {
       const empty = document.createElement('p');
       empty.className = 'empty';
-      empty.textContent = 'Ainda não há respostas registradas. Volte às perguntas para começar.';
+      empty.textContent = pendingKnowledgeSaves
+        ? 'A Ana está preparando ' + pendingKnowledgeSaves + (pendingKnowledgeSaves === 1 ? ' resposta no servidor…' : ' respostas no servidor…')
+        : 'Ainda não há respostas registradas. Volte às perguntas para começar.';
       knowledgeList.append(empty);
       return;
     }
