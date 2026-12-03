@@ -57,3 +57,5 @@
 
 @media(max-width:760px){.benefit-card:first-child .benefit-copy p{max-width:320px;margin-inline:auto}}
 .sponsor-carousel{-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 8%,#000 92%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 8%,#000 92%,transparent 100%)}
+
+.experience{background:linear-gradient(125deg,#bd4387 0%,#a64a9c 32%,#8550ae 68%,#bf438e 100%);background-size:240% 240%;animation:experience-palette-shift 16s ease-in-out infinite;color:#fff}.experience .eyebrow,.experience h2,.experience h2 em,.experience-item,.experience-item .ico{color:#fff}.experience-item .ico{background:#ffffff24}@keyframes experience-palette-shift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}@media(prefers-reduced-motion:reduce){.experience{animation:none;background-position:50% 50%}}
