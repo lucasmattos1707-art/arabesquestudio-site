@@ -1,4 +1,5 @@
 (() => {
+  if (window.location.pathname !== '/' && window.location.pathname !== '/index.html') return;
   const API = 'https://fluentlevelup.com/api/arabesque/top-2027/track';
   const ID_KEY = 'arabesqueTop2027VisitId';
   const ACTIVITY_KEY = 'arabesqueTop2027LastActivity';
@@ -75,7 +76,7 @@
     if (!dirty && !needsCreate) return;
     if (lastInputAt) sessionStorage.setItem(ACTIVITY_KEY, String(lastInputAt));
     const body = JSON.stringify({
-      visitId, activeSeconds, formStep: maxFormStep, formStarted, formCompleted
+      visitId, pagePath: '/', activeSeconds, formStep: maxFormStep, formStarted, formCompleted
     });
     dirty = false;
     needsCreate = false;
@@ -93,7 +94,7 @@
   setInterval(() => flush(false), 30000);
   window.addEventListener('pagehide', () => {
     if (lastInputAt) sessionStorage.setItem(ACTIVITY_KEY, String(lastInputAt));
-    const body = JSON.stringify({ visitId, activeSeconds, formStep: maxFormStep, formStarted, formCompleted });
+    const body = JSON.stringify({ visitId, pagePath: '/', activeSeconds, formStep: maxFormStep, formStarted, formCompleted });
     navigator.sendBeacon(API, new Blob([body], { type: 'text/plain;charset=UTF-8' }));
   });
 })();

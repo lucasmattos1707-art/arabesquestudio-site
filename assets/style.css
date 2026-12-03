@@ -86,10 +86,10 @@
 .home-intro::before,.home-intro::after{content:'';position:absolute;inset:0;background-image:url('/assets/benefit-backgrounds/home-hero-pastel.webp');background-repeat:no-repeat;background-size:cover;background-position:0% 50%;filter:brightness(1.08) saturate(.9);pointer-events:none;animation:home-intro-pan 18s linear infinite both}
 .home-intro::before{z-index:-2;animation-delay:9s}
 .home-intro::after{z-index:-1}
-@keyframes home-intro-pan{0%{background-position:0% 50%;opacity:0}20%{background-position:28% 50%;opacity:.7}50%{background-position:72% 50%;opacity:.7}70%{background-position:100% 50%;opacity:0}100%{background-position:100% 50%;opacity:0}}
+@keyframes home-intro-pan{0%{background-position:0% 50%;opacity:0}20%{background-position:28% 50%;opacity:1}50%{background-position:72% 50%;opacity:1}70%{background-position:100% 50%;opacity:0}100%{background-position:100% 50%;opacity:0}}
 @media(max-width:760px){.home-intro::before,.home-intro::after{background-size:cover;background-position:0% 50%;animation-name:home-intro-pan-mobile;animation-duration:23.4s;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%);mask-size:100% 100%;mask-repeat:no-repeat}.home-intro::before{animation-delay:11.7s}}
 @keyframes home-intro-pan-mobile{0%{background-position:0% 50%;opacity:0}20%{background-position:28% 50%;opacity:.7}50%{background-position:72% 50%;opacity:.7}70%{background-position:100% 50%;opacity:0}100%{background-position:100% 50%;opacity:0}}
-@media(prefers-reduced-motion:reduce){.home-intro::before{display:none}.home-intro::after{animation:none;background-position:center center;opacity:.7}}
+@media(prefers-reduced-motion:reduce){.home-intro::before{display:none}.home-intro::after{animation:none;background-position:center center;opacity:.7}}@media(min-width:761px){.home-intro::before,.home-intro::after{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.75) 0%,rgba(0,0,0,.66) 22%,rgba(0,0,0,.5) 50%,rgba(0,0,0,.66) 78%,rgba(0,0,0,.75) 100%);mask-image:linear-gradient(90deg,rgba(0,0,0,.75) 0%,rgba(0,0,0,.66) 22%,rgba(0,0,0,.5) 50%,rgba(0,0,0,.66) 78%,rgba(0,0,0,.75) 100%)}}@media(prefers-reduced-motion:reduce) and (min-width:761px){.home-intro::after{opacity:1}}
 
 /* Carrossel com um pouco dos slides vizinhos visível nas laterais. */
 .experience-carousel{overflow:hidden}
@@ -164,3 +164,5 @@
 @media(max-width:760px){.experience.section{padding-bottom:30px}.experience-grid{row-gap:0}.experience-copy>h2{margin:12px 0 30px}.experience-carousel{aspect-ratio:600/367}.experience-carousel .experience-slide{height:100%}.experience-copy>.experience-list{margin:30px 0 0}}
 @media(max-width:760px){.home-intro{padding-bottom:30px}}
 @media(max-width:760px){#beneficios{margin-top:30px}}
+
+@media(max-width:760px){.ribbon{transform:translateY(-37px);margin-bottom:-30px}}

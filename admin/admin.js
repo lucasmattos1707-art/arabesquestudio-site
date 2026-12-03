@@ -28,6 +28,7 @@
   const questionBank = window.arabesqueTeachingQuestions || [];
   let token = sessionStorage.getItem(TOKEN_KEY) || '';
   let refreshTimer = 0;
+  let journeyMetaTimer = 0;
   let busy = false;
   let knowledgeFacts = [];
   let remainingQuestions = [];
@@ -74,6 +75,11 @@
     document.querySelector('#profile-modal .profile-modal-header .eyebrow').textContent = profile?.role === 'kelly' ? 'ÁREA DA KELLY' : 'ADMINISTRAÇÃO';
     document.getElementById('profile-password-open').hidden = profile?.role !== 'kelly';
     document.getElementById('profile-create-open').hidden = profile?.role !== 'kelly';
+    const avatar = document.getElementById('profile-avatar-image');
+    const hasOwnPhoto = Boolean(profile?.avatarDataUrl);
+    avatar.src = profile?.avatarDataUrl || (profile?.role === 'kelly' ? '/assets/kellyinha.png' : '/admin/admin-avatar.svg');
+    avatar.alt = hasOwnPhoto || profile?.role === 'kelly' ? `Foto de perfil de ${name}` : `Avatar de ${name}`;
+    document.getElementById('profile-photo-label').textContent = hasOwnPhoto || profile?.role === 'kelly' ? 'Editar foto' : 'Adicionar foto';
   }
   function animatePerfumeQuestion() {
     const question = document.querySelector('#profile-perfume-view .profile-identity-prompt p');
@@ -248,6 +254,7 @@
     return hours ? hours + 'h ' + minutes + 'min' : minutes + 'min ' + rest + 's';
   }
   function renderVisitors(rows) {
+    if (journeyMetaTimer) clearInterval(journeyMetaTimer);
     document.getElementById('count').textContent = rows.length + ' visitas';
     document.getElementById('visitor-modal-count').textContent = rows.length + ' visitas recentes';
     visitorList.replaceChildren();
@@ -259,6 +266,14 @@
       return;
     }
     rows.forEach(row => visitorList.append(makeVisitorRow(row)));
+    journeyMetaTimer = window.setInterval(() => {
+      visitorList.querySelectorAll('.journey-meta').forEach(meta => {
+        const showCity = meta.dataset.mode !== 'city';
+        meta.dataset.mode = showCity ? 'city' : 'time';
+        meta.querySelector('[data-meta="time"]')?.classList.toggle('is-active', !showCity);
+        meta.querySelector('[data-meta="city"]')?.classList.toggle('is-active', showCity);
+      });
+    }, 2000);
   }
   function makeVisitorRow(row) {
     const article = document.createElement('article');
@@ -271,11 +286,23 @@
     const name = document.createElement('strong');
     name.textContent = row.responsible_name || 'Visitante ' + row.visit_number;
     const activeTime = document.createElement('small');
-    activeTime.className = 'person-active-time';
-    activeTime.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    activeTime.className = 'person-active-time journey-meta';
+    activeTime.dataset.mode = 'time';
+    const timeOption = document.createElement('span');
+    timeOption.className = 'journey-meta-option is-active';
+    timeOption.dataset.meta = 'time';
+    timeOption.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
     const activeValue = document.createElement('span');
     activeValue.textContent = formatTime(row.active_seconds);
-    activeTime.append(activeValue);
+    timeOption.append(activeValue);
+    const cityOption = document.createElement('span');
+    cityOption.className = 'journey-meta-option';
+    cityOption.dataset.meta = 'city';
+    cityOption.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+    const cityValue = document.createElement('span');
+    cityValue.textContent = row.visitor_city || 'Local não identificado';
+    cityOption.append(cityValue);
+    activeTime.append(timeOption, cityOption);
     copy.append(name, activeTime);
     person.append(avatar, copy);
     let pressTimer = 0;
@@ -475,6 +502,35 @@
   document.getElementById('journey-open').addEventListener('click', () => visitorsModal.showModal());
   document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.close).close()));
   profileOpenButton.addEventListener('click', openProfileMenu);
+  document.getElementById('profile-photo-open').addEventListener('click', () => {
+    closeProfileMenu();
+    document.getElementById('profile-photo-input').click();
+  });
+  document.getElementById('profile-photo-input').addEventListener('change', async event => {
+    const file = event.currentTarget.files?.[0];
+    if (!file) return;
+    try {
+      if (!file.type.startsWith('image/')) throw Error('Escolha um arquivo de imagem.');
+      const bitmap = await createImageBitmap(file);
+      const side = Math.min(bitmap.width, bitmap.height);
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const context = canvas.getContext('2d');
+      context.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 256, 256);
+      bitmap.close();
+      const avatarDataUrl = canvas.toDataURL('image/webp', 0.82);
+      if (avatarDataUrl.length > 180000) throw Error('Essa imagem ficou muito grande. Escolha outra foto.');
+      const response = await request('/profile/avatar', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ avatarDataUrl }) });
+      const data = await readProfileResponse(response);
+      profile = data.profile;
+      updateProfileIdentity();
+    } catch (error) {
+      window.alert(error.message || 'Não foi possível salvar essa foto.');
+    } finally {
+      event.currentTarget.value = '';
+    }
+  });
   profileMenuBackdrop.addEventListener('click', event => {
     event.preventDefault();
     event.stopPropagation();
@@ -610,7 +666,7 @@
       showProfileView('profile-oath-view', 'Confirmação');
     } catch (error) {
       profileModal.classList.remove('is-perfume-feedback');
-      requestError.textContent = error.message || 'A Luna não conseguiu verificar agora. Tente novamente.';
+      requestError.textContent = error.message || 'A Ana não conseguiu verificar agora. Tente novamente.';
       requestError.hidden = false;
       button.className = 'button profile-verify-button';
       button.textContent = 'Verificar perfume';
@@ -721,19 +777,13 @@
       text.textContent = fact.fact_text;
       const status = document.createElement('small');
       status.className = 'knowledge-status' + (fact.status === 'published' ? ' is-published' : fact.status === 'rejected' ? ' is-rejected' : '');
-      status.textContent = fact.status === 'published' ? 'Publicado no chat público · toque para gravar novamente' : fact.status === 'rejected' ? 'Descartado · toque para gravar novamente' : 'Aguardando revisão · toque para gravar novamente';
+      status.textContent = fact.status === 'published' ? 'Disponível no chat público' : fact.status === 'rejected' ? 'Descartado' : 'Disponível no chat público';
       answer.append(question, text, status);
       answer.addEventListener('click', () => editFact(fact));
       const actions = document.createElement('div');
       actions.className = 'knowledge-actions';
-      if (fact.status === 'pending') {
-        actions.append(makeKnowledgeButton('Descartar', 'button-red', () => updateFact(fact.id, 'rejected')));
-        actions.append(makeKnowledgeButton('Publicar para a Luna', 'button-green', () => updateFact(fact.id, 'published')));
-      } else if (fact.status === 'published') {
-        actions.append(makeKnowledgeButton('Retirar do chat', 'button-red', () => updateFact(fact.id, 'rejected')));
-      } else {
-        actions.append(makeKnowledgeButton('Voltar para revisão', 'button-light', () => updateFact(fact.id, 'pending')));
-      }
+      actions.append(makeKnowledgeButton('Descartar', 'button-red', () => updateFact(fact.id, 'rejected')));
+      actions.append(makeKnowledgeButton('Gravar novamente', 'button-light', () => editFact(fact)));
       card.append(answer, actions);
       knowledgeList.append(card);
     });
@@ -992,7 +1042,7 @@
         remainingQuestions.splice(questionIndex, 1);
         questionIndex = Math.min(questionIndex, remainingQuestions.length);
         showQuestion();
-        teachMessage.textContent = 'Resposta aprovada e enviada para revisão da Luna.';
+        teachMessage.textContent = 'Resposta gravada e já disponível para a Ana no chat.';
       }
     } catch (error) {
       teachMessage.textContent = error.message || 'Não consegui aprovar essa resposta.';
@@ -1036,19 +1086,13 @@
       text.textContent = fact.fact_text;
       const status = document.createElement('small');
       status.className = 'knowledge-status' + (fact.status === 'published' ? ' is-published' : fact.status === 'rejected' ? ' is-rejected' : '');
-      status.textContent = fact.status === 'published' ? 'Publicado no chat público · toque para gravar novamente' : fact.status === 'rejected' ? 'Descartado · toque para gravar novamente' : 'Aguardando revisão · toque para gravar novamente';
+      status.textContent = fact.status === 'published' ? 'Disponível no chat público' : fact.status === 'rejected' ? 'Descartado' : 'Disponível no chat público';
       answer.append(question, text, status);
       answer.addEventListener('click', () => editFact(fact));
       const actions = document.createElement('div');
       actions.className = 'knowledge-actions';
-      if (fact.status === 'pending') {
-        actions.append(makeKnowledgeButton('Descartar', 'button-red', () => updateFact(fact.id, 'rejected')));
-        actions.append(makeKnowledgeButton('Publicar para a Luna', 'button-green', () => updateFact(fact.id, 'published')));
-      } else if (fact.status === 'published') {
-        actions.append(makeKnowledgeButton('Retirar do chat', 'button-red', () => updateFact(fact.id, 'rejected')));
-      } else {
-        actions.append(makeKnowledgeButton('Voltar para revisão', 'button-light', () => updateFact(fact.id, 'pending')));
-      }
+      actions.append(makeKnowledgeButton('Descartar', 'button-red', () => updateFact(fact.id, 'rejected')));
+      actions.append(makeKnowledgeButton('Gravar novamente', 'button-light', () => editFact(fact)));
       card.append(answer, actions);
       knowledgeList.append(card);
     });
