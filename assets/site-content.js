@@ -7,10 +7,7 @@
   let revision = 0;
   let adminToken = '';
   let selected = null;
-  let holdTimer = 0;
-  let heldTarget = null;
-  let holdTriggered = false;
-  let suppressNextClick = false;
+  let editingEnabled = false;
 
   function authHeaders(extra = {}) {
     return { ...extra, ...(adminToken ? { Authorization: 'Bearer ' + adminToken } : {}) };
@@ -239,41 +236,51 @@
   }
   function installAdminEditor() {
     ensureEditor();
-    document.body.classList.add('mirror-edit-admin');
-    document.addEventListener('pointerdown', event => {
-      if (event.button !== 0 || event.target.closest('#mirror-edit-modal') || event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
-      heldTarget = { element: event.target, x: event.clientX, y: event.clientY };
-      holdTriggered = false;
-      clearTimeout(holdTimer);
-      holdTimer = window.setTimeout(() => {
-        const info = findEditable(heldTarget.element, heldTarget.x, heldTarget.y);
-        if (!info) return;
-        holdTriggered = true;
-        suppressNextClick = true;
-        openEditor(info);
-      }, 1000);
-    }, true);
-    document.addEventListener('pointerup', event => {
-      clearTimeout(holdTimer);
-      if (holdTriggered) event.preventDefault();
-      heldTarget = null;
-    }, true);
-    document.addEventListener('pointercancel', () => { clearTimeout(holdTimer); heldTarget = null; }, true);
-    document.addEventListener('pointermove', event => {
-      if (heldTarget && Math.hypot(event.clientX - heldTarget.x, event.clientY - heldTarget.y) > 14) {
-        clearTimeout(holdTimer);
-        heldTarget = null;
-      }
-    }, { capture: true, passive: true });
     document.addEventListener('click', event => {
-      if (!suppressNextClick) return;
-      suppressNextClick = false;
+      if (event.target instanceof Element && event.target.closest('#mirror-edit-toggle')) {
+        editingEnabled = !editingEnabled;
+        document.body.classList.toggle('mirror-edit-admin', editingEnabled);
+        const toggle = document.getElementById('mirror-edit-toggle');
+        toggle?.setAttribute('aria-checked', String(editingEnabled));
+        toggle?.classList.toggle('is-active', editingEnabled);
+        if (toggle) toggle.title = editingEnabled ? 'Desativar modo de edição' : 'Ativar modo de edição';
+        return;
+      }
+      if (!editingEnabled || !(event.target instanceof Element)
+        || event.target.closest('#mirror-edit-modal,#mirror-global-save')) return;
+      const info = findEditable(event.target, event.clientX, event.clientY);
+      if (!info) return;
       event.preventDefault();
       event.stopImmediatePropagation();
+      window.getSelection?.()?.removeAllRanges();
+      openEditor(info);
     }, true);
     document.addEventListener('contextmenu', event => {
-      if (!event.target.closest('#mirror-edit-modal')) event.preventDefault();
+      if (!(event.target instanceof Element) || !event.target.closest('#mirror-edit-modal')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
     }, true);
+    document.addEventListener('dragstart', event => {
+      if (event.target instanceof Element && event.target.closest('img')) event.preventDefault();
+    }, true);
+    document.addEventListener('selectstart', event => {
+      if (editingEnabled && !(event.target instanceof Element && event.target.closest('#mirror-edit-modal'))) event.preventDefault();
+    }, true);
+    const header = document.querySelector('.header-inner');
+    if (header && !document.getElementById('mirror-edit-toggle')) {
+      const toggle = document.createElement('button');
+      toggle.id = 'mirror-edit-toggle';
+      toggle.className = 'mirror-edit-toggle';
+      toggle.type = 'button';
+      toggle.setAttribute('role', 'switch');
+      toggle.setAttribute('aria-checked', 'false');
+      toggle.setAttribute('aria-label', 'Ativar modo de edição');
+      toggle.title = 'Ativar modo de edição';
+      toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5 3 3M4 20l4.1-.9L19 8.2a2.1 2.1 0 0 0-3-3L5.1 16.1 4 20Z"/></svg><span>Edição</span><i aria-hidden="true"></i>';
+      header.append(toggle);
+    }
+    document.body.classList.add('mirror-admin-session');
   }
   async function initialize() {
     await loadContent();

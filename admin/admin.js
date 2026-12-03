@@ -52,6 +52,9 @@
   let selectedPasswordAdmin = null;
   let passwordVerificationToken = '';
   let perfumeFeedbackTimer = 0;
+  let visitorTimeToggleTimer = 0;
+  let showVisitEntryTime = false;
+  let visitorTimeNodes = [];
 
   function request(path, options = {}) {
     return fetch(API + path, {
@@ -257,7 +260,15 @@
     const rest = seconds % 60;
     return hours ? hours + 'h ' + minutes + 'min' : minutes + 'min ' + rest + 's';
   }
+  function formatEntryTime(value) {
+    const date = value ? new Date(value) : null;
+    if (!date || Number.isNaN(date.getTime())) return 'Entrada indisponível';
+    return 'Entrada ' + new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(date);
+  }
   function renderVisitors(rows) {
+    clearInterval(visitorTimeToggleTimer);
+    visitorTimeNodes = [];
+    showVisitEntryTime = false;
     document.getElementById('count').textContent = rows.length + ' visitas';
     document.getElementById('visitor-modal-count').textContent = rows.length + ' visitas recentes';
     visitorList.replaceChildren();
@@ -269,6 +280,17 @@
       return;
     }
     rows.forEach(row => visitorList.append(makeVisitorRow(row)));
+    visitorTimeToggleTimer = setInterval(() => {
+      showVisitEntryTime = !showVisitEntryTime;
+      visitorTimeNodes.forEach(({ value, row }) => {
+        value.classList.add('is-changing');
+        window.setTimeout(() => {
+          if (!value.isConnected) return;
+          value.textContent = showVisitEntryTime ? formatEntryTime(row.started_at) : formatTime(row.active_seconds);
+          value.classList.remove('is-changing');
+        }, 220);
+      });
+    }, 2000);
   }
   function makeVisitorRow(row) {
     const article = document.createElement('article');
@@ -284,7 +306,9 @@
     activeTime.className = 'person-active-time';
     activeTime.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
     const activeValue = document.createElement('span');
+    activeValue.className = 'person-active-value';
     activeValue.textContent = formatTime(row.active_seconds);
+    visitorTimeNodes.push({ value: activeValue, row });
     activeTime.append(activeValue);
     copy.append(name, activeTime);
     person.append(avatar, copy);
