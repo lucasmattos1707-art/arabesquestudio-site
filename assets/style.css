@@ -102,3 +102,10 @@
 .cta-animated:hover{border-color:#a73672;background:linear-gradient(112deg,#b9417f 0%,#c95791 36%,#d77da9 68%,#bd4e88 100%);background-size:210% 100%;filter:brightness(1.06)}
 
 @media(max-width:760px){.benefit-card::before{background:linear-gradient(90deg,rgba(117,37,70,.78) 0%,rgba(163,61,107,.55) 58%,rgba(199,92,141,.2) 100%)}}
+
+/* CTAs estáticos: preservam o degradê rosa, sem brilho ou movimento. */
+.cta-animated{animation:none!important;background:linear-gradient(112deg,#b9417f 0%,#c95791 36%,#d77da9 68%,#bd4e88 100%);background-size:100% 100%;transition:none}
+.cta-animated::after{display:none!important;animation:none!important}
+.cta-animated:hover{background:linear-gradient(112deg,#b9417f 0%,#c95791 36%,#d77da9 68%,#bd4e88 100%);background-size:100% 100%;filter:none}
+.hero-btn.cta-animated:hover,.final-cta:hover{transform:scaleX(1.15)}
+@media(max-width:760px){.experience-carousel .experience-slide{width:48%;height:48%}.experience-carousel .experience-slide.is-prev{transform:translateX(-140%) scale(.92)}.experience-carousel .experience-slide.is-next{transform:translateX(140%) scale(.92)}}
