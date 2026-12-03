@@ -381,6 +381,7 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'completed-user-row';
+      button.setAttribute('aria-label', `${row.responsible_name || 'Responsável'}, ${row.student_name || 'Aluna'}. Toque para abrir opções; segure para excluir.`);
       const avatar = makeJourneyAvatar(row);
       const copy = document.createElement('span');
       copy.className = 'completed-user-copy';
@@ -390,7 +391,55 @@
       student.textContent = row.student_name || 'Aluna';
       copy.append(responsible, student);
       button.append(avatar, copy);
-      button.addEventListener('click', () => openLeadActions(row));
+      let pressTimer = 0;
+      let pressStart = null;
+      let suppressNextCompletedClick = false;
+      let suppressClickTimer = 0;
+      const suppressCompletedClick = () => {
+        suppressNextCompletedClick = true;
+        clearTimeout(suppressClickTimer);
+        suppressClickTimer = window.setTimeout(() => { suppressNextCompletedClick = false; }, 1000);
+      };
+      button.addEventListener('contextmenu', event => {
+        event.preventDefault();
+        if (pressTimer) {
+          clearTimeout(pressTimer);
+          pressTimer = 0;
+          suppressCompletedClick();
+        }
+        openLeadDelete(row);
+      });
+      button.addEventListener('pointerdown', event => {
+        if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
+        pressStart = { x: event.clientX, y: event.clientY };
+        pressTimer = window.setTimeout(() => {
+          pressTimer = 0;
+          suppressCompletedClick();
+          openLeadDelete(row);
+        }, 500);
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => button.addEventListener(type, () => {
+        if (pressTimer) clearTimeout(pressTimer);
+        pressTimer = 0;
+        pressStart = null;
+      }, { passive: true }));
+      button.addEventListener('pointermove', event => {
+        if (!pressTimer || !pressStart) return;
+        if (Math.hypot(event.clientX - pressStart.x, event.clientY - pressStart.y) > 12) {
+          clearTimeout(pressTimer);
+          pressTimer = 0;
+          pressStart = null;
+        }
+      }, { passive: true });
+      button.addEventListener('click', event => {
+        if (suppressNextCompletedClick) {
+          suppressNextCompletedClick = false;
+          clearTimeout(suppressClickTimer);
+          event.preventDefault();
+          return;
+        }
+        openLeadActions(row);
+      });
       completedUsers.append(button);
     });
   }
@@ -426,9 +475,13 @@
   document.getElementById('lead-undo-enrollment').addEventListener('click', event => updateCompletedLead(false, event.currentTarget));
   document.getElementById('lead-delete-open').addEventListener('click', () => {
     if (!selectedCompletedLead) return;
-    document.getElementById('lead-delete-copy').textContent = `Os dados de ${selectedCompletedLead.student_name || 'esta aluna'} e do responsável serão removidos. Esta ação não pode ser desfeita.`;
-    leadDeleteModal.showModal();
+    openLeadDelete(selectedCompletedLead);
   });
+  function openLeadDelete(row) {
+    selectedCompletedLead = row;
+    document.getElementById('lead-delete-copy').textContent = `Os dados de ${selectedCompletedLead.student_name || 'esta aluna'} e do responsável serão removidos. Esta ação não pode ser desfeita.`;
+    if (!leadDeleteModal.open) leadDeleteModal.showModal();
+  }
   document.getElementById('lead-delete-cancel').addEventListener('click', () => leadDeleteModal.close());
   document.getElementById('lead-delete-confirm').addEventListener('click', async event => {
     if (!selectedCompletedLead?.lead_id) return;
