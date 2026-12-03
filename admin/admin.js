@@ -429,8 +429,57 @@
     document.getElementById('lead-modal-student').textContent = row.student_name || 'Aluna';
     document.getElementById('lead-confirm-enrollment').hidden = Boolean(row.converted);
     document.getElementById('lead-undo-enrollment').hidden = !row.converted;
+    document.getElementById('lead-info-panel').hidden = true;
+    document.getElementById('lead-info-open').textContent = 'Ver informações';
+    document.getElementById('lead-info-open').setAttribute('aria-expanded', 'false');
     if (!leadActionsModal.open) leadActionsModal.showModal();
   }
+  function formatLeadDate(value) {
+    const date = value ? new Date(value) : null;
+    return date && !Number.isNaN(date.getTime())
+      ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(date)
+      : 'Não informado';
+  }
+  function showLeadInformation(row) {
+    const panel = document.getElementById('lead-info-panel');
+    panel.replaceChildren();
+    const heading = document.createElement('h3');
+    heading.textContent = 'Dados do formulário';
+    panel.append(heading);
+    const grid = document.createElement('div');
+    grid.className = 'lead-info-grid';
+    const entryType = row.entry_type === 'primeira_vez' ? 'Primeira vez' : 'Rematrícula';
+    const fields = [
+      ['Responsável', row.responsible_name],
+      ['Aluna', row.student_name],
+      ['Idade', row.student_age ? `${row.student_age} anos` : 'Não informado'],
+      ['Modalidade', row.modality],
+      ['Telefone / WhatsApp', row.contact_phone],
+      ['Tipo de cadastro', entryType],
+      ['Campanha', row.campaign || 'Plano TOP 2027'],
+      ['Origem', row.page_path === '/mirror' ? 'Espelho de testes (/mirror)' : 'Página inicial'],
+      ['Enviado em', formatLeadDate(row.created_at)],
+      ['Autorização do responsável', row.consented_at ? `Confirmada · ${formatLeadDate(row.consented_at)}` : 'Confirmada']
+    ];
+    fields.forEach(([label, value]) => {
+      const item = document.createElement('div');
+      const name = document.createElement('small');
+      name.textContent = label;
+      const detail = document.createElement('strong');
+      detail.textContent = value == null || String(value).trim() === '' ? 'Não informado' : String(value);
+      item.append(name, detail);
+      grid.append(item);
+    });
+    panel.append(grid);
+  }
+  document.getElementById('lead-info-open').addEventListener('click', event => {
+    const panel = document.getElementById('lead-info-panel');
+    const willOpen = panel.hidden;
+    if (willOpen && selectedCompletedLead) showLeadInformation(selectedCompletedLead);
+    panel.hidden = !willOpen;
+    event.currentTarget.textContent = willOpen ? 'Ocultar informações' : 'Ver informações';
+    event.currentTarget.setAttribute('aria-expanded', String(willOpen));
+  });
   async function updateCompletedLead(converted, button) {
     if (!selectedCompletedLead?.lead_id) return;
     button.disabled = true;
