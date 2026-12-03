@@ -154,3 +154,9 @@
 .studio-video-cta{margin-inline:auto}
 @media(max-width:760px){.studio-video-section{padding:22px 0;gap:17px}.studio-video-player{width:80%}.studio-video-frame{border-radius:18px}.studio-video-play{width:80px;height:80px}.studio-video-play svg{width:36px;height:36px}.studio-video-controls{gap:8px;padding-top:9px}.studio-video-toggle{width:32px;height:32px}.studio-video-time{font-size:10px}.studio-video-cta{margin-top:0}.home-intro{padding-bottom:0}.hero{padding-bottom:25px}}
 @media(max-width:760px){.location-address{padding:0}}
+
+.hero-btn.cta-animated,.studio-video-cta{width:fit-content;max-width:calc(100% - 24px);min-height:62px;padding:12px 22px;gap:11px;font-size:clamp(15px,1.65vw,18px);font-weight:740;transform:none}
+.hero-btn .cta-label{transform:none}
+.hero-btn.cta-animated .cta-star,.studio-video-cta .cta-star{width:19px;height:19px}
+.hero-btn.cta-animated:hover,.studio-video-cta:hover{transform:translateY(-2px)}
+@media(max-width:760px){.mobile-hero-cta,.studio-video-cta{max-width:calc(100% - 30px);min-height:58px;padding:11px 18px;gap:9px;font-size:clamp(14px,3.8vw,16.5px)}.hero-btn.cta-animated .cta-star,.studio-video-cta .cta-star{width:17px;height:17px}.hero-btn.cta-animated:hover,.studio-video-cta:hover{transform:translateY(-1px)}}
