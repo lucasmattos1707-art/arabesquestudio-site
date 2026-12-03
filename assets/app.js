@@ -11,7 +11,9 @@ const experienceCarousel=$('#experienceCarousel');
 if(experienceCarousel&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
  const slides=[...experienceCarousel.querySelectorAll('.experience-slide')];
  let activeSlide=0;
- if(slides.length>1)window.setInterval(()=>{slides[activeSlide].classList.remove('is-active');activeSlide=(activeSlide+1)%slides.length;slides[activeSlide].classList.add('is-active');},2200);
+ const updateExperienceSlides=()=>slides.forEach((slide,index)=>{slide.classList.toggle('is-active',index===activeSlide);slide.classList.toggle('is-prev',index===(activeSlide-1+slides.length)%slides.length);slide.classList.toggle('is-next',index===(activeSlide+1)%slides.length)});
+ updateExperienceSlides();
+ if(slides.length>1)window.setInterval(()=>{activeSlide=(activeSlide+1)%slides.length;updateExperienceSlides()},2200);
 }if('IntersectionObserver'in window){
  const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-revealed');revealObserver.unobserve(entry.target);}}),{threshold:.12,rootMargin:'0px 0px -5% 0px'});
  const revealTargets=new Set($$('.scroll-reveal'));
