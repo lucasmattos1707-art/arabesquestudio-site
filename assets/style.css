@@ -160,3 +160,4 @@
 .hero-btn.cta-animated .cta-star,.studio-video-cta .cta-star{width:19px;height:19px}
 .hero-btn.cta-animated:hover,.studio-video-cta:hover{transform:translateY(-2px)}
 @media(max-width:760px){.mobile-hero-cta,.studio-video-cta{max-width:calc(100% - 30px);min-height:58px;padding:11px 18px;gap:9px;font-size:clamp(14px,3.8vw,16.5px)}.hero-btn.cta-animated .cta-star,.studio-video-cta .cta-star{width:17px;height:17px}.hero-btn.cta-animated:hover,.studio-video-cta:hover{transform:translateY(-1px)}}
+@media(max-width:760px){.ribbon{position:relative;transform:translateY(-30px);margin-bottom:-30px}}
