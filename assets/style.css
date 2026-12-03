@@ -129,3 +129,4 @@
 .location-whatsapp img{width:24px;height:24px;object-fit:contain}
 .location-whatsapp:hover{border-color:#fff;background:#f4fff9;color:#187653;filter:none}
 @media(max-width:760px){.location-section{padding:0 16px 40px}.location-card{grid-template-columns:minmax(0,1fr);gap:20px;padding:16px;border-radius:22px}.location-photo{aspect-ratio:1.55;border-radius:16px}.location-copy{padding:0 3px 4px}.location-copy h2{margin:7px 0 16px;font-size:36px}.location-address{align-items:flex-start;padding:13px}.location-whatsapp{width:100%;margin-top:15px}}
+@media(max-width:760px){.hero{padding-bottom:18px}.mobile-hero-cta{margin-top:10px}}
