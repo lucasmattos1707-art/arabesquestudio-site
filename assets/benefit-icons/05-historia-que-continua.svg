@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Uma história que continua"><title>Uma história que continua</title><defs><linearGradient id="pink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF0F7"/><stop offset="1" stop-color="#F5B9D9"/></linearGradient><linearGradient id="lilac" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F4D8F2"/><stop offset="1" stop-color="#DFA5DB"/></linearGradient></defs>
+<path fill="url(#lilac)" d="M16 32c18-6 35-2 48 8 13-10 30-14 48-8a6 6 0 0 1 4 6v61c0 5-4 8-9 7-17-5-30-2-43 8-13-10-26-13-43-8-5 1-9-2-9-7V38a6 6 0 0 1 4-6Z"/>
+<path fill="url(#pink)" d="M23 25c15-3 28 0 38 9v71c-11-8-24-11-38-8a5 5 0 0 1-6-5V31a6 6 0 0 1 6-6Zm82 0c-15-3-28 0-38 9v71c11-8 24-11 38-8a5 5 0 0 0 6-5V31a6 6 0 0 0-6-6Z"/>
+<path fill="#FFF" d="M64 49c-9-12-25-5-25 7 0 13 25 27 25 27s25-14 25-27c0-12-16-19-25-7Z"/>
+<path fill="#E3A6D8" d="M63 54c-5-7-15-3-15 4 0 7 15 16 16 16s16-9 16-16c0-7-10-11-16-4Z"/>
+<path fill="#FFF" d="M64 5c2 8 5 11 13 13-8 2-11 5-13 13-2-8-5-11-13-13C59 16 62 13 64 5Z"/>
+</svg>
