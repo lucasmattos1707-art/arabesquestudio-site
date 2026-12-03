@@ -213,6 +213,12 @@
 .password-reminder-modal>p{font-size:clamp(14px,3.5vw,16px)}
 .password-reminder-approved{width:26px;height:26px}
 
+.teach-answer-label{max-width:650px;margin:22px auto 8px!important;font-size:14px!important}
+.teach-transcript{display:block;min-height:132px;margin:8px auto 20px;resize:vertical}
+.teach-transcript::placeholder{color:#ffffffb5}
+.teach-transcript:focus{outline:2px solid #fff;outline-offset:3px;background:#ffffff26}
+@media(max-width:600px){.teach-answer-label{margin:16px 0 8px!important}.teach-transcript{margin:8px 0 16px;min-height:120px}}
+
 .profile-identity-prompt p{font-size:15.6px!important;white-space:pre-wrap}.perfume-question-letter{display:inline-block;opacity:0;animation:perfume-question-dissolve .296s ease-out forwards;animation-delay:calc(var(--letter-index)*104ms)}@keyframes perfume-question-dissolve{from{opacity:0;filter:blur(2px)}to{opacity:1;filter:blur(0)}}
 
 .journey-menu-button{display:grid;place-items:center;width:48px;height:48px;flex:none;padding:0;border:0;border-radius:50%;background:#c04487;color:#fff;box-shadow:0 5px 16px #a83d702e;transition:background .15s,transform .15s}.journey-menu-button:hover{background:#a83273;transform:translateY(-1px)}.journey-menu-button svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}

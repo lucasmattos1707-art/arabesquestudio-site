@@ -863,9 +863,9 @@
     editingFact = null;
     transcript = '';
     hasNewTranscript = false;
-    renderTranscript();
-    setMicState('idle');
     const done = questionIndex >= remainingQuestions.length;
+    renderTranscript(!done);
+    setMicState('idle');
     document.getElementById('teach-progress').textContent = done ? 'FILA CONCLUÍDA' : 'PERGUNTA ' + (questionIndex + 1) + ' DE ' + remainingQuestions.length;
     document.getElementById('teach-question').textContent = done ? 'Todas as perguntas pendentes foram respondidas.' : remainingQuestions[questionIndex];
     teachMessage.textContent = done ? 'As respostas aguardam revisão na lista.' : '';
@@ -880,20 +880,29 @@
     hasNewTranscript = false;
     libraryView.hidden = true;
     questionView.hidden = false;
-    renderTranscript();
+    renderTranscript(true);
     setMicState('idle');
     document.getElementById('teach-progress').textContent = 'ATUALIZAR RESPOSTA';
     document.getElementById('teach-question').textContent = fact.question;
-    teachMessage.textContent = 'A resposta atual está carregada. Toque no microfone para gravar uma substituição.';
+    teachMessage.textContent = 'Edite a resposta ou use o microfone para gravar uma substituição.';
     teachMessage.classList.remove('is-error');
     recordButton.hidden = false;
     saveButton.hidden = true;
     document.getElementById('teach-see-answers').hidden = true;
   }
-  function renderTranscript() {
-    transcriptView.textContent = transcript;
-    transcriptView.hidden = !transcript;
+  function renderTranscript(visible = questionIndex < remainingQuestions.length || Boolean(editingFact)) {
+    transcriptView.value = transcript;
+    transcriptView.hidden = !visible;
+    transcriptView.disabled = !visible;
+    document.getElementById('teach-answer-label').hidden = !visible;
   }
+  transcriptView.addEventListener('input', () => {
+    transcript = transcriptView.value;
+    hasNewTranscript = transcript.trim().length >= 2;
+    saveButton.hidden = !hasNewTranscript;
+    teachMessage.textContent = '';
+    teachMessage.classList.remove('is-error');
+  });
   function micMarkup(state) {
     if (state === 'recording') return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>';
     if (state === 'transcribing') return '<span class="mic-spinner" aria-hidden="true"></span>';
@@ -904,6 +913,7 @@
     recordButton.classList.toggle('is-recording', state === 'recording');
     recordButton.classList.toggle('is-transcribing', state === 'transcribing');
     recordButton.disabled = state === 'transcribing';
+    transcriptView.disabled = state === 'recording' || state === 'transcribing';
     recordingIndicator.hidden = state !== 'recording';
     recordButton.setAttribute('aria-label', state === 'recording' ? 'Enviar gravação' : state === 'transcribing' ? 'Transcrevendo resposta' : 'Gravar resposta');
     recordButton.title = recordButton.getAttribute('aria-label');
@@ -913,6 +923,7 @@
   function setTeachBusy(value) {
     recordButton.disabled = value;
     saveButton.disabled = value;
+    transcriptView.disabled = value;
   }
   function stopTracks() {
     if (audioStream) audioStream.getTracks().forEach(track => track.stop());
