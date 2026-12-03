@@ -96,3 +96,7 @@
 .experience-carousel .experience-slide.is-active{opacity:1;visibility:visible;z-index:2;transform:translateX(0) scale(1)}
 .experience-carousel .experience-slide.is-prev,.experience-carousel .experience-slide.is-next{opacity:.48;visibility:visible;z-index:1;transform:translateX(-100%) scale(.86)}
 .experience-carousel .experience-slide.is-next{transform:translateX(100%) scale(.86)}
+
+/* CTAs in the same soft pink palette as the home branding. */
+.cta-animated{border-color:#b9417f;background:linear-gradient(112deg,#b9417f 0%,#c95791 36%,#d77da9 68%,#bd4e88 100%);background-size:210% 100%;box-shadow:0 10px 26px #a83d702b}
+.cta-animated:hover{border-color:#a73672;background:linear-gradient(112deg,#b9417f 0%,#c95791 36%,#d77da9 68%,#bd4e88 100%);background-size:210% 100%;filter:brightness(1.06)}
