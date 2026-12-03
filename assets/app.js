@@ -16,13 +16,15 @@ const modes=['Ballet','Jazz','Ballet e Jazz'], wizard=$('#wizard'), duplicateMod
 {icon:'music',title:'Qual modalidade ela pratica?',text:'Escolha Ballet, Jazz ou as duas modalidades.',key:'modality'},
 {icon:'chat',title:'Qual telefone podemos usar para o retorno?',text:'A equipe do Arabesque falará com você pelo número informado.',key:'whatsapp',label:'WhatsApp do responsável',placeholder:'(DDD) 99999-9999',type:'tel'},
 {icon:'shield',title:'Revise e autorize o envio',text:'O pedido é apenas para retorno da equipe sobre a campanha TOP 2027.'}];
-let step=0,draft={},sending=false,complete=false,completeMessage='';
-function openWizard(){step=0;draft={};complete=false;completeMessage='';window.arabesqueTrackFormStep?.(1);wizard.showModal();document.body.style.overflow='hidden';render();}
-$$('[data-start]').forEach(b=>b.addEventListener('click',openWizard));$('#closeWizard').addEventListener('click',()=>wizard.close());wizard.addEventListener('close',()=>document.body.style.overflow='');
+const whatsappContactUrl='https://wa.me/557598339887';
+let step=0,draft={},sending=false,complete=false,completeMessage='',submittedLead=false;
+function openWizard(){step=0;draft={};complete=false;completeMessage='';submittedLead=false;window.arabesqueTrackFormStep?.(1);wizard.showModal();document.body.style.overflow='hidden';render();}
+function closeWizardAndForward(){if(submittedLead){const whatsappWindow=window.open(whatsappContactUrl,'_blank');if(whatsappWindow)whatsappWindow.opener=null;else window.location.href=whatsappContactUrl;}wizard.close();}
+$$('[data-start]').forEach(b=>b.addEventListener('click',openWizard));$('#closeWizard').addEventListener('click',closeWizardAndForward);wizard.addEventListener('cancel',event=>{if(submittedLead){event.preventDefault();closeWizardAndForward();}});wizard.addEventListener('close',()=>document.body.style.overflow='');
 function render(error=''){
  const d=steps[step];window.arabesqueTrackFormStep?.(complete?8:step+1);$('#stepLabel').textContent=complete?'Pedido enviado':`Etapa ${step+1} de ${steps.length}`;$('#progressFill').style.width=`${complete?100:(step+1)/steps.length*100}%`;$('#prevStep').style.visibility=step===0||complete?'hidden':'visible';
  const next=$('#nextStep');next.hidden=!complete&&step===1;next.disabled=sending;next.innerHTML=complete?`Fechar ${ico('check')}`:sending?'Enviando…':step===steps.length-1?`Enviar pedido ${ico('check')}`:step===0?`Vamos começar ${ico('arrow')}`:`Continuar ${ico('arrow')}`;
- if(complete){$('#wizardBody').innerHTML=`<div class="step-art">${ico('check')}</div><h2>${esc(completeMessage||`Pedido recebido, ${draft.student}!`)}</h2><p>${completeMessage?'Sua escolha foi registrada.':'Obrigada por entrar em contato com o Arabesque. A equipe retornará pelo telefone informado para conversar sobre o Plano TOP 2027.'}</p>${completeMessage?'':'<p>Este pedido não confirma rematrícula, contratação ou pagamento.</p><a class="btn complete-whatsapp" href="https://wa.me/557598339887" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="m7.6 18.2.8-2.8a6.5 6.5 0 1 1 2.3 2l-3.1.8Z"/><path d="M9.1 8.9c.2-.4.4-.4.7-.4h.4c.2 0 .3.1.4.4l.6 1.3c.1.2.1.4 0 .5l-.4.5c-.1.1-.2.3-.1.4.4.7 1 1.3 1.7 1.7.2.1.3 0 .4-.1l.6-.7c.1-.2.3-.2.5-.1l1.3.6c.2.1.3.2.3.4 0 .3-.2.8-.5 1-.3.3-.8.5-1.2.4-.4-.1-1-.2-1.8-.6-.8-.4-1.5-1.1-2.1-1.7-.6-.7-1-1.4-1.1-1.8-.2-.5 0-1.1.3-1.8Z"/></svg><span>Iniciar contato</span></a>'}`;return;}
+ if(complete){$('#wizardBody').innerHTML=`<div class="step-art">${ico('check')}</div><h2>${esc(completeMessage||`Pedido recebido, ${draft.student}!`)}</h2><p>${submittedLead?'Obrigada por entrar em contato com o Arabesque. A equipe retornará pelo telefone informado para conversar sobre o Plano TOP 2027.':'Sua escolha foi registrada.'}</p>${submittedLead?'<p>Este pedido não confirma rematrícula, contratação ou pagamento.</p><a class="btn complete-whatsapp" href="'+whatsappContactUrl+'" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="m7.6 18.2.8-2.8a6.5 6.5 0 1 1 2.3 2l-3.1.8Z"/><path d="M9.1 8.9c.2-.4.4-.4.7-.4h.4c.2 0 .3.1.4.4l.6 1.3c.1.2.1.4 0 .5l-.4.5c-.1.1-.2.3-.1.4.4.7 1 1.3 1.7 1.7.2.1.3 0 .4-.1l.6-.7c.1-.2.3-.2.5-.1l1.3.6c.2.1.3.2.3.4 0 .3-.2.8-.5 1-.3.3-.8.5-1.2.4-.4-.1-1-.2-1.8-.6-.8-.4-1.5-1.1-2.1-1.7-.6-.7-1-1.4-1.1-1.8-.2-.5 0-1.1.3-1.8Z"/></svg><span>Iniciar contato</span></a>':''}`;return;}
  let extra='';
  if(d.key==='entryType')extra=`<div class="entry-choice-grid"><button class="btn entry-choice" type="button" data-entry-type="rematricula">Quero fazer rematrícula ${ico('arrow')}</button><button class="btn entry-choice entry-choice--first" type="button" data-entry-type="primeira_vez">É a minha primeira vez ${ico('arrow')}</button></div>`;
  else if(d.key==='modality')extra=`<div class="choice-grid" role="group" aria-label="Modalidade">${modes.map(m=>`<label class="choice"><input name="modality" type="radio" value="${m}" ${draft.modality===m?'checked':''}><strong>${m}</strong></label>`).join('')}</div>`;
@@ -33,7 +35,7 @@ function render(error=''){
  $$('[data-entry-type]').forEach(el=>el.addEventListener('click',()=>{draft.entryType=el.dataset.entryType;advance();}));$$('input[name=modality]').forEach(el=>el.addEventListener('change',()=>draft.modality=el.value));if($('#consent'))$('#consent').addEventListener('change',e=>draft.guardianConsent=e.target.checked);
 }
 function errorForStep(){const d=steps[step],v=String(draft[d.key]??'').trim();if(d.key==='entryType'&&!['rematricula','primeira_vez'].includes(v))return 'Escolha uma das opções para continuar.';if(['responsible','student'].includes(d.key)&&v.length<2)return 'Digite um nome válido.';if(d.key==='age'&&(!/^\d+$/.test(v)||Number(v)<1||Number(v)>99))return 'Informe uma idade válida.';if(d.key==='modality'&&!modes.includes(v))return 'Escolha uma modalidade.';if(d.key==='whatsapp'&&!/^\d{10,11}$/.test(v.replace(/\D/g,'')))return 'Informe DDD e telefone com 10 ou 11 dígitos.';if(step===steps.length-1&&!draft.guardianConsent)return 'Confirme que é responsável legal e autorize o envio para continuar.';return '';}
-function finishWithMessage(message){complete=true;completeMessage=message;window.arabesqueTrackCompleted?.();sending=false;render();}
+function finishWithMessage(message,wasLeadSubmitted=false){complete=true;completeMessage=message;submittedLead=wasLeadSubmitted;window.arabesqueTrackCompleted?.();sending=false;render();}
 async function submitLead(duplicateAction=''){
  sending=true;render();
  try{
@@ -41,7 +43,7 @@ async function submitLead(duplicateAction=''){
   const r=await fetch('https://fluentlevelup.com/api/arabesque/top-2027/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await r.json().catch(()=>null);
   if(r.status===409&&data?.duplicate){showDuplicateRegistration(data);sending=false;render();return;}
   if(!r.ok)throw Error(data?.error||'Não foi possível enviar agora. Tente novamente.');
-  finishWithMessage('Pedido recebido, '+draft.student+'!');
+  finishWithMessage('Pedido recebido, '+draft.student+'!',true);
  }catch(e){sending=false;render(e.message||'Não foi possível enviar agora. Tente novamente.');return;}
 }
 function showDuplicateRegistration(data){const names=Array.isArray(data.students)?data.students:[];const count=Number(data.count)||names.length||1;$('#duplicate-registration-title').textContent=count===1?'Você já tem um cadastro ativo':`Você já tem ${count} cadastros ativos`;$('#duplicate-registration-students').textContent=names.join(', ');if(!duplicateModal.open)duplicateModal.showModal();}
@@ -52,7 +54,7 @@ async function preflightAndSubmit(){
  if(data?.duplicate){showDuplicateRegistration(data);sending=false;render();return;}
  await submitLead();
 }
-async function advance(){if(complete){wizard.close();return;}if(sending)return;const err=errorForStep();if(err){render(err);return;}if(step<steps.length-1){step++;render();return;}sending=true;render();try{await preflightAndSubmit();}catch(e){sending=false;render(e.message||'Não foi possível conferir o cadastro existente.');}}
+async function advance(){if(complete){closeWizardAndForward();return;}if(sending)return;const err=errorForStep();if(err){render(err);return;}if(step<steps.length-1){step++;render();return;}sending=true;render();try{await preflightAndSubmit();}catch(e){sending=false;render(e.message||'Não foi possível conferir o cadastro existente.');}}
 $('#nextStep').addEventListener('click',event=>{event.preventDefault();void advance();});
 $('#prevStep').addEventListener('click',event=>{event.preventDefault();if(step>0&&!complete){step--;render();}});
 $('#duplicate-keep').addEventListener('click',()=>{duplicateModal.close();finishWithMessage('Cadastro atual mantido.');});
