@@ -24,6 +24,8 @@
   const teachMessage = document.getElementById('teach-message');
   const recordingIndicator = document.getElementById('teach-recording-indicator');
   const recordButton = document.getElementById('teach-record');
+  const previousTeachButton = document.getElementById('teach-previous');
+  const nextTeachButton = document.getElementById('teach-next');
   const saveButton = document.getElementById('teach-save');
   const questionBank = window.arabesqueTeachingQuestions || [];
   let token = sessionStorage.getItem(TOKEN_KEY) || '';
@@ -847,6 +849,15 @@
     recordButton.hidden = done;
     saveButton.hidden = !hasNewTranscript;
     document.getElementById('teach-see-answers').hidden = !done;
+    updateTeachNavigationControls();
+  }
+  function updateTeachNavigationControls() {
+    const editing = Boolean(editingFact);
+    const busyTranscribing = recordButton.dataset.state !== 'idle';
+    previousTeachButton.hidden = editing;
+    nextTeachButton.hidden = editing;
+    previousTeachButton.disabled = editing || questionView.hidden || questionIndex <= 0 || busyTranscribing;
+    nextTeachButton.disabled = editing || questionView.hidden || questionIndex >= remainingQuestions.length - 1 || busyTranscribing;
   }
   function navigateTeachQuestion(direction) {
     if (!teachModal.open || questionView.hidden || editingFact || recordButton.dataset.state !== 'idle') return false;
@@ -859,6 +870,8 @@
     showQuestion();
     return true;
   }
+  previousTeachButton.addEventListener('click', () => navigateTeachQuestion(-1));
+  nextTeachButton.addEventListener('click', () => navigateTeachQuestion(1));
   let teachSwipeStart = null;
   questionView.addEventListener('touchstart', event => {
     if (!teachModal.open || questionView.hidden || editingFact || event.touches.length !== 1 || event.target.closest('textarea,input,select,[contenteditable="true"]')) {
@@ -935,6 +948,7 @@
     recordButton.title = recordButton.getAttribute('aria-label');
     recordButton.replaceChildren();
     recordButton.insertAdjacentHTML('beforeend', micMarkup(state));
+    updateTeachNavigationControls();
   }
   function setTeachBusy(value) {
     recordButton.disabled = value;
