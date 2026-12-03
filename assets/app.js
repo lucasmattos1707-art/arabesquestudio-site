@@ -16,7 +16,7 @@ const modes=['Ballet','Jazz','Ballet e Jazz'], wizard=$('#wizard'), duplicateMod
 {icon:'music',title:'Qual modalidade ela pratica?',text:'Escolha Ballet, Jazz ou as duas modalidades.',key:'modality'},
 {icon:'chat',title:'Qual telefone podemos usar para o retorno?',text:'A equipe do Arabesque falará com você pelo número informado.',key:'whatsapp',label:'WhatsApp do responsável',placeholder:'(DDD) 99999-9999',type:'tel'},
 {icon:'shield',title:'Revise e autorize o envio',text:'O pedido é apenas para retorno da equipe sobre a campanha TOP 2027.'}];
-const whatsappContactUrl='https://wa.me/557598339887?text='+encodeURIComponent('Quero saber sobre o PlanoTop 2027 💓');
+const whatsappContactUrl='https://wa.me/557598339887?text='+encodeURIComponent('Quero saber sobre o Plano Top 2027!');
 let step=0,draft={},sending=false,complete=false,completeMessage='',submittedLead=false;
 function openWizard(){step=0;draft={};complete=false;completeMessage='';submittedLead=false;window.arabesqueTrackFormStep?.(1);wizard.showModal();document.body.style.overflow='hidden';render();}
 function closeWizardAndForward(){if(submittedLead){const whatsappWindow=window.open(whatsappContactUrl,'_blank');if(whatsappWindow)whatsappWindow.opener=null;else window.location.href=whatsappContactUrl;}wizard.close();}
