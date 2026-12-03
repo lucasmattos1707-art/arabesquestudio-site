@@ -78,3 +78,5 @@
 .experience{background:radial-gradient(ellipse at 72% 76%,#f9b5d021 0%,transparent 48%),linear-gradient(180deg,#752546 0%,#a33d6b 52%,#c75c8d 100%);background-size:100% 100%,100% 220%;animation:experience-vertical-pink 22s ease-in-out infinite;color:#fff}@keyframes experience-vertical-pink{0%,100%{background-position:0 0,0 0}50%{background-position:0 0,0 100%}}@media(prefers-reduced-motion:reduce){.experience{animation:none;background-position:0 0,0 50%}}
 .experience-carousel{background:transparent;border-radius:0}.experience-carousel .experience-slide{border-radius:18px}
 @media(max-width:760px){.benefit-card .benefit-copy{grid-template-columns:56px minmax(0,1fr);column-gap:16px}.benefit-card .benefit-icon{display:block!important;width:52px;height:52px}.experience-carousel .experience-slide{border-radius:16px}}
+
+@media(max-width:760px){.benefit-card::before{background:linear-gradient(180deg,#42112c0d 0%,#42112c2e 40%,#351027d9 100%)}}
