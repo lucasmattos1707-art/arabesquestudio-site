@@ -83,7 +83,7 @@
 
 /* Arte panorâmica atrás do hero e da faixa de palavras da home. */
 .home-intro{position:relative;isolation:isolate;overflow:hidden;background-color:#f9edf3;background-image:none!important}
-.home-intro::after{content:'';position:absolute;inset:0;z-index:-1;background-image:url('/assets/benefit-backgrounds/home-first-benefit.webp');background-repeat:no-repeat;background-size:75% auto;background-position:center center;pointer-events:none}
-@media(max-width:760px){.home-intro::after{background-size:auto 75%;background-position:0% 50%;animation:home-intro-pan 7s linear infinite}}
-@keyframes home-intro-pan{0%{background-position:0% 50%;opacity:1}71.428%{background-position:72% 50%;opacity:1}100%{background-position:100% 50%;opacity:0}}
-@media(prefers-reduced-motion:reduce){.home-intro::after{animation:none;background-position:center center;opacity:1}}
+.home-intro::after{content:'';position:absolute;inset:0;z-index:-1;background-image:url('/assets/benefit-backgrounds/home-first-benefit.webp');background-repeat:no-repeat;background-size:cover;background-position:center center;pointer-events:none}
+@media(max-width:760px){.home-intro::after,.home-intro::before{background-size:auto 75%;background-position:0% 50%;animation:home-intro-pan 10s linear infinite}.home-intro::before{content:'';position:absolute;inset:0;z-index:-2;background-image:url('/assets/benefit-backgrounds/home-first-benefit.webp');background-repeat:no-repeat;pointer-events:none;animation-delay:5s;animation-fill-mode:backwards}}
+@keyframes home-intro-pan{0%{background-position:0% 50%;opacity:0}20%{background-position:28% 50%;opacity:1}50%{background-position:72% 50%;opacity:1}70%{background-position:100% 50%;opacity:0}100%{background-position:100% 50%;opacity:0}}
+@media(prefers-reduced-motion:reduce){.home-intro::before{display:none}.home-intro::after{animation:none;background-position:center center;opacity:1}}
