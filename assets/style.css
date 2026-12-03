@@ -109,7 +109,7 @@
 .cta-animated::after{display:none!important;animation:none!important}
 .cta-animated:hover{background:linear-gradient(112deg,#b9417f 0%,#c95791 36%,#d77da9 68%,#bd4e88 100%);background-size:100% 100%;filter:none}
 .hero-btn.cta-animated:hover,.final-cta:hover{transform:scaleX(1.15)}
-@media(max-width:760px){.experience-carousel .experience-slide{width:48%;height:48%}.experience-carousel .experience-slide.is-prev{transform:translateX(-140%) scale(.92)}.experience-carousel .experience-slide.is-next{transform:translateX(140%) scale(.92)}}
+@media(max-width:760px){.experience-carousel .experience-slide{width:62.4%;height:62.4%}.experience-carousel .experience-slide.is-prev{transform:translateX(-120%) scale(.92)}.experience-carousel .experience-slide.is-next{transform:translateX(120%) scale(.92)}}
 
 .mobile-hero-cta{display:none}
 @media(max-width:760px){.hero-copy>.hero-btn{display:none!important}.offer-band{margin-top:50px}.mobile-hero-cta{display:flex;width:min(calc(100% - 32px),480px);margin:30px auto 0}.home-intro{padding-bottom:64px}}
