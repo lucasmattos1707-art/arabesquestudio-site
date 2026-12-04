@@ -153,7 +153,8 @@
 .lead-whatsapp-button:hover{border-color:#1fa34f;background:#1fa34f}
 .lead-whatsapp-button img{width:22px;height:22px;object-fit:contain}
 .lead-whatsapp-button[hidden]{display:none!important}
-.lead-info-toggle{width:100%;min-height:44px;margin:0 0 10px;color:var(--pink-dark)!important}
+.lead-info-toggle{width:100%;min-height:44px;margin:0 0 10px;border-color:#4285eb;background:#4285eb;color:#fff!important}
+.lead-info-toggle:hover{border-color:#316bcb;background:#316bcb}
 .lead-info-panel{margin:0 0 14px;padding:13px;border:1px solid #ecd9e4;border-radius:13px;background:#fff8fc}
 .lead-info-panel[hidden]{display:none!important}
 .lead-info-panel h3{margin:0 0 9px;color:var(--pink-dark);font-size:14px}
