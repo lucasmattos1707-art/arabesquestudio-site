@@ -427,6 +427,16 @@
     document.getElementById('lead-modal-avatar').replaceChildren(makeJourneyAvatar(row));
     document.getElementById('lead-modal-responsible').textContent = row.responsible_name || 'Responsável';
     document.getElementById('lead-modal-student').textContent = row.student_name || 'Aluna';
+    const whatsappButton = document.getElementById('lead-whatsapp-contact');
+    const phoneDigits = String(row.contact_phone || '').replace(/\D/g, '');
+    const whatsappNumber = phoneDigits.startsWith('55') ? phoneDigits : `55${phoneDigits}`;
+    if (/^55\d{10,11}$/.test(whatsappNumber)) {
+      whatsappButton.href = `https://wa.me/${whatsappNumber}`;
+      whatsappButton.hidden = false;
+    } else {
+      whatsappButton.removeAttribute('href');
+      whatsappButton.hidden = true;
+    }
     document.getElementById('lead-confirm-enrollment').hidden = Boolean(row.converted);
     document.getElementById('lead-undo-enrollment').hidden = !row.converted;
     document.getElementById('lead-info-panel').hidden = true;
