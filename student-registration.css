@@ -104,8 +104,8 @@ body{background:linear-gradient(145deg,#d94e96 0%,#c44589 54%,#a83f80 100%);colo
 .authorization-dot{width:11px;height:11px;border-radius:50%;background:#fff;opacity:.25;transition:opacity .3s ease,transform .3s ease}
 .authorization-dot.is-current,.authorization-dot.is-complete{opacity:1}
 .authorization-dot.is-current{transform:scale(1.12)}
-.authorization-card h4{text-align:center;color:#fff}
-.authorization-card>p:not(.authorization-counter){color:#fff;font-size:17px;line-height:1.5}
+.authorization-card h4{text-align:center;color:#fff;font-size:26.4px;font-weight:700;line-height:1.18}
+.authorization-card>p:not(.authorization-counter){max-width:min(620px,100%);margin:0 auto;color:#fff;font-size:17px;line-height:1.5;text-align:center;text-wrap:balance}
 .authorization-intro-continue{width:min(360px,100%);min-height:60px;margin-top:28px;font-size:18px}
 .authorization-intro-continue:disabled{opacity:.6;filter:saturate(.7)}
 .authorization-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
