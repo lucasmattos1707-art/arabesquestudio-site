@@ -55,6 +55,25 @@
 .empty-card h3{margin:10px 0 0;color:var(--ink)}
 .empty-card p{margin:4px 0}
 .class-actions{display:flex;gap:8px;margin-top:15px;align-items:center}
+.class-card-head{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.class-card-head .kpi-icon{margin:0!important}
+.class-card-head>div{min-width:0}
+.class-card-head small{display:block;color:var(--muted);font-size:10px;line-height:1.2}
+.class-card-head h3{margin:1px 0 0;color:var(--pink);font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.student-name-table{width:100%;white-space:normal}
+.student-name-table tbody tr{border-bottom:1px solid var(--line)}
+.student-name-table td{padding:12px 10px}
+.student-name-only{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;text-align:left;font-weight:650}
+.student-name-only>span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.student-view-button{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;color:var(--pink);transition:background .18s,transform .18s}
+.student-view-button:hover{background:var(--soft);transform:scale(1.06)}
+.student-view-button .icon{width:21px;height:21px;stroke:currentColor}
+.class-delete-button{display:grid;place-items:center;width:36px;height:36px;margin-left:auto;border-radius:50%;background:#fff0f4;color:#d83476}
+.class-delete-button:hover{background:#ffe0eb}
+.class-delete-actions{display:flex;gap:9px;justify-content:flex-end;align-items:center}
+.class-delete-actions button{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border-radius:9px;font-weight:700}
+.class-delete-actions .button-red{background:#d85050;color:#fff}
+.class-delete-actions .button-red .icon{width:17px;height:17px}
 .student-form-note{margin:-4px 0 14px;padding:10px 12px;background:#fcf5f9;border-radius:10px;color:var(--muted);font-size:12px}
 .photo-field{font-size:12px;color:var(--muted)}
 .photo-picker{position:relative;display:flex;align-items:center;gap:14px;min-height:104px;padding:12px;border:1px dashed #e6bfd2;border-radius:14px;background:#fffafd;overflow:hidden}
@@ -65,7 +84,16 @@
 .photo-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .student-complete-form .field[readonly]{background:#f8f3f6;color:var(--muted)}
 .student-complete-form .field-hint{grid-column:1/-1}
+.weekday-picker{position:relative;color:var(--ink)}
+.weekday-picker summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:42px;padding:9px 12px;border:1px solid #e8d7e1;border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;font-size:13px}
+.weekday-picker summary::-webkit-details-marker{display:none}
+.weekday-picker summary:after{content:'⌄';color:var(--pink);font-size:18px;line-height:1}
+.weekday-picker[open] summary:after{content:'⌃'}
+.weekday-options{position:absolute;z-index:45;top:calc(100% + 5px);left:0;right:0;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:7px;background:white;border:1px solid #ecdce5;border-radius:11px;box-shadow:0 10px 24px #60234020}
+.weekday-options label{display:flex!important;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;color:var(--ink)!important;font-size:12px!important;cursor:pointer}
+.weekday-options label:hover{background:var(--soft)}
+.weekday-options input{accent-color:var(--pink);width:16px;height:16px;margin:0}
 .finance-summary{margin-bottom:15px}
 .data-table .student-cell .avatar{flex:none}
-@media(max-width:650px){.photo-picker{min-height:92px}.photo-preview,.photo-placeholder{width:76px;height:76px}.student-cell{gap:8px}.student-cell-copy b{white-space:normal}.data-table td{vertical-align:middle}}
+@media(max-width:650px){.photo-picker{min-height:52px;padding:7px;border:0;background:transparent}.photo-picker .photo-preview,.photo-picker .photo-placeholder{display:none}.photo-picker-action{min-height:42px;padding:11px 15px}.student-cell{gap:8px}.student-cell-copy b{white-space:normal}.data-table td{vertical-align:middle}}
 @media(max-width:970px){.mobile-menu{background:var(--pink);color:#fff;border-color:var(--pink)}}
