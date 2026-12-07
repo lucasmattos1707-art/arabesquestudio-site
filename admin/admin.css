@@ -251,3 +251,8 @@
 .admin-logo img{filter:none}
 
 .teach-content{touch-action:pan-y}
+.admin-header-actions{display:flex;align-items:center;gap:9px}
+.general-admin-toggle{display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:linear-gradient(135deg,#e92b79,#c14392);color:#fff;box-shadow:0 5px 16px #a83d702e;text-decoration:none;transition:transform .15s,filter .15s}
+.general-admin-toggle:hover{filter:brightness(.96);transform:translateY(-1px)}
+.general-admin-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:560px){.admin-header-actions{grid-column:2;grid-row:1;justify-self:end;z-index:1;gap:7px}.general-admin-toggle{width:44px;height:44px}.general-admin-toggle svg{width:19px;height:19px}}
