@@ -416,8 +416,10 @@
     button.textContent = 'Criando link…';
     try {
       const result = await request(`/general-management/students/${encodeURIComponent(studentId)}/public-form-link`, { method:'POST' });
+      const token = String(result?.token || '');
+      if (!/^\d{32}$/.test(token)) throw new Error('A API não retornou um link individual válido. Tente criar a ficha novamente.');
       const student = students.find(item => String(item.id) === String(studentId));
-      const link = new URL(`/${result.token}`, window.location.origin).href;
+      const link = new URL(`/${token}`, window.location.origin).href;
       const phone = String(student?.phone || '').replace(/\D/g, '');
       const whatsappPhone = phone.length >= 10 ? (phone.startsWith('55') ? phone : `55${phone}`) : '';
       const message = `Oi ${student?.responsibleName || ''} O formulário da ${student?.studentName || 'aluna'} está pronto!\n${link}\n\nPor favor preencha os dados corretamente, isso garante total segurança e comprometimento em cada detalhe ❤`;
