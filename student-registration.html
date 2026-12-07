@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#bd4384">
+  <title>Ficha de cadastro · Arabesque</title>
+  <link rel="stylesheet" href="/student-registration.css?v=student-form-v2-2026-12">
+</head>
+<body>
+  <main class="registration-shell">
+    <header class="registration-header">
+      <a class="brand" href="/" aria-label="Arabesque Studio de Dança">arabesque<span>.</span><small>STUDIO DE DANÇA</small></a>
+      <span class="private-badge">Ficha individual</span>
+    </header>
+    <section id="registration-root" class="registration-card" aria-live="polite">
+      <div class="loading-state"><span class="spinner" aria-hidden="true"></span><p>Abrindo a ficha de cadastro…</p></div>
+    </section>
+  </main>
+  <dialog id="legal-confirm-modal" class="confirmation-modal">
+    <button class="modal-close" id="legal-close" type="button" aria-label="Fechar">×</button>
+    <p class="modal-eyebrow">CONFIRMAÇÃO DO RESPONSÁVEL</p>
+    <h2 id="legal-title">Confirme sua decisão</h2>
+    <p id="legal-description"></p>
+    <label class="legal-check"><input id="legal-check-input" type="checkbox"><span>Entendo que sou responsável legal e confirmo que as informações são verdadeiras.</span></label>
+    <p class="legal-detail">A participação nas aulas é necessária. Uso de imagem, eventos e saída com pessoas indicadas têm decisões separadas e podem ser recusados.</p>
+    <button id="legal-confirm-button" class="primary-button" type="button" disabled>Confirmar</button>
+  </dialog>
+  <script defer src="/student-registration.js?v=student-form-v2-2026-12"></script>
+</body>
+</html>

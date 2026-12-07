@@ -290,6 +290,17 @@
   }
 
   function details(rows) { return `<div class="detail-list">${rows.map(([label,value,missing=false])=>`<div class="${missing?'future-detail':''}"><small>${esc(label)}</small><b>${esc(value || 'Não informado')}</b></div>`).join('')}</div>`; }
+  function savedRegistrationRows(student, step, labels) {
+    const values=student?.registrationData?.[`step${step}`]||{};
+    return labels.map(([key,label])=>[label,values[key]||'']);
+  }
+  function authorizationRows(student) {
+    const labels={participation:'Participação nas aulas',image:'Uso de imagem',events:'Apresentações e eventos',pickup:'Saída com pessoas indicadas'};
+    return Object.entries(labels).map(([key,label])=>{
+      const decision=student?.registrationAuthorizations?.[key]?.decision;
+      return [label,typeof decision==='boolean'?(decision?'Autorizado':'Não autorizado'):'Aguardando responsável'];
+    });
+  }
 
   function studentFormMarkup(student=null,initial=false) {
     const age=student?.age ?? '';
@@ -313,6 +324,7 @@
       <label class="wide">Turma (opcional)<select name="classId" class="field"><option value="">Sem turma por enquanto</option>${classes.map(group=>`<option value="${esc(group.id)}" ${String(group.id)===String(student?.classId)?'selected':''}>${esc(group.name)} · ${esc(group.available)} vagas</option>`).join('')}</select></label>
       <input name="ageOrigin" type="hidden" value="${student?.birthDate?'birthDate':'age'}">
       <button class="primary wide" type="submit">${esc(action)}</button>
+      ${student?'<button class="student-form-link-button wide" type="button" data-action="create-student-form" data-student-id="'+esc(student.id)+'">Criar ficha de cadastro</button>':''}
     </form>`;
   }
 
@@ -326,11 +338,11 @@
     const tabs=[['personal','Dados pessoais'],['guardians','Responsáveis'],['financial','Financeiro'],['health','Saúde'],['docs','Documentos'],['dates','Datas']];
     let panel='';
     if(tab==='personal') panel=studentFormMarkup(student);
-    else if(tab==='guardians') panel=`${details([['Responsável',student.responsibleName],['WhatsApp',student.phone],['Nome do pai', 'Ainda não preenchido',true],['WhatsApp do pai','Ainda não preenchido',true],['Outro responsável','Ainda não preenchido',true],['Grau de parentesco','Ainda não preenchido',true],['Telefone de emergência','Ainda não preenchido',true],['Autorizado a buscar','Ainda não preenchido',true],['Responsável financeiro',student.responsibleName]])}`;
-    else if(tab==='financial') panel=`<div class="notice future-content">Plano, valores, vencimentos e pagamentos ainda não têm caminho de cadastro conectado.</div>${details([['Taxa de matrícula','—',true],['Mensalidade','—',true],['Plano contratado','—',true],['Desconto','—',true],['Vencimento','—',true],['Forma de pagamento','—',true],['Responsável financeiro',student.responsibleName],['Início do contrato','—',true],['Término do contrato','—',true],['Situação','—',true],['Débitos pendentes','—',true],['Histórico de pagamentos','—',true]])}`;
-    else if(tab==='health') panel=`<div class="notice future-content">Os dados de saúde ainda não têm campos ou salvamento no sistema.</div>${details([['Alergias','Ainda não preenchido',true],['Restrição médica','Ainda não preenchido',true],['Medicação contínua','Ainda não preenchido',true],['Cuidados especiais','Ainda não preenchido',true],['Autorização médica','Ainda não preenchido',true],['Observações','Ainda não preenchido',true]])}`;
-    else if(tab==='docs') panel=`<div class="notice future-content">Envio e armazenamento dos documentos ainda não têm um fluxo conectado.</div>${['Participação nas aulas','Uso de imagem','Apresentações e eventos','Saída com pessoas indicadas','Contrato de matrícula assinado','Documentos anexados'].map(label=>`<div class="mini-row"><span class="mini-name future-label">${label}</span><span class="push unavailable-text">Sem dados</span></div>`).join('')}`;
-    else panel=`${details([['Aniversário',student.birthDate?dateBR(student.birthDate):'Ainda não preenchido',!student.birthDate],['Idade calculada',student.age?`${student.age} anos`:'Não informada',!student.age],['Renovação da matrícula','—',true],['Próximo vencimento','—',true],['Término do plano','—',true],['Documentos','—',true],['Lembrete de rematrícula','—',true]])}`;
+    else if(tab==='guardians') panel=`${details([['Responsável 1',student.responsibleName],['WhatsApp do responsável 1',student.phone],...savedRegistrationRows(student,1,[['responsible1Relationship','Grau de parentesco'],['responsible1Cpf','CPF'],['responsible1BirthDate','Data de nascimento'],['responsible1Email','E-mail'],['responsible1Profession','Profissão']]),...savedRegistrationRows(student,2,[['responsible2Name','Responsável 2'],['responsible2Relationship','Grau de parentesco do responsável 2'],['responsible2Cpf','CPF do responsável 2'],['responsible2Phone','WhatsApp do responsável 2'],['responsible2Email','E-mail do responsável 2'],['responsible2Profession','Profissão do responsável 2']])])}`;
+    else if(tab==='financial') panel=`${details([...savedRegistrationRows(student,5,[['financialResponsibleName','Responsável financeiro'],['financialRelationship','Grau de parentesco'],['financialCpf','CPF do responsável financeiro'],['financialPhone','Telefone do financeiro'],['paymentDayPreference','Preferência de vencimento'],['billingEmail','E-mail financeiro'],['billingAddress','Endereço de cobrança']]),['Mensalidade','Ainda não informada',true],['Plano contratado','Ainda não informado',true],['Histórico de pagamentos','Ainda não disponível',true]])}`;
+    else if(tab==='health') panel=`${details(savedRegistrationRows(student,6,[['allergies','Alergias'],['medications','Medicamentos de uso contínuo'],['medicalRestrictions','Restrições médicas ou de movimento'],['specialCare','Cuidados especiais'],['physicianName','Nome do médico'],['physicianPhone','Telefone do médico'],['healthNotes','Outras informações de saúde']]))}`;
+    else if(tab==='docs') panel=`${details([['CPF da aluna',student.cpf],['RG da aluna',student.rg],...savedRegistrationRows(student,7,[['birthCertificateNumber','Número da certidão de nascimento'],['guardianDocumentNumber','Documento do responsável'],['proofOfAddressHolder','Nome no comprovante de endereço'],['documentNotes','Observações sobre documentos']]),['Foto frontal do RG ou habilitação',student.hasResponsibleDocumentPhoto?'Foto salva':'Ainda não enviada'],['Foto do responsável',student.hasResponsiblePhoto?'Foto salva':'Ainda não enviada'],...authorizationRows(student),['Documentos anexados','Não solicitados neste formulário']])}`;
+    else panel=`${details([['Aniversário',student.birthDate?dateBR(student.birthDate):''],['Idade calculada',student.age?`${student.age} anos`:'' ],...savedRegistrationRows(student,8,[['desiredStartDate','Data desejada para início'],['importantDate','Outra data importante'],['importantDateDescription','Descrição da data'],['dateNotes','Observações sobre datas']]),['Renovação da matrícula','Ainda não informada',true],['Próximo vencimento','Ainda não informado',true],['Término do plano','Ainda não informado',true]])}`;
     showDrawer(`<div class="drawer-head">${avatar(student,true)}<div><h2>${esc(student.studentName)}</h2><span class="tiny">${student.age?`${esc(student.age)} anos · `:''}${esc(student.modality||'Dados pendentes')}</span></div>${closeButton()}</div><div class="tabs">${tabs.map(([key,label])=>`<button type="button" data-student="${esc(student.id)}" data-tab="${key}" class="${tab===key?'active':''}">${label}</button>`).join('')}</div>${panel}`);
   }
 
@@ -398,12 +410,34 @@
     go(current);
   }
 
+  async function createStudentFormLink(studentId, button) {
+    button.disabled = true;
+    const originalText = button.textContent;
+    button.textContent = 'Criando link…';
+    try {
+      const result = await request(`/general-management/students/${encodeURIComponent(studentId)}/public-form-link`, { method:'POST' });
+      const student = students.find(item => String(item.id) === String(studentId));
+      const link = new URL(`/${result.token}`, window.location.origin).href;
+      const phone = String(student?.phone || '').replace(/\D/g, '');
+      const whatsappPhone = phone.length >= 10 ? (phone.startsWith('55') ? phone : `55${phone}`) : '';
+      const message = `Oi ${student?.responsibleName || ''} O formulário da ${student?.studentName || 'aluna'} está pronto!\n${link}\n\nPor favor preencha os dados corretamente, isso garante total segurança e comprometimento em cada detalhe ❤`;
+      const whatsapp = whatsappPhone ? `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(message)}` : '';
+      showDrawer(`<div class="drawer-head"><div><h2>Ficha de cadastro criada</h2><span class="tiny">${esc(student?.studentName || 'Aluna')}</span></div>${closeButton()}</div><p class="student-form-link-label">Link individual da ficha</p><div class="student-form-link-value"><input class="field" type="text" readonly value="${esc(link)}" aria-label="Link da ficha"><button class="student-form-link-copy" type="button" data-copy-form-link="${esc(link)}">Copiar link</button></div>${whatsapp?`<a class="student-form-link-whatsapp" href="${esc(whatsapp)}" target="_blank" rel="noopener noreferrer">Enviar para WhatsApp</a>`:'<p class="field-hint">A ficha foi criada. O cadastro ainda não tem WhatsApp do responsável, então você pode copiar o link e enviar por outro meio.</p>'}`);
+    } catch (error) {
+      toast(error.message || 'Não foi possível criar a ficha agora.');
+      button.disabled = false;
+      button.textContent = originalText;
+    }
+  }
+
   document.addEventListener('click',event=>{
     const button=event.target.closest('button'); if(!button)return;
     const data=button.dataset;
     if(data.page){ closeDrawer(); query=''; go(data.page); toggleMenu(false); }
     else if(data.action==='newstudent') studentForm();
     else if(data.action==='capture-student-photo') drawer.querySelector('#studentForm [name="photoFile"]')?.click();
+    else if(data.action==='create-student-form') createStudentFormLink(data.studentId,button);
+    else if(button.hasAttribute('data-copy-form-link')) navigator.clipboard.writeText(button.dataset.copyFormLink).then(()=>toast('Link copiado.')).catch(()=>{const input=drawer.querySelector('.student-form-link-value input');input?.select();toast('Selecione e copie o link.');});
     else if(data.action==='newclass') classForm();
     else if(data.classDelete) confirmDeleteClass(data.classDelete);
     else if(data.classDeleteConfirm) deleteClass(data.classDeleteConfirm,button);
