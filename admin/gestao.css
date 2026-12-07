@@ -35,3 +35,35 @@
 .mobile-admin-link{display:grid;justify-items:center;gap:3px;min-width:52px;padding:4px;color:var(--pink);font-size:10px;text-decoration:none}
 .mobile-admin-link .icon{width:21px;height:21px}
 @media(max-width:650px){.top-actions{gap:7px}.search{width:min(42vw,220px)}.general-toggle{width:38px;height:38px}.section-head{align-items:flex-start}.future-card{min-height:104px}}
+.student-cell{width:100%;justify-content:flex-start;text-align:left}
+.student-cell-copy{display:grid;justify-items:start;align-content:center;min-width:0;text-align:left}
+.student-cell-copy b,.student-cell-copy .tiny{text-align:left}
+.student-mini-copy{display:grid;justify-items:start;min-width:0;text-align:left}
+.student-mini-copy .mini-name,.student-mini-copy .mini-sub{text-align:left}
+.avatar{overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.avatar.has-photo{padding:0;background:#fff}
+.avatar-large{width:58px;height:58px}
+.avatar-large .icon{width:28px;height:28px}
+.unavailable-text,.future-detail{color:rgba(233,43,121,.5)!important}
+.future-detail small,.future-detail b{color:rgba(233,43,121,.5)!important}
+.future-content .card-title{color:rgba(233,43,121,.5)}
+.future-content .card-title .icon{color:rgba(233,43,121,.5)}
+.donut-empty{background:conic-gradient(#f8bad4 0 100%)}
+.empty-card{display:grid;justify-items:center;align-content:center;min-height:190px;text-align:center;color:var(--muted)}
+.empty-card h3{margin:10px 0 0;color:var(--ink)}
+.empty-card p{margin:4px 0}
+.class-actions{display:flex;gap:8px;margin-top:15px;align-items:center}
+.student-form-note{margin:-4px 0 14px;padding:10px 12px;background:#fcf5f9;border-radius:10px;color:var(--muted);font-size:12px}
+.photo-field{font-size:12px;color:var(--muted)}
+.photo-picker{position:relative;display:flex;align-items:center;gap:14px;min-height:104px;padding:12px;border:1px dashed #e6bfd2;border-radius:14px;background:#fffafd;overflow:hidden}
+.photo-preview{width:88px;height:88px;object-fit:cover;border-radius:50%;background:#fce5ef;box-shadow:0 2px 10px #6c234020}
+.photo-placeholder{width:88px;height:88px;border-radius:50%;background:#fce5ef;color:var(--pink);display:grid;place-content:center;justify-items:center;gap:4px;font-size:10px}
+.photo-placeholder .icon{width:25px;height:25px}
+.photo-picker-action{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border-radius:9px;background:#fce5ef;color:#a62e65;font-weight:650}
+.photo-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.student-complete-form .field[readonly]{background:#f8f3f6;color:var(--muted)}
+.student-complete-form .field-hint{grid-column:1/-1}
+.finance-summary{margin-bottom:15px}
+.data-table .student-cell .avatar{flex:none}
+@media(max-width:650px){.photo-picker{min-height:92px}.photo-preview,.photo-placeholder{width:76px;height:76px}.student-cell{gap:8px}.student-cell-copy b{white-space:normal}.data-table td{vertical-align:middle}}

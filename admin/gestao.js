@@ -7,33 +7,60 @@
   const overlay = document.getElementById('overlay');
   const toastNode = document.getElementById('toast');
   const icons = {
-    home: '<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',
-    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>',
-    layers: '<path d="m12 2 10 6-10 6L2 8zm-10 11 10 6 10-6M2 18l10 6 10-6"/>',
-    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
-    money: '<circle cx="12" cy="12" r="10"/><path d="M12 6v12m3-10H10a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H9"/>',
-    check: '<path d="m5 12 4 4L19 6"/>', shield: '<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/>',
-    file: '<path d="M6 2h8l5 5v15H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 0v6h5M8 13h7M8 17h7"/>',
-    bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
-    chart: '<path d="M3 3v18h18M7 16v-4m5 4V8m5 8V5"/>',
-    settings: '<circle cx="12" cy="12" r="3"/><path d="m10 2-1 3-3 1-3-1-1 3 2 2v4l-2 2 1 3 3-1 3 1 1 3h4l1-3 3-1 3 1 1-3-2-2v-4l2-2-1-3-3 1-3-1-1-3z"/>',
-    search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>',
-    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', chevron: '<path d="m9 18 6-6-6-6"/>'
+    home:'<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',
+    users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>',
+    user:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v2"/>',
+    layers:'<path d="m12 2 10 6-10 6L2 8zm-10 11 10 6 10-6M2 18l10 6 10-6"/>',
+    calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
+    money:'<circle cx="12" cy="12" r="10"/><path d="M12 6v12m3-10H10a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H9"/>',
+    check:'<path d="m5 12 4 4L19 6"/>', shield:'<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/>',
+    file:'<path d="M6 2h8l5 5v15H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 0v6h5M8 13h7M8 17h7"/>',
+    bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+    chart:'<path d="M3 3v18h18M7 16v-4m5 4V8m5 8V5"/>',
+    settings:'<circle cx="12" cy="12" r="3"/><path d="m10 2-1 3-3 1-3-1-1 3 2 2v4l-2 2 1 3 3-1 3 1 1 3h4l1-3 3-1 3 1 1-3-2-2v-4l2-2-1-3-3 1-3-1-1-3z"/>',
+    search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>', close:'<path d="m6 6 12 12M18 6 6 18"/>',
+    menu:'<path d="M4 6h16M4 12h16M4 18h16"/>', chevron:'<path d="m9 18 6-6-6-6"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+    trend:'<path d="m3 17 6-6 4 4 8-8m-6 0h6v6"/>',
+    gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8c-9 0-7-8-2-5 1 1 2 5 2 5Zm0 0c9 0 7-8 2-5-1 1-2 5-2 5Z"/>',
+    alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/>',
+    download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',
+    camera:'<path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/>'
   };
-  const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.file}</svg>`;
-  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const pages = [
-    ['dashboard', 'Dashboard', 'home', true], ['alunas', 'Alunas', 'users', true], ['turmas', 'Turmas e Horários', 'layers', true],
-    ['matriculas', 'Matrículas', 'calendar', false], ['financeiro', 'Financeiro', 'money', false], ['frequencia', 'Frequência', 'check', false],
-    ['autorizacoes', 'Autorizações', 'shield', false], ['documentos', 'Documentos', 'file', false], ['notificacoes', 'Notificações', 'bell', false],
-    ['relatorios', 'Relatórios', 'chart', false], ['configuracoes', 'Configurações', 'settings', false]
+    ['dashboard','Dashboard','home'],['alunas','Alunas','users'],['turmas','Turmas e Horários','layers'],
+    ['matriculas','Matrículas','calendar'],['financeiro','Financeiro','money'],['frequencia','Frequência','check'],
+    ['autorizacoes','Autorizações','shield'],['documentos','Documentos','file'],['notificacoes','Notificações','bell'],
+    ['relatorios','Relatórios','chart'],['configuracoes','Configurações','settings']
   ];
-  let current = 'dashboard';
+  const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.file}</svg>`;
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money = value => Number(value || 0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const dateBR = value => value ? String(value).slice(0,10).split('-').reverse().join('/') : 'Não informado';
+  const getClass = id => classes.find(group => String(group.id) === String(id));
+  const ageFromBirth = value => {
+    if (!value) return '';
+    const birth = new Date(`${value}T12:00:00`), now = new Date();
+    let years = now.getFullYear() - birth.getFullYear();
+    if (now.getMonth() < birth.getMonth() || (now.getMonth() === birth.getMonth() && now.getDate() < birth.getDate())) years--;
+    return years >= 0 ? years : '';
+  };
+  const pill = value => `<span class="pill ${['Confirmado','Convertido','Ativa','Em dia'].includes(value) ? 'ok' : 'wait'}">${esc(value || 'Cadastro')}</span>`;
+  const cardTitle = (ic,label,extra='') => `<h3 class="card-title">${icon(ic)}${esc(label)}${extra}</h3>`;
+  const pageHead = (title,description,action='') => `<div class="section-head"><div><h2>${esc(title)}</h2><p>${esc(description)}</p></div>${action}</div>`;
+  const buttonLink = (label,page) => `<button class="link" type="button" data-page="${page}">${esc(label)} ›</button>`;
+  const closeButton = () => `<button class="icon-btn" type="button" data-action="close" aria-label="Fechar">${icon('close')}</button>`;
   let students = [];
   let classes = [];
+  let current = 'dashboard';
   let query = '';
+  let studentFilter = 'all';
+  let classFilter = 'all';
+  let attendanceClass = '';
+  let attendance = {};
   let toastTimer = 0;
+  let photoUrls = [];
 
   async function request(path, options = {}) {
     const response = await fetch(API + path, {
@@ -54,226 +81,367 @@
     toastNode.textContent = message;
     toastNode.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastNode.classList.remove('show'), 3000);
+    toastTimer = setTimeout(() => toastNode.classList.remove('show'), 3200);
   }
 
   function closeDrawer() {
-    drawer.classList.remove('show');
-    overlay.classList.remove('show');
-    document.body.style.overflow = '';
+    drawer.classList.remove('show'); overlay.classList.remove('show'); document.body.style.overflow = '';
+    photoUrls.forEach(url => URL.revokeObjectURL(url)); photoUrls = [];
   }
 
   function showDrawer(markup) {
-    drawer.innerHTML = markup;
-    drawer.classList.add('show');
-    overlay.classList.add('show');
-    document.body.style.overflow = 'hidden';
+    closeDrawer();
+    drawer.innerHTML = markup; drawer.classList.add('show'); overlay.classList.add('show'); document.body.style.overflow = 'hidden';
     drawer.querySelector('[data-action="close"]')?.focus();
+    loadPhotoImages(drawer);
   }
 
-  function sectionHead(title, description, action = '') {
-    return `<div class="section-head"><div><h2>${escapeHtml(title)}</h2><p>${escapeHtml(description)}</p></div>${action}</div>`;
+  async function loadPhotoImages(root) {
+    root.querySelectorAll('[data-photo-student]').forEach(async node => {
+      try {
+        const response = await fetch(`${API}/general-management/students/${encodeURIComponent(node.dataset.photoStudent)}/photo`, {headers:{Authorization:`Bearer ${token}`}});
+        if (!response.ok) return;
+        const url = URL.createObjectURL(await response.blob()); photoUrls.push(url);
+        if (node.tagName === 'IMG') node.src = url;
+        else { node.innerHTML = `<img src="${url}" alt="">`; node.classList.add('has-photo'); }
+      } catch {}
+    });
   }
 
-  function statCard(label, value, iconName, faded = false) {
-    return `<article class="card kpi${faded ? ' future-card' : ''}"><span class="kpi-top">${icon(iconName)}<b>${escapeHtml(value)}</b></span><span class="kpi-label">${escapeHtml(label)}</span></article>`;
-  }
-
-  function sourceTag(student) {
+  function sourceLabel(student) {
     if (student.sourceLeadId && student.sourcePagePath === '/mirror') return '<span class="student-source mirror">Espelho</span>';
     return `<span class="student-source">${student.sourceLeadId ? 'Plano TOP' : 'Cadastro admin'}</span>`;
   }
 
+  function avatar(student, large = false) {
+    const size = large ? ' avatar-large' : '';
+    const photo = student?.hasPhoto ? ` data-photo-student="${esc(student.id)}"` : '';
+    const inside = student?.hasPhoto ? '' : `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="14" r="8"/><path d="M6 35c0-8 6-13 14-13s14 5 14 13Z"/></svg>`;
+    return `<span class="avatar${size}"${photo}>${inside}</span>`;
+  }
+
+  function studentMini(student, note='') {
+    return `<button type="button" class="mini-row" data-student="${esc(student.id)}">${avatar(student)}<span class="student-mini-copy"><span class="mini-name">${esc(student.studentName)}</span><span class="mini-sub">${esc(note || student.responsibleName || '')}</span></span><span class="push tiny">${esc(getClass(student.classId)?.name || 'Sem turma')}</span></button>`;
+  }
+
   function studentRows(list) {
-    if (!list.length) return '<div class="empty-state"><strong>Nenhuma aluna cadastrada ainda.</strong>Quando houver um cadastro completo no Plano TOP ou uma nova aluna criada aqui, ela aparecerá nesta lista.</div>';
-    return `<div class="tablewrap"><table class="data-table"><thead><tr><th>Aluna</th><th>Idade · modalidade</th><th class="hide-mobile">Responsável</th><th>Turma</th><th>Origem</th></tr></thead><tbody>${list.map(student => `<tr><td><button class="student-cell" type="button" data-student="${escapeHtml(student.id)}"><span class="avatar"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="14" r="8"/><path d="M6 35c0-8 6-13 14-13s14 5 14 13Z"/></svg></span><span><b>${escapeHtml(student.studentName)}</b><span class="tiny">${escapeHtml(student.status || 'Cadastro')}</span></span></button></td><td>${escapeHtml(student.age)} anos · ${escapeHtml(student.modality)}</td><td class="hide-mobile">${escapeHtml(student.responsibleName)}</td><td>${escapeHtml(student.className || 'Sem turma')}</td><td>${sourceTag(student)}</td></tr>`).join('')}</tbody></table></div>`;
+    if (!list.length) return '<tr><td colspan="5" class="empty">Nenhuma aluna encontrada.</td></tr>';
+    return list.map(student => `<tr><td><button class="student-cell" type="button" data-student="${esc(student.id)}">${avatar(student)}<span class="student-cell-copy"><b>${esc(student.studentName)}</b><span class="tiny">${esc(student.status || 'Cadastro')}</span></span></button></td><td>${esc(getClass(student.classId)?.name || 'Sem turma')}</td><td class="hide-mobile">${esc(student.responsibleName)}</td><td><span class="unavailable-text">${icon('money')} Sem dados</span></td><td><button class="link" type="button" data-student="${esc(student.id)}">Ver ficha ›</button></td></tr>`).join('');
   }
 
-  function classCards(list) {
-    if (!list.length) return '<div class="empty-state"><strong>Nenhuma turma cadastrada.</strong>Crie a primeira turma para começar a organizar as aulas.</div>';
-    return `<div class="subgrid">${list.map(group => `<section class="card class-card"><div class="kpi-icon" style="margin-bottom:12px">${icon('layers')}</div><h3>${escapeHtml(group.name)}</h3><p>${escapeHtml(group.modality)} · ${escapeHtml(group.ageRange)}</p><p>${escapeHtml(group.teacher)} · ${escapeHtml(group.days)} às ${escapeHtml(group.time)}</p><div class="progress"><span style="width:${Math.min(100, Number(group.enrolled) / Math.max(1, Number(group.capacity)) * 100)}%"></span></div><div class="row"><b>${escapeHtml(group.enrolled)}/${escapeHtml(group.capacity)} alunas</b> · <span class="tiny">${escapeHtml(group.available)} vagas</span></div><div style="display:flex;gap:8px;margin-top:15px"><button class="secondary" type="button" data-class="${escapeHtml(group.id)}">Ver turma</button></div></section>`).join('')}</div>`;
+  function studentTable(list = filteredStudents()) {
+    return `<div class="tablewrap"><table class="data-table"><thead><tr><th>Aluna</th><th>Turma</th><th class="hide-mobile">Responsável</th><th>Financeiro</th><th></th></tr></thead><tbody>${studentRows(list)}</tbody></table></div>`;
   }
 
-  function unavailableCard(title, message) {
-    return `<section class="card future-card"><h3 class="card-title">${icon('file')}${escapeHtml(title)}</h3><p class="future-label">${escapeHtml(message)}</p></section>`;
+  function getClassOptions(selected = '') {
+    return `<option value="">Sem turma por enquanto</option>${classes.map(group => `<option value="${esc(group.id)}" ${String(group.id) === String(selected) ? 'selected' : ''}>${esc(group.name)} · ${esc(group.available)} vagas</option>`).join('')}`;
   }
 
-  function renderNav() {
-    const navItem = ([id, label, iconName, enabled]) => `<button type="button" data-page="${id}" class="${current === id ? 'active' : ''}" ${current === id ? 'aria-current="page"' : ''} ${enabled ? '' : 'disabled aria-disabled="true" title="Ainda não conectado ao fluxo de dados"'}>${icon(iconName)}<span>${escapeHtml(label)}</span></button>`;
-    document.getElementById('nav').innerHTML = `<div class="nav-label">Gestão do studio</div><nav class="nav">${pages.slice(0, 3).map(navItem).join('')}</nav><div class="nav-label">Em preparação</div><nav class="nav">${pages.slice(3).map(navItem).join('')}</nav>`;
-    document.getElementById('mobileNav').innerHTML = `<button type="button" data-page="dashboard" class="${current === 'dashboard' ? 'active' : ''}">${icon('home')}Resumo</button><button type="button" data-page="alunas" class="${current === 'alunas' ? 'active' : ''}">${icon('users')}Alunas</button><button type="button" data-page="turmas" class="${current === 'turmas' ? 'active' : ''}">${icon('layers')}Turmas</button><a href="/admin/" class="mobile-admin-link">${icon('chevron')}Visitantes</a>`;
+  function filteredStudents() {
+    const norm = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    return students.filter(student => {
+      const text = norm([student.studentName,student.responsibleName,student.phone,getClass(student.classId)?.name,student.modality].join(' '));
+      return (!query || text.includes(norm(query)))
+        && (studentFilter === 'all' || student.status === studentFilter)
+        && (classFilter === 'all' || String(student.classId) === String(classFilter));
+    });
+  }
+
+  function classCards(list = classes) {
+    if (!list.length) return '<section class="card empty-card"><div class="kpi-icon">'+icon('layers')+'</div><h3>Nenhuma turma cadastrada</h3><p>Use “Nova turma” para criar a primeira turma do Studio.</p></section>';
+    return `<div class="subgrid">${list.map(group => `<section class="card class-card"><div class="kpi-icon" style="margin-bottom:12px">${icon('layers')}</div><h3>${esc(group.name)}</h3><p>${esc(group.ageRange)} · ${esc(group.modality)}</p><p>${esc(group.teacher)} · ${esc(group.days)} às ${esc(group.time)}</p><div class="progress"><span style="width:${Math.min(100,Number(group.enrolled)/Math.max(1,Number(group.capacity))*100)}%"></span></div><div class="row"><b>${esc(group.enrolled)}/${esc(group.capacity)} matriculadas</b> · <span class="tiny">${esc(group.available)} vagas</span></div><div class="class-actions"><button class="secondary" type="button" data-class="${esc(group.id)}">Ver turma</button><button class="link" type="button" data-attendance="${esc(group.id)}">Chamada ›</button></div></section>`).join('')}</div>`;
+  }
+
+  function statCard(ic,value,label,page,missing=false) {
+    return `<button type="button" class="card kpi${missing?' future-card':''}" data-page="${page}"><span class="kpi-top">${icon(ic)}<b>${esc(value)}</b></span><span class="kpi-label">${esc(label)}</span></button>`;
+  }
+
+  function unavailableCard(title,description,ic='file') {
+    return `<section class="card future-card"><h3 class="card-title">${icon(ic)}${esc(title)}</h3><p class="future-label">${esc(description)}</p></section>`;
+  }
+
+  function ageBands() {
+    const ranges = [[3,5,'3–5'],[6,8,'6–8'],[9,11,'9–11'],[12,14,'12–14'],[15,99,'15+']];
+    const counts = ranges.map(([min,max]) => students.filter(student => Number(student.age)>=min && Number(student.age)<=max).length);
+    const max = Math.max(1,...counts);
+    return `<div class="bars">${counts.map(value=>`<div class="bar-col"><b>${value}</b><div class="bar" style="height:${value ? Math.max(7,value/max*85) : 2}%"></div></div>`).join('')}</div><div class="barlabels">${ranges.map(range=>`<span>${range[2]}<br>anos</span>`).join('')}</div>`;
+  }
+
+  function todayClasses() {
+    const weekday = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][new Date().getDay()];
+    const list = classes.filter(group => String(group.days).toLowerCase().includes(weekday.toLowerCase()));
+    return list.length ? list.map(group=>`<button type="button" class="mini-row" data-class="${esc(group.id)}"><span class="time">${esc(group.time)}</span><span><span class="mini-name">${esc(group.name)}</span><span class="mini-sub">${esc(group.ageRange)}</span></span><span class="push tiny">${esc(group.enrolled)}/${esc(group.capacity)}</span></button>`).join('') : '<div class="empty">Nenhum horário cadastrado para hoje.</div>';
   }
 
   function dashboard() {
-    const leadCount = students.filter(student => student.sourceLeadId).length;
-    const latest = students.slice(0, 5);
-    const activeClasses = classes.slice(0, 4);
-    return `<div class="kpis">${statCard('Alunas no cadastro', students.length, 'users')}${statCard('Turmas criadas', classes.length, 'layers')}${statCard('Cadastros pelo Plano TOP', leadCount, 'calendar')}${statCard('Documentos e dados complementares', 'Depois', 'file', true)}</div>
-      <div class="dashgrid"><div class="dashleft"><section class="card">${sectionHead('Alunas recentes', 'Cadastros completos do Plano TOP e novos perfis.', '<button class="link" type="button" data-page="alunas">Ver todas</button>')}${studentRows(latest)}</section>
-      <section class="card">${sectionHead('Turmas e horários', 'Turmas cadastradas no Arabesque.', `<button class="primary" type="button" data-action="newclass">${icon('plus')} Nova turma</button>`)}${classCards(activeClasses)}</section></div>
-      <div class="dashright">${unavailableCard('Documentação e dados pessoais', 'Foto, nascimento, CPF, RG, endereço, cidade, escola e turno ainda não existem no fluxo atual.')}${unavailableCard('Financeiro e pagamentos', 'Ainda sem dados conectados ao cadastro de alunas.')}${unavailableCard('Frequência e autorizações', 'Ainda sem registros no sistema atual.')}</div></div>`;
+    const activeCount = students.filter(student => ['Confirmado','Convertido'].includes(student.status)).length;
+    const birthdays = students.filter(student => student.birthDate && new Date(`${String(student.birthDate).slice(0,10)}T12:00:00`).getMonth() === new Date().getMonth()).slice(0,3);
+    const recent = students.slice(0,4);
+    return `<div class="kpis">${statCard('users',students.length,'Alunas cadastradas','alunas')}${statCard('user',activeCount,'Alunas confirmadas','alunas')}${statCard('clock','0','Mensalidades atrasadas','financeiro',true)}${statCard('money','R$ 0,00','Recebido no mês','financeiro',true)}</div>
+      <div class="dashgrid"><div class="dashleft"><div class="twocol">
+        <section class="card future-content">${cardTitle('money','Resumo financeiro do mês',buttonLink('Detalhes','financeiro'))}<div class="finance-flex"><div class="finance-values"><div class="finance-row">Total recebido <b class="unavailable-text">R$ 0,00</b></div><div class="finance-row">Total a receber <b class="unavailable-text">R$ 0,00</b></div><div class="finance-row">Atrasados <b class="unavailable-text">R$ 0,00</b></div><div class="finance-row">Descontos <b class="unavailable-text">R$ 0,00</b></div></div><div class="donut donut-empty"><div class="donut-inner"><b>R$ 0,00</b><small>Previsto no mês</small></div></div></div><div class="legend unavailable-text"><span><i class="swatch"></i>Recebido —</span><span><i class="swatch" style="background:#f8bad4"></i>A receber —</span></div></section>
+        <section class="card">${cardTitle('users','Alunas por faixa etária')}${ageBands()}</section></div>
+        <div class="threecol"><section class="card">${cardTitle('calendar','Turmas de hoje',buttonLink('Agenda','turmas'))}<div class="mini-list">${todayClasses()}</div></section>
+        <section class="card future-content">${cardTitle('trend','Frequência da semana')}<div class="stat-large unavailable-text">—</div><span class="tiny unavailable-text">Presença média · fluxo de chamada ainda não conectado</span><svg class="linechart" viewBox="0 0 200 100" preserveAspectRatio="none" aria-label="Gráfico semanal sem dados"><path d="M0 90H200" fill="none" stroke="#e8dce4" stroke-width="2" stroke-dasharray="4 5"/></svg><div class="barlabels"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span></div></section>
+        <section class="card">${cardTitle('users','Cadastros recentes',buttonLink('Ver todas','alunas'))}${recent.length?recent.slice(0,3).map(student=>studentMini(student,student.responsibleName)).join(''):'<p class="empty">Nenhum cadastro ainda.</p>'}</section></div>
+        <div class="twocol"><section class="card banner"><small>Uma nova temporada</small><h2>Plano<br>2027</h2><button type="button" data-page="matriculas">Ver cadastros ›</button></section><section class="card">${cardTitle('users','Alunas recentes',buttonLink('Ver todas','alunas'))}${recent.map(student=>studentMini(student,student.responsibleName)).join('') || '<p class="empty">Nenhum cadastro ainda.</p>'}</section></div>
+      </div><div class="dashright">${unavailableCard('Alertas e pendências','Mensalidades, autorizações e documentos ainda não têm dados conectados.','bell')}${unavailableCard('Aniversariantes do mês',birthdays.length?'A lista usa a data de nascimento preenchida na ficha.':'Preencha a data de nascimento nas fichas para mostrar aniversariantes.','gift')}${unavailableCard('Próximos eventos','Ainda não há calendário de eventos conectado.','calendar')}</div></div>`;
   }
 
-  function studentsPage() {
-    const list = students.filter(student => !query || [student.studentName, student.responsibleName, student.phone, student.className, student.modality].join(' ').toLowerCase().includes(query.toLowerCase()));
-    const action = `<button class="primary" type="button" data-action="newstudent">${icon('plus')} Nova aluna</button>`;
-    return sectionHead('Cadastro de alunas', `${students.length} cadastros disponíveis. Os dados atuais já bastam para criar o perfil; o restante pode ser completado depois.`, action)
-      + `<section class="card"><div class="toolbar"><input class="field" id="studentSearch" placeholder="Buscar aluna, responsável ou turma" value="${escapeHtml(query)}"></div><div id="studentTable">${studentRows(list)}</div></section>`
-      + `<div class="subgrid" style="margin-top:14px">${unavailableCard('Dados para completar depois', 'Foto · Data de nascimento · CPF · RG · Endereço completo · Cidade · Escola · Turno escolar')}</div>`;
+  function alunasPage() {
+    return pageHead('Cadastro de alunas',`${filteredStudents().length} de ${students.length} cadastros.`, '<button class="primary" type="button" data-action="newstudent">'+icon('plus')+' Nova aluna</button>')
+      + `<section class="card"><div class="toolbar"><input class="field" id="studentSearch" placeholder="Buscar nome, responsável ou turma" value="${esc(query)}"><select class="field" id="studentFilter"><option value="all">Todos os status</option>${[...new Set(students.map(student=>student.status).filter(Boolean))].map(status=>`<option value="${esc(status)}" ${studentFilter===status?'selected':''}>${esc(status)}</option>`).join('')}</select><select class="field" id="classFilter"><option value="all">Todas as turmas</option>${classes.map(group=>`<option value="${esc(group.id)}" ${String(classFilter)===String(group.id)?'selected':''}>${esc(group.name)}</option>`).join('')}</select></div>${studentTable()}</section>`;
   }
 
   function classesPage() {
-    return sectionHead('Turmas e horários', `${classes.length} turmas criadas. Não há turmas padrão; somente as que o studio cadastrar aparecem aqui.`, `<button class="primary" type="button" data-action="newclass">${icon('plus')} Nova turma</button>`)
-      + classCards(classes);
+    return pageHead('Turmas e horários','Organize modalidades, professoras, vagas e horários.',`<button class="primary" type="button" data-action="newclass">${icon('plus')} Nova turma</button>`)
+      + classCards();
+  }
+
+  function matriculasPage() {
+    return pageHead('Matrículas','Acompanhe cadastros recebidos e complete as informações antes da confirmação.',`<button class="primary" type="button" data-page="alunas">${icon('plus')} Ver alunas</button>`)
+      + `<section class="notice">Os cadastros do Plano TOP são pedidos de contato. Valor, plano e confirmação de matrícula ainda não têm um fluxo ligado.</section><section class="card">${cardTitle('calendar','Cadastros recebidos')}${studentTable(students)}</section>`;
+  }
+
+  function financeiroPage() {
+    return pageHead('Financeiro','Mensalidades, vencimentos e pagamentos.')
+      + `<div class="subgrid finance-summary">${[['Recebido no mês','R$ 0,00'],['A receber','R$ 0,00'],['Em atraso','R$ 0,00']].map(([label,value])=>`<div class="card future-content"><span class="tiny unavailable-text">${label}</span><div class="stat-large unavailable-text" style="font-size:27px;margin-top:8px">${value}</div></div>`).join('')}</div><section class="card future-content">${cardTitle('money','Mensalidades')}<div class="tablewrap"><table class="data-table"><thead><tr><th>Aluna</th><th>Plano</th><th>Mensalidade</th><th>Vencimento</th><th>Status</th><th>Ação</th></tr></thead><tbody>${students.length?students.map(student=>`<tr><td><button class="student-cell" type="button" data-student="${esc(student.id)}">${avatar(student)}<span class="student-cell-copy"><b>${esc(student.studentName)}</b></span></button></td><td class="unavailable-text">—</td><td class="unavailable-text">R$ 0,00</td><td class="unavailable-text">—</td><td class="unavailable-text">Sem dados</td><td class="unavailable-text">—</td></tr>`).join(''):'<tr><td colspan="6" class="empty unavailable-text">Nenhuma mensalidade registrada.</td></tr>'}</tbody></table></div></section>`;
+  }
+
+  function classSelect(selected = '') { return `<option value="">Selecione uma turma</option>${classes.map(group=>`<option value="${esc(group.id)}" ${String(group.id)===String(selected)?'selected':''}>${esc(group.name)}</option>`).join('')}`; }
+
+  function attendanceRows(list,date,classId) {
+    if (!list.length) return '<div class="empty">Nenhuma aluna vinculada a esta turma.</div>';
+    return list.map(student=>`<label class="mini-row">${avatar(student)}<span class="mini-name">${esc(student.studentName)}</span><span class="push tiny unavailable-text">Presença sem gravação conectada</span><input type="checkbox" class="check" disabled aria-label="Frequência ainda não conectada"></label>`).join('');
+  }
+
+  function frequenciaPage() {
+    const selectedClass = getClass(attendanceClass) || classes[0];
+    const date = new Date().toISOString().slice(0,10);
+    const list = selectedClass ? students.filter(student=>String(student.classId)===String(selectedClass.id)) : [];
+    return pageHead('Frequência','Faça a chamada das alunas por turma e data.') + `<section class="card"><div class="toolbar"><select id="attendanceClass" class="field">${classSelect(selectedClass?.id || '')}</select><input id="attendanceDate" type="date" class="field" value="${date}"></div>${cardTitle('check',selectedClass?.name || 'Selecione uma turma')}<div id="attendanceList">${attendanceRows(list,date,selectedClass?.id || '')}</div><button class="primary" style="margin-top:15px" type="button" data-action="saveattendance" disabled>Salvar chamada</button><p class="field-hint unavailable-text">O fluxo de gravação da frequência ainda não está conectado.</p></section>`;
+  }
+
+  function dataStatusRows(title,fieldName) {
+    return `<section class="card">${cardTitle(fieldName==='documentos'?'file':'shield',title)}${students.length?students.map(student=>`<div class="mini-row">${avatar(student)}<button class="mini-name" type="button" data-student="${esc(student.id)}">${esc(student.studentName)}</button><span class="push unavailable-text">Sem dados</span><button class="link" type="button" data-student="${esc(student.id)}">Ver ficha ›</button></div>`).join(''):'<div class="empty unavailable-text">Nenhum registro.</div>'}</section>`;
+  }
+
+  function documentPage(authorizations=false) {
+    const title = authorizations ? 'Autorizações' : 'Documentos';
+    const description = authorizations ? 'Controle as permissões de participação, imagem e saída.' : 'Acompanhe contratos, termos e documentos anexados.';
+    const card = authorizations ? 'Permissões e autorizações' : 'Documentação das alunas';
+    return pageHead(title,description) + `<section class="notice future-content">${authorizations?'As autorizações ainda não têm campos ou gravação no sistema.':'Envio e armazenamento de documentos ainda não têm um fluxo conectado.'}</section>` + dataStatusRows(card,authorizations?'autorizacoes':'documentos');
+  }
+
+  function notificationsPage() {
+    return pageHead('Notificações','Central de lembretes, vencimentos e pendências.')
+      + `<section class="card future-content">${cardTitle('bell','Alertas automáticos')}<div class="empty unavailable-text">Ainda não há alertas com dados conectados.</div></section><section class="card future-content" style="margin-top:14px">${cardTitle('gift','Aniversários')}<div class="empty unavailable-text">Preencha datas de nascimento para habilitar os lembretes.</div></section>`;
+  }
+
+  function exportCSV(type) {
+    const columns = type==='classes'
+      ? [['Turma','Faixa etária','Modalidade','Professora','Dias','Horário','Vagas'],...classes.map(group=>[group.name,group.ageRange,group.modality,group.teacher,group.days,group.time,group.capacity])]
+      : type==='finance'
+        ? [['Aluna','Plano','Mensalidade','Status'],...students.map(student=>[student.studentName,'','','Sem dados'])]
+        : [['Aluna','Idade','Turma','Responsável','Telefone','CPF','RG','Endereço','Cidade','Escola','Turno'],...students.map(student=>[student.studentName,student.age,getClass(student.classId)?.name||'',student.responsibleName,student.phone,student.cpf,student.rg,student.address,student.city,student.school,student.schoolShift])];
+    const csv='\ufeff'+columns.map(row=>row.map(value=>'"'+String(value??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"').join(';')).join('\n');
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); const a=document.createElement('a'); a.href=url; a.download=`arabesque-${type}.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+
+  function reportsPage() {
+    return pageHead('Relatórios','Exporte os dados que já existem no cadastro.') + `<div class="subgrid">${[['users','Cadastro de alunas','Nome, turma, idade, responsável e dados pessoais','students'],['money','Mensalidades','Valores e vencimentos ainda sem dados','finance'],['layers','Turmas e vagas','Modalidade, professora, horários e ocupação','classes']].map(row=>`<section class="card ${row[3]==='finance'?'future-content':''}">${cardTitle(row[0],row[1])}<p class="tiny ${row[3]==='finance'?'unavailable-text':''}">${esc(row[2])}</p><button class="secondary" type="button" data-export="${row[3]}">${icon('download')} Exportar CSV</button></section>`).join('')}</div>`;
+  }
+
+  function settingsPage() {
+    return pageHead('Configurações','Preferências do Studio.') + `<section class="card future-content">${cardTitle('settings','Dados do Studio')}<form id="settingsForm" class="formgrid"><label>Nome do Studio<input class="field" name="studio" value="Arabesque Studio de Dança" disabled></label><label>Cidade<input class="field" name="city" value="Itaberaba – BA" disabled></label><label>E-mail<input class="field" type="email" placeholder="E-mail do Studio" disabled></label><label>Telefone<input class="field" type="tel" placeholder="Telefone do Studio" disabled></label><label class="wide"><span><input type="checkbox" class="check" disabled> Lembretes de aniversário</span></label><label class="wide"><span><input type="checkbox" class="check" disabled> Lembretes de vencimento e renovação</span></label><div class="wide unavailable-text">Salvamento de preferências ainda sem fluxo conectado.</div></form></section>`;
+  }
+
+  const pageRenderers = {
+    dashboard, alunas:alunasPage, turmas:classesPage, matriculas:matriculasPage, financeiro:financeiroPage,
+    frequencia:frequenciaPage, autorizacoes:()=>documentPage(true), documentos:()=>documentPage(false),
+    notificacoes:notificationsPage, relatorios:reportsPage, configuracoes:settingsPage
+  };
+
+  function renderNav() {
+    const item = ([id,label,ic]) => `<button type="button" data-page="${id}" class="${current===id?'active':''}" ${current===id?'aria-current="page"':''}>${icon(ic)}<span>${esc(label)}</span></button>`;
+    document.getElementById('nav').innerHTML = `<div class="nav-label">Gestão do Studio</div><nav class="nav">${pages.map(item).join('')}</nav>`;
+    document.getElementById('mobileNav').innerHTML = `<button type="button" data-page="dashboard" class="${current==='dashboard'?'active':''}">${icon('home')}Resumo</button><button type="button" data-page="alunas" class="${current==='alunas'?'active':''}">${icon('users')}Alunas</button><button type="button" data-page="turmas" class="${current==='turmas'?'active':''}">${icon('layers')}Turmas</button><button type="button" data-action="menu">${icon('menu')}Menu</button>`;
   }
 
   function go(page) {
-    if (!['dashboard', 'alunas', 'turmas'].includes(page)) return;
-    current = page;
-    renderNav();
-    const labels = { dashboard: ['Administração do Arabesque', 'Cadastros e turmas do Studio'], alunas: ['Cadastro de alunas', 'Dados recebidos pelo formulário do Plano TOP e novos cadastros'], turmas: ['Turmas e horários', 'Crie as turmas reais do Studio'] };
-    document.getElementById('pageTitle').textContent = labels[page][0];
-    document.getElementById('pageSubtitle').textContent = labels[page][1];
-    content.innerHTML = page === 'dashboard' ? dashboard() : page === 'alunas' ? studentsPage() : classesPage();
-    document.getElementById('globalSearchBox').hidden = page === 'turmas';
-    window.scrollTo(0, 0);
+    if (!pageRenderers[page]) return;
+    current=page; renderNav();
+    const labels={dashboard:['Olá, Arabesque! 👋','Aqui está o resumo do Studio.'],alunas:['Cadastro de alunas','Arabesque Studio de Dança · Gestão'],turmas:['Turmas e horários','Arabesque Studio de Dança · Gestão'],matriculas:['Matrículas','Arabesque Studio de Dança · Gestão'],financeiro:['Financeiro','Arabesque Studio de Dança · Gestão'],frequencia:['Frequência','Arabesque Studio de Dança · Gestão'],autorizacoes:['Autorizações','Arabesque Studio de Dança · Gestão'],documentos:['Documentos','Arabesque Studio de Dança · Gestão'],notificacoes:['Notificações','Arabesque Studio de Dança · Gestão'],relatorios:['Relatórios','Arabesque Studio de Dança · Gestão'],configuracoes:['Configurações','Arabesque Studio de Dança · Gestão']};
+    document.getElementById('pageTitle').textContent=labels[page][0]; document.getElementById('pageSubtitle').textContent=labels[page][1];
+    content.innerHTML=pageRenderers[page](); document.getElementById('globalSearchBox').hidden=page==='turmas';
+    window.scrollTo(0,0); loadPhotoImages(content);
   }
 
-  function details(rows) {
-    return `<div class="detail-list">${rows.map(([label, value]) => `<div><small>${escapeHtml(label)}</small><b>${escapeHtml(value || 'Não informado')}</b></div>`).join('')}</div>`;
+  function details(rows) { return `<div class="detail-list">${rows.map(([label,value,missing=false])=>`<div class="${missing?'future-detail':''}"><small>${esc(label)}</small><b>${esc(value || 'Não informado')}</b></div>`).join('')}</div>`; }
+
+  function studentFormMarkup(student=null) {
+    const age=student?.age ?? '';
+    const action=student?'Salvar alterações':'Salvar cadastro';
+    const photo=student?.hasPhoto?`<img class="photo-preview" data-photo-student="${esc(student.id)}" alt="Foto atual da aluna">`:'<span class="photo-placeholder">'+icon('camera')+'<span>Adicionar foto</span></span>';
+    return `<div class="student-form-note">Foto processada em WebP 400 × 400, com ajuste suave de iluminação e cor.</div><form id="studentForm" class="formgrid student-complete-form" data-id="${esc(student?.id||'')}">
+      <label class="photo-field wide">Foto da aluna<span class="photo-picker">${photo}<span class="photo-picker-action">${icon('camera')} Abrir câmera ou escolher foto</span><input name="photoFile" type="file" accept="image/*" capture="user" class="photo-input"></span><input name="photoWebp" type="hidden"><span class="field-hint">No celular, toque para abrir a câmera frontal.</span></label>
+      <label class="wide">Nome completo<input name="studentName" class="field" maxlength="120" required value="${esc(student?.studentName||'')}"></label>
+      <label>Data de nascimento<input name="birthDate" type="date" class="field" max="${new Date().toISOString().slice(0,10)}" value="${esc(String(student?.birthDate||'').slice(0,10))}"></label>
+      <label>Idade<input name="age" type="number" class="field" min="1" max="99" value="${esc(age)}" ${student?.birthDate?'readonly':''} required></label>
+      <label>CPF<input name="cpf" class="field" inputmode="numeric" maxlength="14" placeholder="Se possuir" value="${esc(student?.cpf||'')}"></label>
+      <label>RG<input name="rg" class="field" maxlength="30" placeholder="Se possuir" value="${esc(student?.rg||'')}"></label>
+      <label class="wide">Endereço completo<input name="address" class="field" maxlength="250" value="${esc(student?.address||'')}"></label>
+      <label>Cidade<input name="city" class="field" maxlength="100" value="${esc(student?.city||'')}"></label>
+      <label>Escola onde estuda<input name="school" class="field" maxlength="150" value="${esc(student?.school||'')}"></label>
+      <label>Turno escolar<select name="schoolShift" class="field"><option value="">Selecione</option>${['Matutino','Vespertino','Noturno','Integral'].map(value=>`<option ${student?.schoolShift===value?'selected':''}>${value}</option>`).join('')}</select></label>
+      <label>Modalidade<select name="modality" class="field" required><option value="">Selecione</option>${['Ballet','Jazz','Ballet e Jazz'].map(value=>`<option ${student?.modality===value?'selected':''}>${value}</option>`).join('')}</select></label>
+      <label class="wide">Nome do responsável<input name="responsibleName" class="field" maxlength="120" required value="${esc(student?.responsibleName||'')}"></label>
+      <label class="wide">Telefone / WhatsApp<input name="phone" class="field" inputmode="tel" autocomplete="tel" placeholder="DDD + número" minlength="10" maxlength="15" required value="${esc(student?.phone||'')}"></label>
+      <label class="wide">Turma (opcional)<select name="classId" class="field"><option value="">Sem turma por enquanto</option>${classes.map(group=>`<option value="${esc(group.id)}" ${String(group.id)===String(student?.classId)?'selected':''}>${esc(group.name)} · ${esc(group.available)} vagas</option>`).join('')}</select></label>
+      <input name="ageOrigin" type="hidden" value="${student?.birthDate?'birthDate':'age'}">
+      <button class="primary wide" type="submit">${esc(action)}</button>
+    </form>`;
   }
 
-  function openStudent(id) {
-    const student = students.find(item => item.id === id);
-    if (!student) return;
-    showDrawer(`<div class="drawer-head"><div><h2>${escapeHtml(student.studentName)}</h2><span class="tiny">${escapeHtml(student.age)} anos · ${escapeHtml(student.modality)}</span></div><button class="icon-btn" type="button" data-action="close" aria-label="Fechar">${icon('close')}</button></div>
-      ${details([['Responsável', student.responsibleName], ['Telefone / WhatsApp', student.phone], ['Turma', student.className || 'Sem turma'], ['Origem', student.sourceLeadId ? (student.sourcePagePath === '/mirror' ? 'Espelho de testes' : 'Formulário Plano TOP') : 'Cadastro pelo admin'], ['Situação do cadastro', student.status || 'Cadastro manual']])}
-      <section class="detail-future"><h3>Informações para preencher depois</h3><p>Foto da aluna</p><p>Data de nascimento (idade calculada automaticamente)</p><p>CPF e RG</p><p>Endereço completo e cidade</p><p>Escola e turno escolar</p><p>Documentação e autorizações</p></section>`);
+  function studentForm(id='') {
+    const student=id?students.find(item=>String(item.id)===String(id)):null;
+    showDrawer(`<div class="drawer-head">${student?avatar(student,true):`<span class="avatar avatar-large">${icon('user')}</span>`}<div><h2>${student?'Editar aluna':'Nova aluna'}</h2><span class="tiny">Ficha completa da aluna</span></div>${closeButton()}</div>${studentFormMarkup(student)}`);
   }
 
-  function openClass(id) {
-    const group = classes.find(item => item.id === id);
-    if (!group) return;
-    const members = students.filter(student => student.classId === group.id);
-    showDrawer(`<div class="drawer-head"><div><h2>${escapeHtml(group.name)}</h2><span class="tiny">${escapeHtml(group.modality)} · ${escapeHtml(group.ageRange)}</span></div><button class="icon-btn" type="button" data-action="close" aria-label="Fechar">${icon('close')}</button></div>
-      ${details([['Professora', group.teacher], ['Dias', group.days], ['Horário', group.time], ['Limite de vagas', group.capacity], ['Alunas vinculadas', group.enrolled], ['Vagas disponíveis', group.available]])}
-      <h3>Alunas da turma</h3>${members.length ? members.map(student => `<button type="button" class="mini-row" data-student="${escapeHtml(student.id)}"><span class="mini-name">${escapeHtml(student.studentName)}</span><span class="push tiny">${escapeHtml(student.age)} anos</span></button>`).join('') : '<p class="empty">Nenhuma aluna vinculada ainda.</p>'}`);
-  }
-
-  function classSelect(selected = '') {
-    return `<option value="">Sem turma por enquanto</option>${classes.map(group => `<option value="${escapeHtml(group.id)}" ${group.id === selected ? 'selected' : ''}>${escapeHtml(group.name)} · ${escapeHtml(group.available)} vagas</option>`).join('')}`;
-  }
-
-  function studentForm() {
-    showDrawer(`<div class="drawer-head"><div><h2>Nova aluna</h2><span class="tiny">Informações que já temos no fluxo de cadastro</span></div><button class="icon-btn" type="button" data-action="close" aria-label="Fechar">${icon('close')}</button></div>
-      <p class="field-hint">Nome, idade, modalidade e contato já bastam para criar o perfil. Os outros dados podem ser adicionados depois.</p>
-      <form id="studentForm" class="formgrid">
-        <label class="wide">Nome completo<input name="studentName" class="field" maxlength="120" required></label>
-        <label>Idade<input name="age" type="number" class="field" min="1" max="99" required></label>
-        <label>Modalidade<select name="modality" class="field" required><option value="">Selecione</option><option>Ballet</option><option>Jazz</option><option>Ballet e Jazz</option></select></label>
-        <label class="wide">Nome do responsável<input name="responsibleName" class="field" maxlength="120" required></label>
-        <label class="wide">Telefone / WhatsApp<input name="phone" class="field" inputmode="tel" autocomplete="tel" placeholder="DDD + número" minlength="10" maxlength="15" required></label>
-        <label class="wide">Turma (opcional)<select name="classId" class="field">${classSelect()}</select></label>
-        <section class="future-fields wide" aria-label="Dados que poderão ser preenchidos depois"><strong>Complementar depois</strong><span>Foto da aluna</span><span>Data de nascimento</span><span>CPF e RG</span><span>Endereço completo e cidade</span><span>Escola e turno escolar</span><span>Documentos e autorizações</span></section>
-        <button class="primary wide" type="submit">Salvar cadastro</button>
-      </form>`);
+  function openStudent(id,tab='personal') {
+    const student=students.find(item=>String(item.id)===String(id)); if(!student)return;
+    const tabs=[['personal','Dados pessoais'],['guardians','Responsáveis'],['financial','Financeiro'],['health','Saúde'],['docs','Documentos'],['dates','Datas']];
+    let panel='';
+    if(tab==='personal') panel=studentFormMarkup(student);
+    else if(tab==='guardians') panel=`${details([['Responsável',student.responsibleName],['WhatsApp',student.phone],['Nome do pai', 'Ainda não preenchido',true],['WhatsApp do pai','Ainda não preenchido',true],['Outro responsável','Ainda não preenchido',true],['Grau de parentesco','Ainda não preenchido',true],['Telefone de emergência','Ainda não preenchido',true],['Autorizado a buscar','Ainda não preenchido',true],['Responsável financeiro',student.responsibleName]])}`;
+    else if(tab==='financial') panel=`<div class="notice future-content">Plano, valores, vencimentos e pagamentos ainda não têm caminho de cadastro conectado.</div>${details([['Taxa de matrícula','—',true],['Mensalidade','—',true],['Plano contratado','—',true],['Desconto','—',true],['Vencimento','—',true],['Forma de pagamento','—',true],['Responsável financeiro',student.responsibleName],['Início do contrato','—',true],['Término do contrato','—',true],['Situação','—',true],['Débitos pendentes','—',true],['Histórico de pagamentos','—',true]])}`;
+    else if(tab==='health') panel=`<div class="notice future-content">Os dados de saúde ainda não têm campos ou salvamento no sistema.</div>${details([['Alergias','Ainda não preenchido',true],['Restrição médica','Ainda não preenchido',true],['Medicação contínua','Ainda não preenchido',true],['Cuidados especiais','Ainda não preenchido',true],['Autorização médica','Ainda não preenchido',true],['Observações','Ainda não preenchido',true]])}`;
+    else if(tab==='docs') panel=`<div class="notice future-content">Envio e armazenamento dos documentos ainda não têm um fluxo conectado.</div>${['Participação nas aulas','Uso de imagem','Apresentações e eventos','Saída com pessoas indicadas','Contrato de matrícula assinado','Documentos anexados'].map(label=>`<div class="mini-row"><span class="mini-name future-label">${label}</span><span class="push unavailable-text">Sem dados</span></div>`).join('')}`;
+    else panel=`${details([['Aniversário',student.birthDate?dateBR(student.birthDate):'Ainda não preenchido',!student.birthDate],['Idade calculada',`${student.age} anos`],['Renovação da matrícula','—',true],['Próximo vencimento','—',true],['Término do plano','—',true],['Documentos','—',true],['Lembrete de rematrícula','—',true]])}`;
+    showDrawer(`<div class="drawer-head">${avatar(student,true)}<div><h2>${esc(student.studentName)}</h2><span class="tiny">${esc(student.age)} anos · ${esc(student.modality)}</span></div>${closeButton()}</div><div class="tabs">${tabs.map(([key,label])=>`<button type="button" data-student="${esc(student.id)}" data-tab="${key}" class="${tab===key?'active':''}">${label}</button>`).join('')}</div>${panel}`);
   }
 
   function classForm() {
-    showDrawer(`<div class="drawer-head"><div><h2>Nova turma</h2><span class="tiny">Cadastre somente turmas reais do Studio</span></div><button class="icon-btn" type="button" data-action="close" aria-label="Fechar">${icon('close')}</button></div>
-      <form id="classForm" class="formgrid">
-        <label class="wide">Nome da turma<input class="field" name="name" maxlength="100" required></label>
-        <label>Faixa etária<input class="field" name="ageRange" maxlength="80" placeholder="Ex.: 6 a 8 anos" required></label>
-        <label>Modalidade<select class="field" name="modality" required><option value="">Selecione</option><option>Ballet</option><option>Jazz</option><option>Ballet e Jazz</option></select></label>
-        <label class="wide">Professora<input class="field" name="teacher" maxlength="120" required></label>
-        <label>Dias<input class="field" name="days" maxlength="100" placeholder="Seg / Qua" required></label>
-        <label>Horário<input class="field" type="time" name="time" required></label>
-        <label class="wide">Limite de vagas<input class="field" type="number" min="1" max="100" name="capacity" required></label>
-        <button class="primary wide" type="submit">Salvar turma</button>
-      </form>`);
+    showDrawer(`<div class="drawer-head"><div><h2>Nova turma</h2><span class="tiny">Cadastre uma turma real do Studio</span></div>${closeButton()}</div><form id="classForm" class="formgrid"><label class="wide">Nome da turma<input class="field" name="name" maxlength="100" required></label><label>Faixa etária<input class="field" name="ageRange" maxlength="80" placeholder="Ex.: 6 a 8 anos" required></label><label>Modalidade<select class="field" name="modality" required><option value="">Selecione</option><option>Ballet</option><option>Jazz</option><option>Ballet e Jazz</option></select></label><label class="wide">Professora<input class="field" name="teacher" maxlength="120" required></label><label>Dias<input class="field" name="days" maxlength="100" placeholder="Seg / Qua" required></label><label>Horário<input class="field" type="time" name="time" required></label><label class="wide">Limite de vagas<input class="field" type="number" min="1" max="100" name="capacity" required></label><button class="primary wide" type="submit">Salvar turma</button></form>`);
   }
 
-  function toggleMenu(on) {
-    document.getElementById('sidebar').classList.toggle('open', on);
-    document.getElementById('navBackdrop').classList.toggle('show', on);
+  function openClass(id) {
+    const group=getClass(id); if(!group)return;
+    const members=students.filter(student=>String(student.classId)===String(group.id));
+    showDrawer(`<div class="drawer-head"><div><h2>${esc(group.name)}</h2><span class="tiny">${esc(group.modality)} · ${esc(group.ageRange)}</span></div>${closeButton()}</div>${details([['Modalidade',group.modality],['Professora',group.teacher],['Dias',group.days],['Horário',group.time],['Limite',group.capacity],['Matriculadas',group.enrolled],['Vagas',group.available],['Lista de espera','—',true]])}<h3>Alunas da turma</h3>${members.length?members.map(student=>studentMini(student,`${student.age} anos`)).join(''):'<p class="empty">Nenhuma aluna vinculada a esta turma.</p>'}<button class="primary" style="margin-top:15px" type="button" data-attendance="${esc(group.id)}">Fazer chamada</button>`);
+  }
+
+  function toggleMenu(open) {
+    document.getElementById('sidebar').classList.toggle('open',open);
+    document.getElementById('navBackdrop').classList.toggle('show',open);
+  }
+
+  function setPhotoPreview(form,src) {
+    const picker=form.querySelector('.photo-picker');
+    const action=form.querySelector('.photo-picker-action');
+    picker.querySelector('.photo-placeholder')?.remove();
+    let preview=picker.querySelector('.photo-preview');
+    if(!preview){ preview=document.createElement('img'); preview.className='photo-preview'; preview.alt='Prévia da foto da aluna'; picker.insertBefore(preview,action); }
+    preview.src=src; preview.hidden=false;
+  }
+
+  async function processPhoto(file) {
+    const image=await new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Não foi possível abrir esta imagem.'))};img.src=url;});
+    const side=400,canvas=document.createElement('canvas');canvas.width=side;canvas.height=side;
+    const context=canvas.getContext('2d');
+    const scale=Math.max(side/image.naturalWidth,side/image.naturalHeight),width=image.naturalWidth*scale,height=image.naturalHeight*scale;
+    context.filter='brightness(1.05) saturate(1.08) contrast(1.02)';
+    context.drawImage(image,(side-width)/2,(side-height)/2,width,height);
+    const webp=canvas.toDataURL('image/webp',.86);
+    if(!webp.startsWith('data:image/webp;base64,')) throw new Error('Este navegador não conseguiu converter a foto para WebP.');
+    return webp;
+  }
+
+  function updateAgeFromDate(form) {
+    const date=form.elements.birthDate.value;
+    const age=form.elements.age;
+    if(date){ age.value=ageFromBirth(date); age.readOnly=true; form.elements.ageOrigin.value='birthDate'; }
+    else { age.readOnly=false; form.elements.ageOrigin.value='age'; }
   }
 
   async function loadData() {
-    const data = await request('/general-management');
-    students = Array.isArray(data.students) ? data.students : [];
-    classes = Array.isArray(data.classes) ? data.classes : [];
+    const data=await request('/general-management');
+    students=Array.isArray(data.students)?data.students:[];
+    classes=Array.isArray(data.classes)?data.classes:[];
+    if(!attendanceClass && classes.length) attendanceClass=classes[0].id;
     go(current);
   }
 
-  document.addEventListener('click', event => {
-    const button = event.target.closest('button');
-    if (!button) return;
-    const data = button.dataset;
-    if (data.page) { query = ''; go(data.page); toggleMenu(false); }
-    else if (data.action === 'newstudent') studentForm();
-    else if (data.action === 'newclass') classForm();
-    else if (data.action === 'close') closeDrawer();
-    else if (data.action === 'menu') toggleMenu(true);
-    else if (data.student) openStudent(data.student);
-    else if (data.class) openClass(data.class);
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('button'); if(!button)return;
+    const data=button.dataset;
+    if(data.page){ closeDrawer(); query=''; go(data.page); toggleMenu(false); }
+    else if(data.action==='newstudent') studentForm();
+    else if(data.action==='newclass') classForm();
+    else if(data.action==='close') closeDrawer();
+    else if(data.action==='menu') toggleMenu(true);
+    else if(data.action==='saveattendance') toast('O fluxo de gravação da frequência ainda não está conectado.');
+    else if(data.student) openStudent(data.student,data.tab||'personal');
+    else if(data.class) openClass(data.class);
+    else if(data.attendance){ attendanceClass=data.attendance; closeDrawer(); go('frequencia'); }
+    else if(data.export) exportCSV(data.export);
   });
 
-  document.addEventListener('input', event => {
-    if (event.target.id !== 'studentSearch') return;
-    query = event.target.value;
-    const list = students.filter(student => !query || [student.studentName, student.responsibleName, student.phone, student.className, student.modality].join(' ').toLowerCase().includes(query.toLowerCase()));
-    document.getElementById('studentTable').innerHTML = studentRows(list);
+  document.addEventListener('input',event=>{
+    if(event.target.id==='studentSearch'){ query=event.target.value; const table=document.getElementById('studentTable'); if(table)table.innerHTML=studentRows(filteredStudents()); }
+    if(event.target.form?.id==='studentForm' && event.target.name==='ageOrigin' && event.target.value==='birthDate') updateAgeFromDate(event.target.form);
   });
 
-  document.addEventListener('submit', async event => {
-    const form = event.target;
-    if (!['studentForm', 'classForm'].includes(form.id)) return;
+  document.addEventListener('change',async event=>{
+    const target=event.target;
+    if(target.id==='studentFilter'){ studentFilter=target.value; go('alunas'); }
+    else if(target.id==='classFilter'){ classFilter=target.value; go('alunas'); }
+    else if(target.id==='attendanceClass'||target.id==='attendanceDate'){
+      if(target.id==='attendanceClass') attendanceClass=target.value;
+      const selected=getClass(attendanceClass); const date=document.getElementById('attendanceDate').value;
+      document.getElementById('content').querySelector('.card-title').innerHTML=icon('check')+esc(selected?.name||'Selecione uma turma');
+      document.getElementById('attendanceList').innerHTML=attendanceRows(selected?students.filter(student=>String(student.classId)===String(selected.id)):[],date,selected?.id||'');
+    } else if(target.dataset.attend){
+      const date=document.getElementById('attendanceDate')?.value||''; attendance[`${date}-${attendanceClass}-${target.dataset.attend}`]=target.checked;
+    } else if(target.name==='birthDate'&&target.form?.id==='studentForm') updateAgeFromDate(target.form);
+    else if(target.name==='photoFile'&&target.files?.[0]){
+      const form=target.form; toastNode.textContent='Preparando foto em WebP 400 × 400…'; toastNode.classList.add('show');
+      try{ const data=await processPhoto(target.files[0]); form.elements.photoWebp.value=data.split(',')[1]; setPhotoPreview(form,data); toast('Foto otimizada e pronta para salvar.'); }
+      catch(error){ target.value=''; toast(error.message||'Não foi possível processar a foto.'); }
+    }
+  });
+
+  document.addEventListener('submit',async event=>{
+    const form=event.target;
+    if(!['studentForm','classForm','settingsForm'].includes(form.id))return;
     event.preventDefault();
-    const submitButton = form.querySelector('button[type="submit"]');
-    submitButton.disabled = true;
-    try {
-      const formData = Object.fromEntries(new FormData(form));
-      const path = form.id === 'studentForm' ? '/general-management/students' : '/general-management/classes';
-      if (form.id === 'studentForm') formData.phone = String(formData.phone || '').replace(/\D/g, '');
-      const result = await request(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(formData) });
-      closeDrawer();
-      await loadData();
-      go(form.id === 'studentForm' ? 'alunas' : 'turmas');
-      toast(form.id === 'studentForm' ? 'Aluna cadastrada.' : 'Turma criada.');
-    } catch (error) {
-      toast(error.message || 'Não foi possível salvar.');
-      submitButton.disabled = false;
-    }
+    if(form.id==='settingsForm'){toast('Esse fluxo de configuração ainda está sem salvamento conectado.');return;}
+    const submit=form.querySelector('[type="submit"]'); if(submit)submit.disabled=true;
+    try{
+      const body=Object.fromEntries(new FormData(form));
+      let path='',method='POST';
+      if(form.id==='studentForm'){
+        delete body.photoFile; delete body.ageOrigin;
+        body.phone=String(body.phone||'').replace(/\D/g,'');
+        if(!body.photoWebp)delete body.photoWebp;
+        if(body.birthDate)body.age=ageFromBirth(body.birthDate);
+        const id=form.dataset.id;
+        path=id?`/general-management/students/${encodeURIComponent(id)}`:'/general-management/students';
+        method=id?'PUT':'POST';
+      }else path='/general-management/classes';
+      const result=await request(path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      closeDrawer(); await loadData();
+      if(form.id==='studentForm'){current='alunas';go('alunas');toast(form.dataset.id?'Cadastro da aluna atualizado.':'Aluna cadastrada.');}
+      else {current='turmas';go('turmas');toast('Turma cadastrada.');}
+    }catch(error){toast(error.message||'Não foi possível salvar.');if(submit)submit.disabled=false;}
   });
 
-  document.getElementById('menuToggle').innerHTML = icon('menu');
-  document.getElementById('menuToggle').addEventListener('click', () => toggleMenu(true));
-  document.getElementById('navBackdrop').addEventListener('click', () => toggleMenu(false));
-  document.getElementById('searchIcon').innerHTML = icon('search');
-  document.getElementById('globalSearch').addEventListener('input', event => {
-    query = event.target.value;
-    if (current === 'alunas') go('alunas');
-    const field = document.getElementById('studentSearch');
-    if (field) { field.value = query; field.dispatchEvent(new Event('input', { bubbles: true })); }
-  });
-  document.getElementById('globalSearch').addEventListener('keydown', event => {
-    if (event.key === 'Enter') { go('alunas'); const field = document.getElementById('studentSearch'); field?.focus(); }
-  });
-  overlay.addEventListener('click', closeDrawer);
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeDrawer(); toggleMenu(false); } });
-
-  async function boot() {
-    if (!token) { window.location.replace('/admin/'); return; }
-    try {
-      await request('/session');
-      renderNav();
-      await loadData();
-    } catch (error) {
-      if (error.message && !/expirou/i.test(error.message)) {
-        content.innerHTML = `<section class="card"><h2>Não foi possível carregar a administração.</h2><p>${escapeHtml(error.message)}</p><button class="secondary" type="button" id="general-retry">Tentar novamente</button></section>`;
-        document.getElementById('general-retry')?.addEventListener('click', boot);
-      }
-    }
-  }
-  boot();
+  document.getElementById('menuToggle').innerHTML=icon('menu');
+  document.getElementById('menuToggle').addEventListener('click',()=>toggleMenu(true));
+  document.getElementById('navBackdrop').addEventListener('click',()=>toggleMenu(false));
+  document.getElementById('searchIcon').innerHTML=icon('search');
+  document.getElementById('globalSearch').addEventListener('keydown',event=>{if(event.key==='Enter'){query=event.target.value;studentFilter='all';classFilter='all';go('alunas');}});
+  overlay.addEventListener('click',closeDrawer);
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeDrawer();toggleMenu(false);}});
+  loadData().catch(error=>{content.innerHTML=`<section class="card empty"><strong>Não foi possível abrir a administração.</strong><p>${esc(error.message)}</p><button class="primary" type="button" onclick="location.reload()">Tentar novamente</button></section>`;});
 })();
