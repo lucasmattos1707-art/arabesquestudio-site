@@ -1,6 +1,7 @@
 (() => {
   const API = 'https://fluentlevelup.com/api/arabesque/public/student-registration';
-  const token = location.pathname.match(/^\/(\d{32})\/?$/)?.[1] || '';
+  const previewMode = location.pathname.replace(/\/+$/, '') === '/ficha';
+  const token = previewMode ? '' : location.pathname.match(/^\/(\d{32})\/?$/)?.[1] || '';
   const root = document.getElementById('registration-root');
   const modal = document.getElementById('legal-confirm-modal');
   const legalCheck = document.getElementById('legal-check-input');
@@ -36,6 +37,7 @@
   let currentStep = 1;
   let progressModalOpen = false;
   let lastCompletedStep = 0;
+  let previewStarted = false;
   let pendingAuthorization = null;
   let busy = false;
   const cameraPhotos = {};
@@ -47,9 +49,9 @@
   const draftKey = `arabesqueStudentRegistrationDraft:${token}`;
   const startedKey = `arabesqueStudentRegistrationStarted:${token}`;
   const uploadedDocumentsMarkup = () => uploadedDocuments.map(document=>`<div class="document-upload-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm8 0v6h5M8 13h8m-8 4h8"/></svg><span>${esc(document.name)}</span></div>`).join('');
-  function readDraft(){try{return JSON.parse(localStorage.getItem(draftKey)||'{"steps":{}}')}catch{return {steps:{}}}}
-  function saveDraftStep(step,data){try{const draft=readDraft();draft.steps=draft.steps||{};draft.steps[`step${step}`]={...(draft.steps[`step${step}`]||{}),...data};draft.updatedAt=new Date().toISOString();localStorage.setItem(draftKey,JSON.stringify(draft));}catch{showToast('Não foi possível salvar o rascunho neste aparelho. Continue para gravar no Studio.');}}
-  function started(){try{return localStorage.getItem(startedKey)==='1'}catch{return false}}
+  function readDraft(){if(previewMode)return {steps:{}};try{return JSON.parse(localStorage.getItem(draftKey)||'{"steps":{}}')}catch{return {steps:{}}}}
+  function saveDraftStep(step,data){if(previewMode)return;try{const draft=readDraft();draft.steps=draft.steps||{};draft.steps[`step${step}`]={...(draft.steps[`step${step}`]||{}),...data};draft.updatedAt=new Date().toISOString();localStorage.setItem(draftKey,JSON.stringify(draft));}catch{showToast('Não foi possível salvar o rascunho neste aparelho. Continue para gravar no Studio.');}}
+  function started(){if(previewMode)return previewStarted;try{return localStorage.getItem(startedKey)==='1'}catch{return false}}
   function introMarkup(){return `<section class="contract-intro" role="dialog" aria-modal="true" aria-labelledby="contract-intro-title"><div class="contract-intro-card"><p class="eyebrow">ARABESQUE STUDIO DE DANÇA</p><img class="contract-intro-icon" src="/assets/icons/contract.svg" alt=""><h1 id="contract-intro-title">Contrato Digital</h1><p>Preencha os dados com atenção. Leva cerca de 15 minutos. Isso garante a segurança total da sua bailarina. Esteja com seus documentos em mãos. Você também pode enviar arquivos digitais.</p><button class="primary-button contract-start-button" type="button" data-action="start-contract">Começar preenchimento</button></div></section>`;}
   function stepProgressMarkup(){const serverProgress=Number(state.student.stepProgress||0),done=allAuthorizationsDone()?Math.min(serverProgress,8):Math.min(serverProgress,7);const label=allAuthorizationsDone()?'Finalizar ficha':serverProgress>=8?'Continuar para autorizações':'Próximo passo';return `<section class="step-progress-screen" role="dialog" aria-modal="true" aria-labelledby="step-progress-title"><div class="step-progress-card"><p class="eyebrow">CONTRATO DIGITAL · ${done} DE 8 ETAPAS</p><h1 id="step-progress-title">Etapa concluída</h1><p class="step-progress-intro">Seu progresso foi salvo. Continue no próximo passo quando estiver pronta.</p><div class="step-progress-list">${steps.map(([name],index)=>{const number=index+1,complete=number<=done;return `<div class="step-progress-item ${complete?'is-complete':''}" style="--step-index:${index}"><span class="step-progress-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${progressStepIcons[index]}</svg>${complete?'<span class="step-progress-approved" aria-label="Aprovado"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span>':''}</span><span class="step-progress-name">${name}</span></div>`;}).join('')}</div><button class="primary-button step-progress-next" type="button" data-action="continue-after-progress">${label}</button></div></section>`;}
   const stepData = n => state?.student?.registrationData?.[`step${n}`] || {};
@@ -125,8 +127,8 @@
     const main=`<p class="eyebrow">FICHA DE CADASTRO INDIVIDUAL</p><h1 class="registration-title">Cadastro de ${name}</h1><p class="registration-intro">As informações já preenchidas aparecem abaixo. Revise e complete os dados; cada etapa é salva ao avançar.</p>${navMarkup()}<section class="step-content"><h2 class="step-heading">${steps[currentStep-1][0]}</h2><p class="step-description">${steps[currentStep-1][1]}</p><form id="step-form" novalidate>${contentByStep[currentStep]||''}</form><div class="step-actions">${currentStep>1?'<button class="secondary-button" type="button" data-action="previous">Etapa anterior</button>':'<span></span>'}<button class="primary-button" type="button" data-action="next" ${busy?'disabled':''}>${busy?'Salvando…':currentStep===8?'Salvar e concluir':'Salvar e continuar'}</button></div></section>`;
     if(Number(state.student.stepProgress||0)>=8&&allAuthorizationsDone()){
       stopAllCameras();
-      try{localStorage.removeItem(draftKey);}catch{}
-      root.innerHTML=`<div class="finish-state"><span class="finish-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p class="eyebrow">FICHA ATUALIZADA</p><h2>Obrigada, ${name}!</h2><p>As informações da ficha de ${name} foram salvas e enviadas ao Arabesque Studio. A equipe poderá entrar em contato se precisar confirmar algum dado.</p></div>`;
+      if(!previewMode){try{localStorage.removeItem(draftKey);}catch{}}
+      root.innerHTML=`<div class="finish-state"><span class="finish-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p class="eyebrow">${previewMode?'MODO DE TESTE':'FICHA ATUALIZADA'}</p><h2>${previewMode?'Teste concluído':`Obrigada, ${name}!`}</h2><p>${previewMode?'Fluxo finalizado. Nenhuma informação foi enviada ou salva.':`As informações da ficha de ${name} foram salvas e enviadas ao Arabesque Studio. A equipe poderá entrar em contato se precisar confirmar algum dado.`}</p></div>`;
       return;
     }
     root.innerHTML=main;
@@ -135,12 +137,48 @@
     return authorizations.every(item=>typeof saved[item.key]?.decision==='boolean')&&saved.participation?.decision===true;
   }
   async function request(path,options={}){
+    if(previewMode){
+      const stepMatch=path.match(/^\/step\/(\d+)$/);
+      const authorizationMatch=path.match(/^\/authorization\/(participation|image|events|pickup)$/);
+      const body=options.body?JSON.parse(options.body):{};
+      if(stepMatch){
+        const step=Number(stepMatch[1]),data=body.data||{},photos=body.photos||{};
+        if(step>Number(state.student.stepProgress||0)+1)throw new Error('Conclua a etapa anterior para continuar.');
+        if(step===1&&String(data.responsible1Name||'').trim().length<3)throw new Error('Informe o nome completo do responsável 1.');
+        if(step===4&&String(data.studentName||'').trim().length<2)throw new Error('Informe o nome completo da aluna.');
+        if(step===2&&!photos.document&&!state.student.hasDocumentPhoto)throw new Error('Faça a foto frontal do documento do responsável 1 para continuar.');
+        if(step===3&&!photos.responsible&&!state.student.hasResponsiblePhoto)throw new Error('Faça a foto frontal do responsável 1 para continuar.');
+        if(step===8&&(data.privacyConsent!=='true'||data.signatureConsent!=='true'||String(data.signatureFullName||'').trim().length<3))throw new Error('Confirme os consentimentos e digite seu nome completo.');
+        const registrationData=state.student.registrationData;
+        if(step===7){const previous=registrationData.step7?.attachments||[],added=(body.attachments||[]).map(file=>({id:`local-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,name:file.name,mimeType:file.mimeType,size:file.size}));registrationData.step7={...(registrationData.step7||{}),...data,attachments:[...previous,...added]};uploadedDocuments=registrationData.step7.attachments;}
+        else registrationData[`step${step}`]=data;
+        if(step===1)Object.assign(state.student,{responsibleName:data.responsible1Name,phone:data.responsible1Phone});
+        if(step===2&&photos.document)state.student.hasDocumentPhoto=true;
+        if(step===3&&photos.responsible)state.student.hasResponsiblePhoto=true;
+        if(step===4)Object.assign(state.student,{studentName:data.studentName,birthDate:data.birthDate,age:data.age,cpf:data.cpf,rg:data.rg,address:data.address,city:data.city,school:data.school,schoolShift:data.schoolShift,modality:data.modality});
+        state.student.stepProgress=Math.max(Number(state.student.stepProgress||0),step);
+        return {success:true,stepProgress:state.student.stepProgress,...(step===7?{attachments:registrationData.step7.attachments}: {})};
+      }
+      if(authorizationMatch){
+        const key=authorizationMatch[1],decision=body.decision;
+        if(typeof decision!=='boolean'||(key==='participation'&&!decision)||body.legalConfirmation!==true)throw new Error('Confirme a responsabilidade legal. A participação nas aulas é necessária.');
+        state.student.authorizations[key]={decision,legalConfirmation:true,confirmedAt:new Date().toISOString()};
+        return {success:true,authorizations:state.student.authorizations};
+      }
+      throw new Error('A etapa local não foi reconhecida.');
+    }
     const response=await fetch(API+path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})},cache:'no-store'});
     const data=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(data.error||'Não foi possível concluir agora.');
     return data;
   }
   async function load(){
+    if(previewMode){
+      state={student:{id:'ficha-de-teste-local',studentName:'Aluna de teste',className:'Turma de teste',responsibleName:'',phone:'',registrationData:{},authorizations:{},stepProgress:0,hasDocumentPhoto:false,hasResponsiblePhoto:false}};
+      uploadedDocuments=[];currentStep=1;
+      const badge=document.querySelector('.private-badge');if(badge)badge.textContent='Teste local · sem envio';
+      render();return;
+    }
     if(!token){showError('Link incompleto','Abra o endereço individual enviado pelo Arabesque.');return;}
     try{
       const data=await request(`/${token}`);
@@ -205,7 +243,7 @@
     const button=event.target.closest('button');if(!button)return;
     if(button.dataset.action==='previous'){currentStep=Math.max(1,currentStep-1);render();window.scrollTo({top:0,behavior:'smooth'});}
     else if(button.dataset.action==='next')saveStep();
-      else if(button.dataset.action==='start-contract'){try{localStorage.setItem(startedKey,'1');}catch{}render();}
+      else if(button.dataset.action==='start-contract'){if(previewMode)previewStarted=true;else{try{localStorage.setItem(startedKey,'1');}catch{}}render();}
     else if(button.dataset.action==='continue-after-progress'){progressModalOpen=false;currentStep=lastCompletedStep<8?lastCompletedStep+1:8;render();window.scrollTo({top:0,behavior:'smooth'});}
     else if(button.dataset.cameraStart)startCamera(button.dataset.cameraStart,button);
     else if(button.dataset.cameraTake)captureCamera(button.dataset.cameraTake,button);
