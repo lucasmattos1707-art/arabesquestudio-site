@@ -156,10 +156,12 @@ body{background:linear-gradient(145deg,#d94e96 0%,#c44589 54%,#a83f80 100%);colo
 .image-validation-message{margin:0;color:#fff;font-size:17px}
 .image-validation-outcome{position:absolute;inset:0;display:grid;place-items:center;transform:scale(.75);opacity:0;transition:opacity .6s ease,transform .6s ease}
 .image-validation-outcome:empty{display:none}
-.image-validation-outcome svg{width:42%;height:42%;padding:18%;border-radius:50%;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.image-validation-outcome svg{width:100%;height:100%;padding:0;border-radius:0;stroke:#fff;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.image-validation-outcome circle{fill:#21985e;stroke:none}
+.image-validation-outcome path{fill:none}
 .image-validation-content.is-approved .image-validation-outcome,.image-validation-content.is-rejected .image-validation-outcome{transform:scale(1);opacity:1;animation:imageValidationDissolve .65s ease both}
 .image-validation-content.is-approved .image-validation-outcome svg{background:#21985e}
-.image-validation-content.is-rejected .image-validation-outcome svg{background:#df424e}
+.image-validation-content.is-rejected .image-validation-outcome circle{fill:#df424e}
 .image-validation-content.is-approved .image-validation-loupe,.image-validation-content.is-rejected .image-validation-loupe{opacity:0;transform:scale(.8)}
 @keyframes imageValidationSweep{to{stroke-dashoffset:0}}
 @keyframes imageValidationDissolve{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:blur(0)}}
