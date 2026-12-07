@@ -188,3 +188,6 @@ body{background:linear-gradient(145deg,#d94e96 0%,#c44589 54%,#a83f80 100%);colo
 .authorization-decline-actions .authorization-keep-button{border:1px solid #fff;background:#fff;color:#c21870;font-weight:800}
 @media(max-width:620px){.authorization-intro-copy{font-size:34.5px}}
 .authorization-card h4{margin-bottom:16px}
+.authorization-progress{margin-bottom:20px}
+.authorization-card h4{margin-bottom:20px}
+.authorization-card .authorization-buttons{margin-top:20px}
