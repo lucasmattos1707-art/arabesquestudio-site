@@ -97,6 +97,21 @@
 .weekday-options input{accent-color:var(--pink);width:16px;height:16px;margin:0}
 .finance-summary{margin-bottom:15px}
 .data-table .student-cell .avatar{flex:none}
+.registration-form{padding:16px;border-radius:16px;background:linear-gradient(135deg,#c0447d,#d35b98);color:#fff}
+.registration-form label{color:#fff}
+.registration-form .field{border-color:#f6c5dc;background:#fff0f7;color:#51213a}
+.registration-form .field:focus{border-color:#fff;box-shadow:0 0 0 3px #ffffff40}
+.registration-form .field-hint,.registration-form .tiny{color:#fff!important;opacity:.9}
+.registration-form .primary{background:#fff;color:#b03370}
+.registration-form .primary:hover{background:#fff7fb}
+.registration-form .weekday-picker summary{border-color:#f6c5dc;background:#fff0f7;color:#51213a}
+.photo-field--quick{display:grid;gap:5px;color:#fff}
+.photo-picker--quick{min-height:64px;padding:8px;border-color:#ffffff70;border-radius:12px;background:#ffffff16}
+.photo-picker--quick .photo-placeholder,.photo-picker--quick .photo-preview{width:48px;height:48px}
+.photo-picker--quick .photo-placeholder{background:#ffffff2b;color:#fff}
+.photo-picker--quick .photo-picker-action{min-height:42px;background:#ffffff24;color:#fff}
+.photo-picker--quick .photo-picker-action:hover{background:#ffffff38}
+.photo-camera-solid{width:19px;height:19px;fill:currentColor;stroke:none}
 @media(max-width:650px){.photo-picker{min-height:52px;padding:7px;border:0;background:transparent}.photo-picker .photo-preview,.photo-picker .photo-placeholder{display:none}.photo-picker-action{min-height:42px;padding:11px 15px}.student-cell{gap:8px}.student-cell-copy b{white-space:normal}.data-table td{vertical-align:middle}}
 @media(max-width:970px){.mobile-menu{background:var(--pink);color:#fff;border-color:var(--pink)}}
 .admin-view-toggle{position:relative;display:block;flex:none;width:68px;height:38px;padding:4px;border:1px solid #edc8da;border-radius:999px;background:#f8e6ef;box-shadow:0 4px 12px #b83c7a20;text-decoration:none;transition:filter .15s,transform .15s}
