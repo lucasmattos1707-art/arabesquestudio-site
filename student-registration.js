@@ -17,14 +17,14 @@
     ['Datas e autorizações','Adicione datas importantes e confirme as autorizações.']
   ];
   const progressStepIcons = [
-    '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
-    '<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1.5a7 7 0 0 1 14 0V20m2-13a3.5 3.5 0 0 1 0 7m2 2a6 6 0 0 1 2 4.5V20"/>',
-    '<path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/>',
-    '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
-    '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 9h10m-10 4h3m3 4 2-2 2 2"/>',
-    '<path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.8 4.8 0 0 1 8.8-2.5 4.8 4.8 0 0 1 8.8 2.5Z"/>',
-    '<path d="M6 3h8l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm8 0v6h5M8 13h8m-8 4h8"/>',
-    '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-12 5 2 2 4-4"/>'
+    '/assets/registration-steps/responsavel.svg',
+    '/assets/registration-steps/segundo-responsavel.svg',
+    '/assets/registration-steps/camera.svg',
+    '/assets/registration-steps/aluna.svg',
+    '/assets/registration-steps/financeiro.svg',
+    '/assets/registration-steps/saude.svg',
+    '/assets/registration-steps/documentos.svg',
+    '/assets/registration-steps/datas-autorizacoes.svg'
   ];
   const authorizations = [
     {key:'participation',title:'Participação nas aulas',required:true,text:'Confirmo que a aluna pode participar das aulas de dança do Arabesque Studio. Comprometo-me a informar à equipe qualquer condição de saúde, necessidade de cuidado ou mudança que possa ajudar a manter a participação segura.'},
@@ -53,7 +53,7 @@
   function saveDraftStep(step,data){if(previewMode)return;try{const draft=readDraft();draft.steps=draft.steps||{};draft.steps[`step${step}`]={...(draft.steps[`step${step}`]||{}),...data};draft.updatedAt=new Date().toISOString();localStorage.setItem(draftKey,JSON.stringify(draft));}catch{showToast('Não foi possível salvar o rascunho neste aparelho. Continue para gravar no Studio.');}}
   function started(){if(previewMode)return previewStarted;try{return localStorage.getItem(startedKey)==='1'}catch{return false}}
   function introMarkup(){return `<section class="contract-intro" role="dialog" aria-modal="true" aria-labelledby="contract-intro-title"><div class="contract-intro-card"><h1 id="contract-intro-title">Contrato Digital</h1><img class="contract-intro-icon" src="/assets/icons/contract.svg" alt=""><p>Preencha os dados com atenção. Leva cerca de 15 minutos. Isso garante a segurança total da sua bailarina. Esteja com seus documentos em mãos. Você também pode enviar arquivos digitais.</p><button class="primary-button contract-start-button" type="button" data-action="start-contract">Começar preenchimento</button></div></section>`;}
-  function stepProgressMarkup(){const serverProgress=Number(state.student.stepProgress||0),done=allAuthorizationsDone()?Math.min(serverProgress,8):Math.min(serverProgress,7);const label=allAuthorizationsDone()?'Finalizar ficha':serverProgress>=8?'Continuar para autorizações':'Próximo passo';return `<section class="step-progress-screen" role="dialog" aria-modal="true" aria-labelledby="step-progress-title"><div class="step-progress-card"><p class="eyebrow">CONTRATO DIGITAL · ${done} DE 8 ETAPAS</p><h1 id="step-progress-title">Etapa concluída</h1><p class="step-progress-intro">Seu progresso foi salvo. Continue no próximo passo quando estiver pronta.</p><div class="step-progress-list">${steps.map(([name],index)=>{const number=index+1,complete=number<=done;return `<div class="step-progress-item ${complete?'is-complete':''}" style="--step-index:${index}"><span class="step-progress-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${progressStepIcons[index]}</svg>${complete?'<span class="step-progress-approved" aria-label="Aprovado"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span>':''}</span><span class="step-progress-name">${name}</span></div>`;}).join('')}</div><button class="primary-button step-progress-next" type="button" data-action="continue-after-progress">${label}</button></div></section>`;}
+  function stepProgressMarkup(){const serverProgress=Number(state.student.stepProgress||0),done=allAuthorizationsDone()?Math.min(serverProgress,8):Math.min(serverProgress,7);const label=allAuthorizationsDone()?'Finalizar ficha':serverProgress>=8?'Continuar para autorizações':'Próximo passo';return `<section class="step-progress-screen" role="dialog" aria-modal="true" aria-labelledby="step-progress-title"><div class="step-progress-card"><p class="eyebrow">CONTRATO DIGITAL · ${done} DE 8 ETAPAS</p><h1 id="step-progress-title">Etapa concluída</h1><p class="step-progress-intro">Seu progresso foi salvo. Continue no próximo passo quando estiver pronta.</p><div class="step-progress-list">${steps.map(([name],index)=>{const number=index+1,complete=number<=done;return `<div class="step-progress-item ${complete?'is-complete':''}" style="--step-index:${index}"><span class="step-progress-icon"><img src="${progressStepIcons[index]}" alt="">${complete?'<span class="step-progress-approved" aria-label="Aprovado"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span>':''}</span><span class="step-progress-name">${name}</span></div>`;}).join('')}</div><button class="primary-button step-progress-next" type="button" data-action="continue-after-progress">${label}</button></div></section>`;}
   const stepData = n => state?.student?.registrationData?.[`step${n}`] || {};
   const mergedValues = () => ({
     studentName:state.student.studentName || '', birthDate:String(state.student.birthDate || '').slice(0,10), age:state.student.age ?? '',

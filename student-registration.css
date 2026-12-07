@@ -10,3 +10,8 @@
 .contract-intro-card>p:not(.eyebrow){order:2;max-width:1000px;font-size:clamp(24px,3.4vw,32.3px);line-height:1.45}
 .contract-start-button{order:3}
 @media(max-width:620px){.contract-intro-card{min-height:100vh;min-height:100svh;padding:28px 22px;gap:22px}.contract-intro-icon{width:clamp(130px,36vw,170px);height:clamp(130px,36vw,170px);padding:14px}.contract-intro-card>p:not(.eyebrow){font-size:clamp(24px,6.2vw,28px);line-height:1.4}}
+/* User supplied step icons: white silhouettes without the old icon tiles. */
+.step-progress-icon{width:64px;height:64px;border:0;border-radius:0;background:transparent;box-shadow:none}
+.step-progress-icon>img{display:block;width:54px;height:54px;object-fit:contain;filter:brightness(0) invert(1);opacity:.65;transition:opacity .55s ease,transform .55s ease}
+.is-complete .step-progress-icon>img{opacity:1;transform:scale(1.05)}
+@media(max-width:620px){.step-progress-icon{width:52px;height:52px}.step-progress-icon>img{width:46px;height:46px}}
