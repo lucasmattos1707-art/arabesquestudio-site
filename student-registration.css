@@ -15,3 +15,23 @@
 .step-progress-icon>img{display:block;width:54px;height:54px;object-fit:contain;filter:brightness(0) invert(1);opacity:.65;transition:opacity .55s ease,transform .55s ease}
 .is-complete .step-progress-icon>img{opacity:1;transform:scale(1.05)}
 @media(max-width:620px){.step-progress-icon{width:52px;height:52px}.step-progress-icon>img{width:46px;height:46px}}
+/* Intro copy reveals from a soft 20% to full white, letter by letter in eight seconds. */
+.contract-intro-copy{width:70vw;max-width:70vw;margin:0;color:#fff;font-size:clamp(24px,3.4vw,32.3px);line-height:1.45;text-wrap:balance}
+.contract-intro-copy-animated{display:block;white-space:pre-wrap;text-wrap:balance}
+.contract-intro-char{opacity:.2;animation:contractCopyReveal var(--char-duration) linear var(--char-delay) forwards}
+@keyframes contractCopyReveal{to{opacity:1}}
+.contract-start-button{opacity:1;transition:opacity .6s ease,filter .6s ease}
+.contract-start-button:disabled{opacity:.2;filter:saturate(.5);cursor:not-allowed;pointer-events:none}
+.contract-start-button.is-ready{opacity:1;filter:none}
+/* The step sequence sits directly on the pink screen, without individual tiles. */
+.step-progress-card{display:grid;align-content:center;width:100%;min-height:100vh;min-height:100svh;padding:clamp(24px,5vh,52px) clamp(18px,6vw,72px);border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
+.step-progress-card .eyebrow,.step-progress-card h1,.step-progress-intro,.step-progress-name{color:#fff}
+.step-progress-item,.step-progress-item.is-complete{border:0;border-radius:0;background:transparent;box-shadow:none}
+.step-progress-item.is-next.is-entering .step-progress-icon>img{animation:progressNextIconReveal 1s ease-out forwards}
+@keyframes progressNextIconReveal{from{opacity:.2;transform:scale(.94)}to{opacity:1;transform:scale(1.05)}}
+.field-success,.field-error{position:absolute;right:11px;top:50%;width:22px;height:22px;transform:translateY(-50%);display:none}
+.public-field.is-saved .field-success{display:block}
+.public-field.is-invalid .field-error{display:block}
+.prompt-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:9px;margin-top:18px}
+@media(max-width:620px){.contract-intro-copy{width:70vw;max-width:70vw;font-size:clamp(24px,6.2vw,28px);line-height:1.4}.step-progress-card{padding:24px 15px}.prompt-actions{display:grid;grid-template-columns:1fr 1fr}.prompt-actions button{padding-inline:10px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.contract-intro-char{opacity:1;animation:none}.contract-start-button:disabled{opacity:1}.step-progress-item.is-next.is-entering .step-progress-icon>img{opacity:1;animation:none}}
