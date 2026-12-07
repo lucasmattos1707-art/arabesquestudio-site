@@ -59,7 +59,7 @@
   const formValues = form => {const values=Object.fromEntries(new FormData(form).entries());form.querySelectorAll('input[type="checkbox"][name]').forEach(input=>{values[input.name]=input.checked?'true':'false';});form.querySelectorAll('[data-date-input][name]').forEach(input=>{values[input.name]=normalizeDate(input.value)||input.value;});return values;};
   const draftKey = `arabesqueStudentRegistrationDraft:${token}`;
   const startedKey = `arabesqueStudentRegistrationStarted:${token}`;
-  const introCopy = 'Preencha os dados com atenção. Leva cerca de 15 minutos. Isso garante a segurança total da sua bailarina. Esteja com seus documentos em mãos. Você também pode enviar arquivos digitais.';
+  const introCopy = 'Preencha os dados com atenção. Isso garante a segurança total da sua bailarina. Esteja com seus documentos em mãos. Você também pode enviar arquivos digitais.';
   const uploadedDocumentsMarkup = () => uploadedDocuments.map(document=>`<div class="document-upload-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm8 0v6h5M8 13h8m-8 4h8"/></svg><span>${esc(document.name)}</span></div>`).join('');
   function readDraft(){if(previewMode)return {steps:{}};try{return JSON.parse(localStorage.getItem(draftKey)||'{"steps":{}}')}catch{return {steps:{}}}}
   function saveDraftStep(step,data){if(previewMode)return;try{const draft=readDraft();draft.steps=draft.steps||{};draft.steps[`step${step}`]={...(draft.steps[`step${step}`]||{}),...data};draft.updatedAt=new Date().toISOString();localStorage.setItem(draftKey,JSON.stringify(draft));}catch{showToast('Não foi possível salvar o rascunho neste aparelho. Continue para gravar no Studio.');}}

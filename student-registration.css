@@ -160,7 +160,7 @@ body{background:linear-gradient(145deg,#d94e96 0%,#c44589 54%,#a83f80 100%);colo
 .image-validation-outcome circle{fill:#21985e;stroke:none}
 .image-validation-outcome path{fill:none}
 .image-validation-content.is-approved .image-validation-outcome,.image-validation-content.is-rejected .image-validation-outcome{transform:scale(1);opacity:1;animation:imageValidationDissolve .65s ease both}
-.image-validation-content.is-approved .image-validation-outcome svg{background:#21985e}
+.image-validation-content.is-approved .image-validation-outcome circle{fill:#21985e}
 .image-validation-content.is-rejected .image-validation-outcome circle{fill:#df424e}
 .image-validation-content.is-approved .image-validation-loupe,.image-validation-content.is-rejected .image-validation-loupe{opacity:0;transform:scale(.8)}
 @keyframes imageValidationSweep{to{stroke-dashoffset:0}}
@@ -173,3 +173,7 @@ body{background:linear-gradient(145deg,#d94e96 0%,#c44589 54%,#a83f80 100%);colo
 .step-actions button svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .public-control input,.public-control select,.public-control textarea{font-size:20.4px}
 .camera-capture[data-camera="responsible"]{border:0!important}
+.public-control input:-webkit-autofill,.public-control input:-webkit-autofill:hover,.public-control input:-webkit-autofill:focus,.public-control textarea:-webkit-autofill,.public-control textarea:-webkit-autofill:hover,.public-control textarea:-webkit-autofill:focus{background:transparent!important;background-color:transparent!important;background-image:none!important;-webkit-box-shadow:0 0 0 1000px #ead5ee inset!important;box-shadow:0 0 0 1000px #ead5ee inset!important;-webkit-text-fill-color:#c21870!important;color:#c21870!important}
+.public-control:has(>input:-webkit-autofill)::before,.public-control:has(>textarea:-webkit-autofill)::before{content:"";position:absolute;z-index:1;inset:1px;border-radius:10px;background:linear-gradient(90deg,rgba(235,220,249,.8) 0%,rgba(235,220,249,.3) 100%);pointer-events:none}
+.public-control:has(>input:-webkit-autofill)>input:-webkit-autofill,.public-control:has(>textarea:-webkit-autofill)>textarea:-webkit-autofill{position:relative;z-index:2;background:transparent!important;background-color:transparent!important;background-image:none!important;-webkit-box-shadow:0 0 0 1000px transparent inset!important;box-shadow:0 0 0 1000px transparent inset!important}
+.public-control:has(>input:-webkit-autofill)>.field-success,.public-control:has(>input:-webkit-autofill)>.field-error{z-index:3}
