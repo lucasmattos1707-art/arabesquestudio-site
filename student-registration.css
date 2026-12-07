@@ -42,7 +42,7 @@ body{background:linear-gradient(145deg,#d94e96 0%,#c44589 54%,#a83f80 100%);colo
 .registration-card{padding:clamp(12px,3vw,28px) 0;border:0;border-radius:0;background:transparent;box-shadow:none;min-height:0;overflow:visible}
 .registration-header .brand,.registration-header .brand span,.registration-header .brand small,.registration-header .private-badge{color:#fff}
 .registration-header .private-badge{border-color:#ffffff9c;background:#ffffff12}
-.prompt-actions{display:grid;grid-template-columns:1fr;gap:10px}
+.prompt-actions{display:grid;grid-template-columns:1fr;gap:6px}
 .prompt-actions button{width:100%;min-height:46px}
 .prompt-actions .prompt-no-button{background:#347fe5;color:#fff;box-shadow:0 6px 18px #193b7b30}
 .camera-actions{flex-wrap:wrap}
