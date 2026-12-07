@@ -99,3 +99,16 @@
 .data-table .student-cell .avatar{flex:none}
 @media(max-width:650px){.photo-picker{min-height:52px;padding:7px;border:0;background:transparent}.photo-picker .photo-preview,.photo-picker .photo-placeholder{display:none}.photo-picker-action{min-height:42px;padding:11px 15px}.student-cell{gap:8px}.student-cell-copy b{white-space:normal}.data-table td{vertical-align:middle}}
 @media(max-width:970px){.mobile-menu{background:var(--pink);color:#fff;border-color:var(--pink)}}
+.admin-view-toggle{position:relative;display:block;flex:none;width:68px;height:38px;padding:4px;border:1px solid #edc8da;border-radius:999px;background:#f8e6ef;box-shadow:0 4px 12px #b83c7a20;text-decoration:none;transition:filter .15s,transform .15s}
+.admin-view-toggle:hover{filter:brightness(.98);transform:translateY(-1px)}
+.view-toggle-side{position:absolute;z-index:2;top:0;bottom:0;display:grid;width:29px;place-items:center;color:#b94a80;transition:color .16s ease}
+.view-toggle-side--visitors{left:4px}.view-toggle-side--general{right:4px}
+.view-toggle-side svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.view-toggle-thumb{position:absolute;z-index:1;top:3px;left:3px;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#ed2d7d,#bd438f);box-shadow:0 2px 7px #8f285430;transition:transform .22s cubic-bezier(.2,.75,.25,1)}
+.admin-view-toggle:not(.is-general) .view-toggle-side--visitors,.admin-view-toggle.is-general .view-toggle-side--general{color:#fff}
+.admin-view-toggle.is-general .view-toggle-thumb{transform:translateX(30px)}
+.admin-view-toggle:focus-visible{outline:3px solid #f080b0;outline-offset:3px}
+.shell{animation:admin-view-appear .22s ease both;transition:opacity .14s ease,transform .14s ease}
+.is-switching-admin-view .shell{opacity:0;transform:translateY(4px)}
+@keyframes admin-view-appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:650px){.admin-view-toggle{width:64px;height:36px}.view-toggle-side{width:27px}.view-toggle-side--visitors{left:3px}.view-toggle-side--general{right:3px}.view-toggle-thumb{top:2px;left:2px;width:30px;height:30px}.admin-view-toggle.is-general .view-toggle-thumb{transform:translateX(28px)}}

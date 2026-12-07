@@ -483,6 +483,7 @@
   document.getElementById('menuToggle').addEventListener('click',()=>toggleMenu(true));
   document.getElementById('navBackdrop').addEventListener('click',()=>toggleMenu(false));
   document.getElementById('searchIcon').innerHTML=icon('search');
+  document.querySelector('.admin-view-toggle').addEventListener('click',event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;event.preventDefault();const destination=event.currentTarget.href;document.documentElement.classList.add('is-switching-admin-view');window.setTimeout(()=>window.location.assign(destination),110);});
   document.getElementById('globalSearch').addEventListener('keydown',event=>{if(event.key==='Enter'){query=event.target.value;studentFilter='active';classFilter='all';go('alunas');}});
   overlay.addEventListener('click',closeDrawer);
   document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeDrawer();toggleMenu(false);}});

@@ -29,6 +29,7 @@
   const saveButton = document.getElementById('teach-save');
   const questionBank = window.arabesqueTeachingQuestions || [];
   let token = sessionStorage.getItem(TOKEN_KEY) || '';
+  const legacyAdminRequested = new URLSearchParams(window.location.search).get('view') === 'visitors';
   let refreshTimer = 0;
   let busy = false;
   let knowledgeFacts = [];
@@ -63,11 +64,13 @@
     });
   }
   function showLogin() {
+    document.documentElement.classList.remove('checking-admin-session');
     loginView.hidden = false;
     dashboardView.hidden = true;
     clearInterval(refreshTimer);
   }
   function showDashboard(profileData) {
+    document.documentElement.classList.remove('checking-admin-session');
     if (profileData) profile = profileData;
     updateProfileIdentity();
     loginView.hidden = true;
@@ -184,7 +187,7 @@
       token = data.token;
       sessionStorage.setItem(TOKEN_KEY, token);
       document.getElementById('password').value = '';
-      showDashboard(data.profile);
+      window.location.replace('/admin/gestao.html');
     } catch (error) {
       loginError.textContent = error.message || 'Não foi possível entrar.';
       loginError.hidden = false;
@@ -1348,9 +1351,23 @@
   });
   teachModal.addEventListener('close', stopTracks);
 
+  document.getElementById('general-admin-toggle').addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    const destination = event.currentTarget.href;
+    document.documentElement.classList.add('is-switching-admin-view');
+    window.setTimeout(() => window.location.assign(destination), 110);
+  });
+
   if (token) {
     request('/session').then(response => {
-      if (response.ok) return response.json().then(data => showDashboard(data.profile));
+      if (response.ok) return response.json().then(data => {
+        if (!legacyAdminRequested) {
+          window.location.replace('/admin/gestao.html');
+          return;
+        }
+        showDashboard(data.profile);
+      });
       else {
         token = '';
         profile = null;
