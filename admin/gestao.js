@@ -44,6 +44,7 @@
     money:'<path fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm1 4v1.1c1.8.2 3.2 1.2 3.6 2.8l-2.2.6c-.3-.9-1.1-1.4-2.4-1.4-1.1 0-1.8.5-1.8 1.2 0 .8 1 1.1 2.5 1.5 2.1.5 4.1 1.3 4.1 3.7 0 2-1.5 3.3-3.8 3.5V19h-2v-1.1c-2.1-.3-3.6-1.4-4-3.2l2.3-.6c.3 1.1 1.3 1.7 2.8 1.7 1.3 0 2.1-.5 2.1-1.3 0-.9-1-1.2-2.6-1.6-2.1-.5-4-1.2-4-3.6 0-1.9 1.4-3.1 3.4-3.3V5h2Z"/>'
   };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ACTIVE_STUDENT_STATUSES = ['Confirmado','Convertido'];
   const money = value => Number(value || 0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
   const dateBR = value => value ? String(value).slice(0,10).split('-').reverse().join('/') : 'Não informado';
   const getClass = id => classes.find(group => String(group.id) === String(id));
@@ -64,7 +65,7 @@
   let classes = [];
   let current = 'dashboard';
   let query = '';
-  let studentFilter = 'all';
+  let studentFilter = 'active';
   let classFilter = 'all';
   let attendanceClass = '';
   let attendance = {};
@@ -151,7 +152,7 @@
     return students.filter(student => {
       const text = norm([student.studentName,student.responsibleName,student.phone,getClass(student.classId)?.name,student.modality].join(' '));
       return (!query || text.includes(norm(query)))
-        && (studentFilter === 'all' || student.status === studentFilter)
+        && (studentFilter === 'active' ? ACTIVE_STUDENT_STATUSES.includes(student.status) : studentFilter === 'all' || student.status === studentFilter)
         && (classFilter === 'all' || String(student.classId) === String(classFilter));
     });
   }
@@ -181,7 +182,7 @@
   }
 
   function dashboard() {
-    const activeCount = students.filter(student => ['Confirmado','Convertido'].includes(student.status)).length;
+    const activeCount = students.filter(student => ACTIVE_STUDENT_STATUSES.includes(student.status)).length;
     const recent = students.slice(0,3);
     const alerts=[['12 mensalidades em atraso','financeiro','alert'],['8 autorizações pendentes','autorizacoes','shield'],['4 documentos pendentes','documentos','file'],['7 matrículas para renovação','matriculas','calendar'],['2 planos próximos do término','financeiro','clock']];
     return `<div class="kpis">${statCard('users',students.length,'Alunas matriculadas','alunas')}${statCard('user',activeCount,'Alunas ativas','alunas')}${statCard('clock','12','Mensalidades atrasadas','financeiro',true)}${statCard('money','R$ 17.840,00','Recebido no mês','financeiro',true)}</div>
@@ -198,8 +199,9 @@
   }
 
   function alunasPage() {
+    const otherStatuses=[...new Set(students.map(student=>student.status).filter(Boolean))].filter(status=>!ACTIVE_STUDENT_STATUSES.includes(status));
     return pageHead('Cadastro de alunas',`${filteredStudents().length} de ${students.length} cadastros.`, '<button class="primary" type="button" data-action="newstudent">'+icon('plus')+' Nova aluna</button>')
-      + `<section class="card"><div class="toolbar"><input class="field" id="studentSearch" placeholder="Buscar nome, responsável ou turma" value="${esc(query)}"><select class="field" id="studentFilter"><option value="all">Todos os status</option>${[...new Set(students.map(student=>student.status).filter(Boolean))].map(status=>`<option value="${esc(status)}" ${studentFilter===status?'selected':''}>${esc(status)}</option>`).join('')}</select><select class="field" id="classFilter"><option value="all">Todas as turmas</option>${classes.map(group=>`<option value="${esc(group.id)}" ${String(classFilter)===String(group.id)?'selected':''}>${esc(group.name)}</option>`).join('')}</select></div>${studentTable()}</section>`;
+      + `<section class="card"><div class="toolbar"><input class="field" id="studentSearch" placeholder="Buscar nome, responsável ou turma" value="${esc(query)}"><select class="field" id="studentFilter"><option value="active" ${studentFilter==='active'?'selected':''}>Ativas</option><option value="all" ${studentFilter==='all'?'selected':''}>Todos os status</option>${otherStatuses.map(status=>`<option value="${esc(status)}" ${studentFilter===status?'selected':''}>${esc(status)}</option>`).join('')}</select><select class="field" id="classFilter"><option value="all">Todas as turmas</option>${classes.map(group=>`<option value="${esc(group.id)}" ${String(classFilter)===String(group.id)?'selected':''}>${esc(group.name)}</option>`).join('')}</select></div>${studentTable()}</section>`;
   }
 
   function classesPage() {
@@ -481,7 +483,7 @@
   document.getElementById('menuToggle').addEventListener('click',()=>toggleMenu(true));
   document.getElementById('navBackdrop').addEventListener('click',()=>toggleMenu(false));
   document.getElementById('searchIcon').innerHTML=icon('search');
-  document.getElementById('globalSearch').addEventListener('keydown',event=>{if(event.key==='Enter'){query=event.target.value;studentFilter='all';classFilter='all';go('alunas');}});
+  document.getElementById('globalSearch').addEventListener('keydown',event=>{if(event.key==='Enter'){query=event.target.value;studentFilter='active';classFilter='all';go('alunas');}});
   overlay.addEventListener('click',closeDrawer);
   document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeDrawer();toggleMenu(false);}});
   loadData().catch(error=>{content.innerHTML=`<section class="card empty"><strong>Não foi possível abrir a administração.</strong><p>${esc(error.message)}</p><button class="primary" type="button" onclick="location.reload()">Tentar novamente</button></section>`;});
