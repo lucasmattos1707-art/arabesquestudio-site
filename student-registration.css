@@ -182,7 +182,7 @@ body{background:linear-gradient(145deg,#d94e96 0%,#c44589 54%,#a83f80 100%);colo
 .authorization-decline-modal{width:min(540px,calc(100% - 28px));padding:clamp(26px,6vw,40px);border-color:#ffffffaa;background:linear-gradient(145deg,#a88cc9 0%,#c4a9df 54%,#a78ac9 100%);color:#fff;text-align:center}
 .authorization-decline-modal .modal-close{border-color:#ffffff90;background:#ffffff26;color:#fff}
 .authorization-decline-modal h2{margin:12px 0 10px;color:#fff;font-size:clamp(30px,6vw,42px);font-weight:750;text-align:center}
-.authorization-decline-modal .authorization-decline-copy{max-width:470px;margin:0 auto 16px;color:#fff!important;font-size:clamp(31.5px,6.75vw,42px);font-weight:700;line-height:1.35;text-align:center}
+.confirmation-modal.authorization-decline-modal>p.authorization-decline-copy{max-width:470px;margin:0 auto 16px;color:#fff!important;font-size:20.8px!important;font-weight:700;line-height:1.35;text-align:center}
 .authorization-decline-modal .legal-check{background:#ffffff20;border:1px solid #ffffff50;color:#fff;font-size:16px;line-height:1.4;text-align:left}
 .authorization-decline-actions button{min-height:56px;font-size:18px}
 .authorization-decline-actions .authorization-keep-button{border:1px solid #fff;background:#fff;color:#c21870;font-weight:800}
