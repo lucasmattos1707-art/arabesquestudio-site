@@ -12,8 +12,18 @@
     ['Dados da aluna','Confira e complete os dados de identificação da aluna.'],
     ['Financeiro','Preencha os dados de quem acompanha as questões financeiras.'],
     ['Saúde','Compartilhe informações importantes para o cuidado durante as aulas.'],
-    ['Documentos','Informe os dados solicitados por escrito. Não é necessário anexar arquivos.'],
+    ['Documentos','Informe os dados e, se preferir, envie uma foto ou um PDF.'],
     ['Datas e autorizações','Adicione datas importantes e confirme as autorizações.']
+  ];
+  const progressStepIcons = [
+    '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+    '<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1.5a7 7 0 0 1 14 0V20m2-13a3.5 3.5 0 0 1 0 7m2 2a6 6 0 0 1 2 4.5V20"/>',
+    '<path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/>',
+    '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+    '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 9h10m-10 4h3m3 4 2-2 2 2"/>',
+    '<path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.8 4.8 0 0 1 8.8-2.5 4.8 4.8 0 0 1 8.8 2.5Z"/>',
+    '<path d="M6 3h8l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm8 0v6h5M8 13h8m-8 4h8"/>',
+    '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-12 5 2 2 4-4"/>'
   ];
   const authorizations = [
     {key:'participation',title:'Participação nas aulas',required:true,text:'Confirmo que a aluna pode participar das aulas de dança do Arabesque Studio. Comprometo-me a informar à equipe qualquer condição de saúde, necessidade de cuidado ou mudança que possa ajudar a manter a participação segura.'},
@@ -24,12 +34,24 @@
   const successMark = '<svg class="field-success" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#23985e"/><path d="m7 12 3.2 3.2L17.5 8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   let state = null;
   let currentStep = 1;
+  let progressModalOpen = false;
+  let lastCompletedStep = 0;
   let pendingAuthorization = null;
   let busy = false;
   const cameraPhotos = {};
   const cameraStreams = {};
+  let uploadedDocuments = [];
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const formValues = form => {const values=Object.fromEntries(new FormData(form).entries());form.querySelectorAll('input[type="checkbox"][name]').forEach(input=>{values[input.name]=input.checked?'true':'false';});return values;};
+  const draftKey = `arabesqueStudentRegistrationDraft:${token}`;
+  const startedKey = `arabesqueStudentRegistrationStarted:${token}`;
+  const uploadedDocumentsMarkup = () => uploadedDocuments.map(document=>`<div class="document-upload-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm8 0v6h5M8 13h8m-8 4h8"/></svg><span>${esc(document.name)}</span></div>`).join('');
+  function readDraft(){try{return JSON.parse(localStorage.getItem(draftKey)||'{"steps":{}}')}catch{return {steps:{}}}}
+  function saveDraftStep(step,data){try{const draft=readDraft();draft.steps=draft.steps||{};draft.steps[`step${step}`]={...(draft.steps[`step${step}`]||{}),...data};draft.updatedAt=new Date().toISOString();localStorage.setItem(draftKey,JSON.stringify(draft));}catch{showToast('Não foi possível salvar o rascunho neste aparelho. Continue para gravar no Studio.');}}
+  function started(){try{return localStorage.getItem(startedKey)==='1'}catch{return false}}
+  function introMarkup(){return `<section class="contract-intro" role="dialog" aria-modal="true" aria-labelledby="contract-intro-title"><div class="contract-intro-card"><p class="eyebrow">ARABESQUE STUDIO DE DANÇA</p><img class="contract-intro-icon" src="/assets/icons/contract.svg" alt=""><h1 id="contract-intro-title">Contrato Digital</h1><p>Preencha os dados com atenção. Leva cerca de 15 minutos. Isso garante a segurança total da sua bailarina. Esteja com seus documentos em mãos. Você também pode enviar arquivos digitais.</p><button class="primary-button contract-start-button" type="button" data-action="start-contract">Começar preenchimento</button></div></section>`;}
+  function stepProgressMarkup(){const done=Number(state.student.stepProgress||0);return `<section class="step-progress-screen" role="dialog" aria-modal="true" aria-labelledby="step-progress-title"><div class="step-progress-card"><p class="eyebrow">CONTRATO DIGITAL · ${Math.min(done,8)} DE 8 ETAPAS</p><h1 id="step-progress-title">Etapa concluída</h1><p class="step-progress-intro">Seu progresso foi salvo. Continue no próximo passo quando estiver pronta.</p><div class="step-progress-list">${steps.map(([name],index)=>{const number=index+1,complete=number<=done;return `<div class="step-progress-item ${complete?'is-complete':''}" style="--step-index:${index}"><span class="step-progress-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${progressStepIcons[index]}</svg>${complete?'<span class="step-progress-approved" aria-label="Aprovado"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span>':''}</span><span class="step-progress-name">${name}</span></div>`;}).join('')}</div><button class="primary-button step-progress-next" type="button" data-action="continue-after-progress">${done>=8?'Continuar para autorizações':'Próximo passo'}</button></div></section>`;}
   const stepData = n => state?.student?.registrationData?.[`step${n}`] || {};
   const mergedValues = () => ({
     studentName:state.student.studentName || '', birthDate:String(state.student.birthDate || '').slice(0,10), age:state.student.age ?? '',
@@ -49,7 +71,7 @@
   function navMarkup(){return `<nav class="step-nav" aria-label="Etapas do cadastro">${steps.map(([name],index)=>{const number=index+1,enabled=number<=Number(state.student.stepProgress||0)+1;return `<button class="step-tab ${number===currentStep?'active':''} ${number<=Number(state.student.stepProgress||0)?'completed':''}" type="button" data-step="${number}" ${enabled?'':'disabled'}><span class="step-number">${number<=Number(state.student.stepProgress||0)?'✓':number}</span><span>${name}</span></button>`}).join('')}</nav>`;}
   function cameraCaptureMarkup(key,title,facing,stored){const documentIcon='<svg class="camera-large-icon" viewBox="0 0 96 96" aria-hidden="true"><path fill="currentColor" d="M25 8h34l22 22v52a6 6 0 0 1-6 6H25a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6Zm31 6v19h19L56 14ZM32 42a5 5 0 0 0-5 5v24a5 5 0 0 0 5 5h37a5 5 0 0 0 5-5V47a5 5 0 0 0-5-5H32Zm18.5 5a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>';
     const cameraIcon='<svg class="camera-large-icon" viewBox="0 0 96 96" aria-hidden="true"><path fill="currentColor" d="M31 17h34l7 12h9a9 9 0 0 1 9 9v37a9 9 0 0 1-9 9H15a9 9 0 0 1-9-9V38a9 9 0 0 1 9-9h9l7-12Zm7 9-7 12H15v37h66V38H65l-7-12H38Zm10 13a18 18 0 1 1 0 36 18 18 0 0 1 0-36Zm0 8a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z"/></svg>';
-    return `<section class="camera-capture" data-camera="${key}" data-facing="${facing}">${key==='document'?documentIcon:cameraIcon}<h3>${title}</h3><p>${stored?'Já existe uma foto salva. Se precisar, faça outra pela câmera.':'A foto será feita agora pela câmera, sem envio de arquivo.'}</p><video playsinline muted hidden></video><canvas hidden></canvas><img class="camera-preview" alt="Prévia da captura" ${cameraPhotos[key]?'':'hidden'} src="${cameraPhotos[key]||''}"><div class="camera-actions"><button class="pink-camera-button" type="button" data-camera-start="${key}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Fazer uma foto</button><button class="primary-button" type="button" data-camera-take="${key}" hidden>Capturar foto</button></div><span class="camera-status" aria-live="polite"></span></section>`;}
+    return `<section class="camera-capture" data-camera="${key}" data-facing="${facing}">${key==='document'?documentIcon:cameraIcon}<h3>${title}</h3><p>${stored?'Já existe uma foto salva. Se precisar, faça outra pela câmera.':key==='document-attachment'?'Use a câmera para fotografar o documento.':'A foto será feita agora pela câmera, sem envio de arquivo.'}</p><video playsinline muted hidden></video><canvas hidden></canvas><img class="camera-preview" alt="Prévia da captura" ${cameraPhotos[key]?'':'hidden'} src="${cameraPhotos[key]||''}"><div class="camera-actions"><button class="pink-camera-button" type="button" data-camera-start="${key}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Fazer uma foto</button><button class="primary-button" type="button" data-camera-take="${key}" hidden>Capturar foto</button></div><span class="camera-status" aria-live="polite"></span></section>`;}
   function stopCamera(key){cameraStreams[key]?.getTracks().forEach(track=>track.stop());delete cameraStreams[key];}
   function stopAllCameras(){Object.keys(cameraStreams).forEach(stopCamera);}
   async function startCamera(key,button){
@@ -66,15 +88,19 @@
     const scale=Math.min(1,maxW/sw,maxH/sh);canvas.width=Math.round(sw*scale);canvas.height=Math.round(sh*scale);canvas.getContext('2d').drawImage(video,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.84));if(!blob){status.textContent='Não foi possível preparar a foto.';return;}
     cameraPhotos[key]=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});
+    if(key==='document-attachment'){
+      uploadedDocuments.push({name:`Documento fotografado ${new Date().toLocaleDateString('pt-BR')}.webp`,mimeType:'image/webp',size:blob.size,data:String(cameraPhotos[key]).split(',')[1]});
+      const list=root.querySelector('.document-upload-list');if(list)list.innerHTML=uploadedDocumentsMarkup();
+    }
     preview.src=cameraPhotos[key];preview.hidden=false;video.hidden=true;button.hidden=true;section.querySelector('[data-camera-start]').hidden=false;stopCamera(key);status.textContent='Foto pronta para salvar nesta etapa.';
   }
-  function docMarkup(){return `<div class="step-copy-card">Para preservar os dados com clareza, preencha cada informação abaixo em texto. Este formulário não recebe anexos de documentos.</div><div class="document-fields">${[
+  function docMarkup(){return `<div class="step-copy-card">Preencha os dados disponíveis e, se preferir, envie uma cópia digital em PDF ou faça uma foto do documento.</div><div class="document-fields">${[
     field('cpf','CPF da aluna (se possuir)',{placeholder:'Somente números ou pontuação'}),
     field('rg','RG da aluna (se possuir)',{placeholder:'Número do documento'}),
     field('birthCertificateNumber','Número da certidão de nascimento',{placeholder:'Número de registro'}),
     field('guardianDocumentNumber','Documento do responsável legal',{placeholder:'CPF ou RG do responsável'}),
     field('proofOfAddressHolder','Nome que consta no comprovante de endereço',{placeholder:'Nome completo'})
-  ].map(markup=>`<div class="document-field">${markup}</div>`).join('')}${field('documentNotes','Observações sobre os documentos',{type:'textarea',wide:true,placeholder:'Se algum dado ainda estiver sendo providenciado, informe aqui.'})}</div>`;}
+  ].map(markup=>`<div class="document-field">${markup}</div>`).join('')}${field('documentNotes','Observações sobre os documentos',{type:'textarea',wide:true,placeholder:'Se algum dado ainda estiver sendo providenciado, informe aqui.'})}</div><div class="document-attachments"><h3>Envie o documento</h3><div class="document-attachment-actions"><label class="document-upload-button" for="registration-pdf-input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 8a5 5 0 0 1 0 10h-1m-5-5v9m0-9-3 3m3-3 3 3"/></svg>Enviar arquivo PDF</label><input id="registration-pdf-input" class="sr-only" type="file" accept="application/pdf,.pdf" multiple><span class="document-upload-hint">Você pode anexar arquivos digitais em PDF.</span></div>${cameraCaptureMarkup('document-attachment','Ou fotografe o documento','environment',false)}<div class="document-upload-list" aria-live="polite">${uploadedDocumentsMarkup()}</div></div>`;}
   function authMarkup(){
     const saved=state.student.authorizations||{};
     const next=authorizations.find(item=>typeof saved[item.key]?.decision!=='boolean');
@@ -85,6 +111,8 @@
   }
   function render(){
     if(!state)return;
+    if(!started()){root.innerHTML=introMarkup();return;}
+    if(progressModalOpen){root.innerHTML=stepProgressMarkup();return;}
     stopAllCameras();
     const name=esc(state.student.studentName||'Aluna');
     const studentFields=`<div class="step-fields">${field('studentName','Nome completo',{wide:true})}${field('birthDate','Data de nascimento',{type:'date'})}${field('age','Idade',{type:'number',placeholder:'Anos'})}${field('cpf','CPF da aluna',{placeholder:'Se possuir'})}${field('rg','RG da aluna',{placeholder:'Se possuir'})}${field('address','Endereço completo',{wide:true})}${field('city','Cidade')}${field('school','Escola onde estuda')}${field('schoolShift','Turno escolar',{type:'select',options:['Matutino','Vespertino','Noturno','Integral']})}${field('modality','Modalidade',{type:'select',options:['Ballet','Jazz','Ballet e Jazz']})}<div class="step-copy-card wide">Turma atual: <strong>${esc(state.student.className||'Ainda não definida')}</strong></div></div>`;
@@ -97,6 +125,7 @@
     const main=`<p class="eyebrow">FICHA DE CADASTRO INDIVIDUAL</p><h1 class="registration-title">Cadastro de ${name}</h1><p class="registration-intro">As informações já preenchidas aparecem abaixo. Revise e complete os dados; cada etapa é salva ao avançar.</p>${navMarkup()}<section class="step-content"><h2 class="step-heading">${steps[currentStep-1][0]}</h2><p class="step-description">${steps[currentStep-1][1]}</p><form id="step-form" novalidate>${contentByStep[currentStep]||''}</form><div class="step-actions">${currentStep>1?'<button class="secondary-button" type="button" data-action="previous">Etapa anterior</button>':'<span></span>'}<button class="primary-button" type="button" data-action="next" ${busy?'disabled':''}>${busy?'Salvando…':currentStep===8?'Salvar e concluir':'Salvar e continuar'}</button></div></section>`;
     if(Number(state.student.stepProgress||0)>=8&&allAuthorizationsDone()){
       stopAllCameras();
+      try{localStorage.removeItem(draftKey);}catch{}
       root.innerHTML=`<div class="finish-state"><span class="finish-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p class="eyebrow">FICHA ATUALIZADA</p><h2>Obrigada, ${name}!</h2><p>As informações da ficha de ${name} foram salvas e enviadas ao Arabesque Studio. A equipe poderá entrar em contato se precisar confirmar algum dado.</p></div>`;
       return;
     }
@@ -116,6 +145,9 @@
     try{
       const data=await request(`/${token}`);
       state={student:data.student};
+      const draft=readDraft();state.student.registrationData=state.student.registrationData||{};
+      for(let number=1;number<=8;number++)if(draft.steps?.[`step${number}`])state.student.registrationData[`step${number}`]={...(state.student.registrationData[`step${number}`]||{}),...draft.steps[`step${number}`]};
+      uploadedDocuments=Array.isArray(state.student.registrationData.step7?.attachments)?state.student.registrationData.step7.attachments.map(item=>({id:item.id,name:item.name,mimeType:item.mimeType,size:item.size})):[];
       currentStep=Math.min(Number(data.student.stepProgress||0)+1,8);
       if(data.student.stepProgress>=8&&!allAuthorizationsDone())currentStep=8;
       render();
@@ -132,20 +164,21 @@
     if(currentStep===8){if(!form.elements.privacyConsent.checked||!form.elements.signatureConsent.checked){showToast('Confirme o tratamento dos dados e a assinatura eletrônica.');return;}if(String(form.elements.signatureFullName.value||'').trim().length<3){form.elements.signatureFullName.focus();showToast('Digite seu nome completo para assinar.');return;}}
     stopAllCameras();busy=true;render();
     try{
-      const data=Object.fromEntries(new FormData(form).entries());
+      const data=formValues(form);
+      saveDraftStep(currentStep,data);
       const photos={};if(currentStep===2&&cameraPhotos.document)photos.document=cameraPhotos.document;if(currentStep===3&&cameraPhotos.responsible)photos.responsible=cameraPhotos.responsible;
-      const result=await request(`/${token}/step/${currentStep}`,{method:'PUT',body:JSON.stringify({data,photos})});
+      const attachments=currentStep===7?uploadedDocuments.filter(item=>item.data):[];
+      const result=await request(`/${token}/step/${currentStep}`,{method:'PUT',body:JSON.stringify({data,photos,...(currentStep===7?{attachments}:{})})});
       stopAllCameras();
       state.student.registrationData=state.student.registrationData||{};
       state.student.registrationData[`step${currentStep}`]=data;
+      if(currentStep===7&&Array.isArray(result.attachments)){state.student.registrationData.step7.attachments=result.attachments;uploadedDocuments=result.attachments.map(item=>({id:item.id,name:item.name,mimeType:item.mimeType,size:item.size}));}
       state.student.stepProgress=result.stepProgress;
       if(currentStep===1)Object.assign(state.student,{responsibleName:data.responsible1Name,phone:data.responsible1Phone});
       if(currentStep===2&&photos.document)state.student.hasDocumentPhoto=true;
       if(currentStep===3&&photos.responsible)state.student.hasResponsiblePhoto=true;
       if(currentStep===4){Object.assign(state.student,{studentName:data.studentName,birthDate:data.birthDate,age:data.birthDate?Number(data.age||state.student.age):data.age,cpf:data.cpf,rg:data.rg,address:data.address,city:data.city,school:data.school,schoolShift:data.schoolShift,modality:data.modality});}
-      if(currentStep<8){currentStep++;render();window.scrollTo({top:0,behavior:'smooth'});}
-      else if(allAuthorizationsDone()){render();}
-      else{busy=false;render();showToast('Responda cada autorização para concluir a ficha.');window.scrollTo({top:0,behavior:'smooth'});}
+      lastCompletedStep=currentStep;progressModalOpen=true;render();window.scrollTo({top:0,behavior:'smooth'});
     }catch(error){busy=false;render();showToast(error.message||'Não foi possível salvar esta etapa.');}
     finally{busy=false;}
   }
@@ -172,11 +205,25 @@
     const button=event.target.closest('button');if(!button)return;
     if(button.dataset.action==='previous'){currentStep=Math.max(1,currentStep-1);render();window.scrollTo({top:0,behavior:'smooth'});}
     else if(button.dataset.action==='next')saveStep();
+      else if(button.dataset.action==='start-contract'){try{localStorage.setItem(startedKey,'1');}catch{}render();}
+    else if(button.dataset.action==='continue-after-progress'){progressModalOpen=false;currentStep=lastCompletedStep<8?lastCompletedStep+1:8;render();window.scrollTo({top:0,behavior:'smooth'});}
     else if(button.dataset.cameraStart)startCamera(button.dataset.cameraStart,button);
     else if(button.dataset.cameraTake)captureCamera(button.dataset.cameraTake,button);
     else if(button.dataset.authorization)openAuthorizationConfirmation(button.dataset.authorization,button.dataset.decision==='true');
   });
-  root.addEventListener('input',event=>{if(event.target.name==='birthDate')setAgeFromBirthDate(event.target.form);});
+  root.addEventListener('input',event=>{if(event.target.name==='birthDate')setAgeFromBirthDate(event.target.form);if(event.target.form?.id==='step-form'&&state){saveDraftStep(currentStep,formValues(event.target.form));}});
+  root.addEventListener('change',async event=>{
+    if(event.target.form?.id==='step-form'&&state&&event.target.id!=='registration-pdf-input')saveDraftStep(currentStep,formValues(event.target.form));
+    if(event.target.id!=='registration-pdf-input')return;
+    const files=Array.from(event.target.files||[]);
+    for(const file of files){
+      if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){showToast('Selecione um arquivo PDF.');continue;}
+      if(file.size>8*1024*1024){showToast('Cada PDF pode ter no máximo 8 MB.');continue;}
+      try{const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});uploadedDocuments.push({name:file.name,mimeType:'application/pdf',size:file.size,data:String(dataUrl).split(',')[1]});}
+      catch{showToast(`Não foi possível ler ${file.name}.`);}
+    }
+    event.target.value='';const list=root.querySelector('.document-upload-list');if(list)list.innerHTML=uploadedDocumentsMarkup();
+  });
   legalCheck.addEventListener('change',()=>{legalConfirmButton.disabled=!legalCheck.checked;});
   legalConfirmButton.addEventListener('click',()=>{if(pendingAuthorization&&legalCheck.checked)saveAuthorization(pendingAuthorization.key,pendingAuthorization.decision);});
   document.getElementById('legal-close').addEventListener('click',()=>{modal.close();pendingAuthorization=null;});

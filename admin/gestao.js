@@ -294,6 +294,11 @@
     const values=student?.registrationData?.[`step${step}`]||{};
     return labels.map(([key,label])=>[label,values[key]||'']);
   }
+  function registrationDocumentMarkup(student) {
+    const attachments=student?.registrationData?.step7?.attachments||[];
+    if(!attachments.length)return '<p class="field-hint">Nenhum arquivo digital foi enviado.</p>';
+    return `<section class="registration-document-list"><h3>Arquivos digitais</h3>${attachments.map(file=>`<button class="registration-document-download" type="button" data-registration-document="${esc(file.id)}" data-file-name="${esc(file.name)}" data-student-id="${esc(student.id)}">${icon('file')}<span>${esc(file.name)} <small>${esc(file.mimeType==='application/pdf'?'PDF':'Foto')}</small></span></button>`).join('')}</section>`;
+  }
   function authorizationRows(student) {
     const labels={participation:'Participação nas aulas',image:'Uso de imagem',events:'Apresentações e eventos',pickup:'Saída com pessoas indicadas'};
     return Object.entries(labels).map(([key,label])=>{
@@ -341,7 +346,7 @@
     else if(tab==='guardians') panel=`${details([['Responsável 1',student.responsibleName],['WhatsApp do responsável 1',student.phone],...savedRegistrationRows(student,1,[['responsible1Relationship','Grau de parentesco'],['responsible1Cpf','CPF'],['responsible1BirthDate','Data de nascimento'],['responsible1Email','E-mail'],['responsible1Profession','Profissão']]),...savedRegistrationRows(student,2,[['responsible2Name','Responsável 2'],['responsible2Relationship','Grau de parentesco do responsável 2'],['responsible2Cpf','CPF do responsável 2'],['responsible2Phone','WhatsApp do responsável 2'],['responsible2Email','E-mail do responsável 2'],['responsible2Profession','Profissão do responsável 2']])])}`;
     else if(tab==='financial') panel=`${details([...savedRegistrationRows(student,5,[['financialResponsibleName','Responsável financeiro'],['financialRelationship','Grau de parentesco'],['financialCpf','CPF do responsável financeiro'],['financialPhone','Telefone do financeiro'],['paymentDayPreference','Preferência de vencimento'],['billingEmail','E-mail financeiro'],['billingAddress','Endereço de cobrança']]),['Mensalidade','Ainda não informada',true],['Plano contratado','Ainda não informado',true],['Histórico de pagamentos','Ainda não disponível',true]])}`;
     else if(tab==='health') panel=`${details(savedRegistrationRows(student,6,[['allergies','Alergias'],['medications','Medicamentos de uso contínuo'],['medicalRestrictions','Restrições médicas ou de movimento'],['specialCare','Cuidados especiais'],['physicianName','Nome do médico'],['physicianPhone','Telefone do médico'],['healthNotes','Outras informações de saúde']]))}`;
-    else if(tab==='docs') panel=`${details([['CPF da aluna',student.cpf],['RG da aluna',student.rg],...savedRegistrationRows(student,7,[['birthCertificateNumber','Número da certidão de nascimento'],['guardianDocumentNumber','Documento do responsável'],['proofOfAddressHolder','Nome no comprovante de endereço'],['documentNotes','Observações sobre documentos']]),['Foto frontal do RG ou habilitação',student.hasResponsibleDocumentPhoto?'Foto salva':'Ainda não enviada'],['Foto do responsável',student.hasResponsiblePhoto?'Foto salva':'Ainda não enviada'],...authorizationRows(student),['Documentos anexados','Não solicitados neste formulário']])}`;
+    else if(tab==='docs') panel=`${details([['CPF da aluna',student.cpf],['RG da aluna',student.rg],...savedRegistrationRows(student,7,[['birthCertificateNumber','Número da certidão de nascimento'],['guardianDocumentNumber','Documento do responsável'],['proofOfAddressHolder','Nome no comprovante de endereço'],['documentNotes','Observações sobre documentos']]),['Foto frontal do RG ou habilitação',student.hasResponsibleDocumentPhoto?'Foto salva':'Ainda não enviada'],['Foto do responsável',student.hasResponsiblePhoto?'Foto salva':'Ainda não enviada'],...authorizationRows(student)])}${registrationDocumentMarkup(student)}`;
     else panel=`${details([['Aniversário',student.birthDate?dateBR(student.birthDate):''],['Idade calculada',student.age?`${student.age} anos`:'' ],...savedRegistrationRows(student,8,[['desiredStartDate','Data desejada para início'],['importantDate','Outra data importante'],['importantDateDescription','Descrição da data'],['dateNotes','Observações sobre datas']]),['Renovação da matrícula','Ainda não informada',true],['Próximo vencimento','Ainda não informado',true],['Término do plano','Ainda não informado',true]])}`;
     showDrawer(`<div class="drawer-head">${avatar(student,true)}<div><h2>${esc(student.studentName)}</h2><span class="tiny">${student.age?`${esc(student.age)} anos · `:''}${esc(student.modality||'Dados pendentes')}</span></div>${closeButton()}</div><div class="tabs">${tabs.map(([key,label])=>`<button type="button" data-student="${esc(student.id)}" data-tab="${key}" class="${tab===key?'active':''}">${label}</button>`).join('')}</div>${panel}`);
   }
@@ -432,7 +437,21 @@
     }
   }
 
+  async function downloadRegistrationDocument(studentId, documentId, button) {
+    button.disabled=true;
+    try {
+      const response=await fetch(`${API}/general-management/students/${encodeURIComponent(studentId)}/registration-documents/${encodeURIComponent(documentId)}`,{headers:{Authorization:`Bearer ${token}`}});
+      if(response.status===401){sessionStorage.removeItem(TOKEN_KEY);window.location.replace('/admin/');return;}
+      if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||'Não foi possível baixar o documento.');}
+      const blob=await response.blob(),url=URL.createObjectURL(blob),anchor=document.createElement('a');
+      anchor.href=url;anchor.download=button.dataset.fileName||'documento';document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+    } catch(error){toast(error.message||'Não foi possível baixar o documento.');}
+    finally{button.disabled=false;}
+  }
+
   document.addEventListener('click',event=>{
+    const documentButton=event.target.closest('[data-registration-document]');
+    if(documentButton){downloadRegistrationDocument(documentButton.dataset.studentId,documentButton.dataset.registrationDocument,documentButton);return;}
     const button=event.target.closest('button'); if(!button)return;
     const data=button.dataset;
     if(data.page){ closeDrawer(); query=''; go(data.page); toggleMenu(false); }
