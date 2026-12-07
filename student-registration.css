@@ -137,3 +137,7 @@ body{background:linear-gradient(145deg,#d94e96 0%,#c44589 54%,#a83f80 100%);colo
 .authorization-buttons>.primary-button,.authorization-buttons>.secondary-button{width:100%}
 .authorization-decline-actions{display:grid;gap:10px;margin-top:20px}
 .authorization-decline-actions button{width:100%}
+.camera-capture[data-camera="document"]{border:0!important}
+.camera-actions.camera-actions-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;width:min(100%,360px)}
+.camera-actions.camera-actions-stack>.camera-upload-button,.camera-actions.camera-actions-stack>.pink-camera-button,.camera-actions.camera-actions-stack>.camera-capture-button{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;box-sizing:border-box}
+.public-control input:-webkit-autofill,.public-control input:-webkit-autofill:hover,.public-control input:-webkit-autofill:focus,.public-control textarea:-webkit-autofill,.public-control textarea:-webkit-autofill:hover,.public-control textarea:-webkit-autofill:focus,.public-control input:autofill,.public-control textarea:autofill{background:linear-gradient(90deg,rgba(235,220,249,.8) 0%,rgba(235,220,249,.3) 100%)!important;background-color:transparent!important;color:#c21870!important;-webkit-text-fill-color:#c21870!important;font-weight:700!important;caret-color:#c21870!important;-webkit-box-shadow:0 0 0 1000px transparent inset!important;box-shadow:0 0 0 1000px transparent inset!important;transition:background-color 999999s ease-out 0s}
