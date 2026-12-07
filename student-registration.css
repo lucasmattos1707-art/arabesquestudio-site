@@ -170,3 +170,4 @@ body{background:linear-gradient(145deg,#d94e96 0%,#c44589 54%,#a83f80 100%);colo
 .step-actions .secondary-button,.step-actions .primary-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:0 1 auto}
 .step-actions button svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .public-control input,.public-control select,.public-control textarea{font-size:20.4px}
+.camera-capture[data-camera="responsible"]{border:0!important}
