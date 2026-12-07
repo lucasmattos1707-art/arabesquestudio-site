@@ -112,10 +112,10 @@ body{background:linear-gradient(145deg,#d94e96 0%,#c44589 54%,#a83f80 100%);colo
 .authorization-allow-button,.authorization-decline-button{min-height:54px;font-size:16px}
 @media(max-width:620px){.authorization-intro-modal{padding:30px 21px;border-radius:23px}.authorization-intro-heading svg{width:48px;height:48px}.authorization-intro-copy{font-size:23px}.authorization-intro-detail{font-size:18px}.authorization-intro-continue{min-height:56px;font-size:17px}}
 .finish-card{gap:20px;padding:clamp(34px,7vw,72px)}
-.finish-success-icon{display:block;width:clamp(82px,14vw,116px);height:auto;color:#fff;filter:drop-shadow(0 7px 18px #5a1a4050);animation:contractIconIn .7s ease both}
+.finish-success-icon{display:block;width:clamp(115px,19.6vw,162px);height:auto;color:#fff;filter:drop-shadow(0 7px 18px #5a1a4050);animation:contractIconIn .7s ease both}
 .contract-intro-card.finish-card>p:not(.eyebrow){max-width:680px;margin:0;color:#fff;font-size:clamp(22px,4.5vw,31px);line-height:1.35}
 .step-progress-card h1{position:relative;top:-16px}
-@media(max-width:620px){.finish-card{gap:17px;padding:34px 22px}.finish-success-icon{width:82px}.contract-intro-card.finish-card>p:not(.eyebrow){font-size:clamp(20px,5.4vw,26px)}}
+@media(max-width:620px){.finish-card{gap:17px;padding:34px 22px}.finish-success-icon{width:115px}.contract-intro-card.finish-card>p:not(.eyebrow){font-size:clamp(20px,5.4vw,26px)}}
 .step-progress-screen.is-dissolving .step-progress-card{opacity:0;transform:translateY(-8px) scale(.985);transition:opacity 1s ease,transform 1s ease}
 .step-transition-screen{position:fixed;z-index:60;inset:0;display:grid;place-items:center;overflow:auto;padding:24px;background:linear-gradient(145deg,#c04485 0%,#d95698 48%,#97447f 100%);color:#fff;animation:stepTransitionReveal .28s ease both}
 .step-transition-content{display:grid;justify-items:center;gap:18px;width:min(620px,100%);text-align:center}
