@@ -58,3 +58,12 @@ body{background:linear-gradient(145deg,#d94e96 0%,#c44589 54%,#a83f80 100%);colo
 @keyframes progressCompletedIconReveal{from{opacity:.2}to{opacity:1}}
 @media(max-width:620px){.step-progress-list{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(103px,auto))}.progress-step-inline-icon{width:46px;height:46px}.prompt-actions{grid-template-columns:1fr}.camera-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.camera-actions .camera-upload-button,.camera-actions .pink-camera-button{width:100%;padding-inline:10px;font-size:12px}.camera-actions .camera-capture-button{grid-column:1/-1;width:100%}}
 @media(prefers-reduced-motion:reduce){.step-progress-item.is-just-completed .step-progress-icon>img{opacity:1;animation:none}}
+.registration-header{justify-content:center}
+.registration-header .brand{font-size:46.5px}
+.registration-header .private-badge{display:none}
+.public-field{font-size:20.4px}
+.public-control input,.public-control select,.public-control textarea{font-size:25.5px}
+.field-help{font-size:17px}
+.public-control input,.public-control select,.public-control textarea{background:linear-gradient(90deg,rgba(235,220,249,.8) 0%,rgba(235,220,249,.3) 100%);color:#c21870;font-weight:700}
+.public-control input::placeholder,.public-control textarea::placeholder{color:#c21870;font-weight:700;opacity:.9}
+@media(max-width:620px){.registration-header .brand{font-size:39px}.public-field{font-size:20.4px}.public-control input,.public-control select,.public-control textarea{font-size:25.5px}.field-help{font-size:17px}}
