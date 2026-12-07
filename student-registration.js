@@ -139,7 +139,6 @@
     if(!started()){root.innerHTML=introMarkup();startIntroAnimation();return;}
     if(progressModalOpen){root.innerHTML=stepProgressMarkup();return;}
     stopAllCameras();
-    const name=esc(state.student.studentName||'Aluna');
     const studentFields=`<div class="step-fields">${field('studentName','Nome completo',{wide:true})}${field('birthDate','Data de nascimento',{type:'date'})}${field('age','Idade',{type:'number',placeholder:'Anos'})}${field('cpf','CPF da aluna',{placeholder:'Se possuir'})}${field('rg','RG da aluna',{placeholder:'Se possuir'})}${field('address','Endereço completo',{wide:true})}${field('city','Cidade')}${field('school','Escola onde estuda')}${field('schoolShift','Turno escolar',{type:'select',options:['Manhã','Tarde','Noite','Integral']})}${field('modality','Modalidade',{type:'select',options:['Ballet','Jazz','Ballet e Jazz']})}<div class="step-copy-card wide">Turma atual: <strong>${esc(state.student.className||'Ainda não definida')}</strong></div></div>`;
     const responsibleOne=`<div class="step-fields">${field('responsible1Name','Nome completo')}${field('responsible1Relationship','Grau de parentesco')}${field('responsible1Cpf','CPF')}${field('responsible1BirthDate','Data de nascimento',{type:'date'})}${field('responsible1Phone','Telefone / WhatsApp',{type:'tel',placeholder:'DDD + número'})}${field('responsible1Email','E-mail',{type:'email'})}${field('responsible1Profession','Profissão')}</div>`;
     const responsibleTwo=`${secondResponsibleSkipped?'':`<div class="step-fields">${field('responsible2Name','Nome completo')}${field('responsible2Relationship','Grau de parentesco')}${field('responsible2Cpf','CPF')}${field('responsible2Phone','Telefone / WhatsApp',{type:'tel',placeholder:'DDD + número'})}${field('responsible2Email','E-mail',{type:'email'})}${field('responsible2Profession','Profissão')}</div>`}${cameraCaptureMarkup('document','Foto frontal do RG ou da habilitação do responsável 1','environment',state.student.hasDocumentPhoto)}`;
@@ -151,7 +150,9 @@
     if(Number(state.student.stepProgress||0)>=8&&allAuthorizationsDone()){
       stopAllCameras();
       if(!previewMode){try{localStorage.removeItem(draftKey);}catch{}}
-      root.innerHTML=`<div class="finish-state"><span class="finish-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p class="eyebrow">${previewMode?'MODO DE TESTE':'FICHA ATUALIZADA'}</p><h2>${previewMode?'Teste concluído':`Obrigada, ${name}!`}</h2><p>${previewMode?'Fluxo finalizado. Nenhuma informação foi enviada ou salva.':`As informações da ficha de ${name} foram salvas e enviadas ao Arabesque Studio. A equipe poderá entrar em contato se precisar confirmar algum dado.`}</p></div>`;
+      const finishTitle=previewMode?'Teste concluído':'Tudo certo!';
+      const finishMessage=previewMode?'Fluxo finalizado. Nenhuma informação foi enviada ou salva.':'Recebemos seus dados, entraremos em contato se precisarmos de algum detalhe';
+      root.innerHTML=`<section class="contract-intro finish-screen" role="status"><div class="contract-intro-card finish-card"><svg class="finish-success-icon" viewBox="0 0 96 96" aria-hidden="true"><path d="M16 50 38 72 82 24" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>${finishTitle}</h1><p>${finishMessage}</p></div></section>`;
       return;
     }
     root.innerHTML=main;
