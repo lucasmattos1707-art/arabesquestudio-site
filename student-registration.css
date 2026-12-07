@@ -35,3 +35,5 @@
 .prompt-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:9px;margin-top:18px}
 @media(max-width:620px){.contract-intro-copy{width:70vw;max-width:70vw;font-size:clamp(24px,6.2vw,28px);line-height:1.4}.step-progress-card{padding:24px 15px}.prompt-actions{display:grid;grid-template-columns:1fr 1fr}.prompt-actions button{padding-inline:10px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.contract-intro-char{opacity:1;animation:none}.contract-start-button:disabled{opacity:1}.step-progress-item.is-next.is-entering .step-progress-icon>img{opacity:1;animation:none}}
+/* Keep the RG camera controls visible without a card behind them. */
+.camera-capture[data-camera="document"]{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
