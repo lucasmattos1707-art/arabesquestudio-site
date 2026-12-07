@@ -277,6 +277,11 @@
     legalCheck.checked=false;legalConfirmButton.disabled=true;legalConfirmButton.textContent=decision?'Confirmar autorização':'Confirmar decisão';
     if(typeof modal.showModal==='function')modal.showModal();
   }
+  function openAuthorizationDeclinePrompt(key){
+    let dialog=document.getElementById('authorization-decline-modal');
+    if(!dialog){dialog=document.createElement('dialog');dialog.id='authorization-decline-modal';dialog.className='confirmation-modal authorization-decline-modal';dialog.innerHTML='<button class="modal-close" type="button" aria-label="Fechar">×</button><p class="modal-eyebrow">AUTORIZAÇÃO OPCIONAL</p><h2>Confirme sua escolha</h2><p class="authorization-decline-copy"></p><label class="legal-check"><input class="authorization-decline-check" type="checkbox"><span>Entendo que sou responsável legal e confirmo que as informações são verdadeiras.</span></label><div class="authorization-decline-actions"><button class="primary-button" type="button" data-decline-choice="authorize" disabled>Autorizar esta opção</button><button class="secondary-button" type="button" data-decline-choice="keep" disabled>Manter minha decisão</button></div>';document.body.append(dialog);dialog.addEventListener('cancel',event=>event.preventDefault());dialog.querySelector('.modal-close').addEventListener('click',()=>dialog.close());const check=dialog.querySelector('.authorization-decline-check'),authorizeButton=dialog.querySelector('[data-decline-choice="authorize"]'),keepButton=dialog.querySelector('[data-decline-choice="keep"]');check.addEventListener('change',()=>{authorizeButton.disabled=keepButton.disabled=!check.checked;});authorizeButton.addEventListener('click',()=>{if(authorizeButton.disabled)return;const selectedKey=dialog.dataset.authorization;dialog.close();saveAuthorization(selectedKey,true);});keepButton.addEventListener('click',()=>{if(keepButton.disabled)return;const selectedKey=dialog.dataset.authorization;dialog.close();saveAuthorization(selectedKey,false);});dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});}
+    const item=authorizations.find(value=>value.key===key);dialog.dataset.authorization=key;dialog.querySelector('.authorization-decline-copy').textContent=`Você escolheu não autorizar ${item.title}. Essa autorização é independente das outras. Você pode autorizar agora ou manter sua decisão.`;dialog.showModal();
+  }
   function openAuthorizationIntro(){
     if(authorizationIntroAcknowledged)return;
     let dialog=document.getElementById('authorization-intro-modal');
@@ -298,7 +303,7 @@
     else if(button.dataset.cameraUpload){button.closest('[data-camera]')?.querySelector('[data-camera-file]')?.click();}
     else if(button.dataset.cameraStart)startCamera(button.dataset.cameraStart,button);
     else if(button.dataset.cameraTake)captureCamera(button.dataset.cameraTake,button);
-    else if(button.dataset.authorization)openAuthorizationConfirmation(button.dataset.authorization,button.dataset.decision==='true');
+    else if(button.dataset.authorization){if(button.dataset.decision==='true')openAuthorizationConfirmation(button.dataset.authorization,true);else openAuthorizationDeclinePrompt(button.dataset.authorization);}
   });
   root.addEventListener('input',event=>{if(event.target.matches('[data-date-input]')){const digits=event.target.value.replace(/\D/g,'').slice(0,8);event.target.value=digits.length>4?`${digits.slice(0,2)}/${digits.slice(2,4)}/${digits.slice(4)}`:digits.length>2?`${digits.slice(0,2)}/${digits.slice(2)}`:digits;}if(event.target.name==='birthDate')setAgeFromBirthDate(event.target.form);if(event.target.form?.id==='step-form'&&state){event.target.closest('.public-field')?.classList.remove('is-saved','is-invalid');saveDraftStep(currentStep,formValues(event.target.form));}});
   root.addEventListener('focusout',event=>{if(event.target.form?.id==='step-form'&&event.target.name)updateFieldStatus(event.target,{requireSecondResponsible:currentStep===2&&secondResponsibleRequired});});
