@@ -56,7 +56,8 @@
 .empty-card p{margin:4px 0}
 .class-actions{display:flex;gap:8px;margin-top:15px;align-items:center}
 .class-card-head{display:flex;align-items:center;gap:10px;margin:0 0 10px}
-.class-card-head .kpi-icon{margin:0!important}
+.class-card-head .kpi-icon{margin:0!important;width:36px;height:36px;padding:0;border-radius:0;background:transparent;color:var(--pink)}
+.class-card-head .kpi-solid{width:36px;height:36px;fill:var(--pink);stroke:none;flex:none}
 .class-card-head>div{min-width:0}
 .class-card-head small{display:block;color:var(--muted);font-size:10px;line-height:1.2}
 .class-card-head h3{margin:1px 0 0;color:var(--pink);font-size:16px;line-height:1.25;overflow-wrap:anywhere}
@@ -64,7 +65,8 @@
 .student-name-table tbody tr{border-bottom:1px solid var(--line)}
 .student-name-table td{padding:12px 10px}
 .student-name-only{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;text-align:left;font-weight:650}
-.student-name-only>span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.student-name-only .avatar{flex:none}
+.student-name-label{min-width:0;flex:1;white-space:normal;overflow-wrap:anywhere}
 .student-view-button{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;color:var(--pink);transition:background .18s,transform .18s}
 .student-view-button:hover{background:var(--soft);transform:scale(1.06)}
 .student-view-button .icon{width:21px;height:21px;stroke:currentColor}
