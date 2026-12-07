@@ -126,3 +126,10 @@ body{background:linear-gradient(145deg,#d94e96 0%,#c44589 54%,#a83f80 100%);colo
 @keyframes stepTransitionReveal{from{opacity:0}to{opacity:1}}
 @media(max-width:620px){.step-transition-screen{padding:18px}.step-transition-content{gap:15px}.step-transition-icon{width:96px;height:96px}.step-transition-content h1{font-size:clamp(30px,8vw,44px)}}
 .step-heading{margin:18px 0 18px}
+.camera-actions.camera-actions-single{display:flex;justify-content:center}
+.camera-actions.camera-actions-single .pink-camera-button,.camera-actions.camera-actions-single .camera-capture-button{width:min(280px,100%)}
+.step-transition-icon{opacity:0;animation:stepTransitionIconReveal 1s ease both}
+.step-transition-line{display:block}
+.step-transition-char{display:inline-block;opacity:0;animation:stepTransitionLetter .25s ease-out var(--char-delay) both}
+@keyframes stepTransitionIconReveal{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
+@keyframes stepTransitionLetter{from{opacity:0;transform:translateY(5px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
