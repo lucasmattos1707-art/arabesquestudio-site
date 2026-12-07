@@ -135,9 +135,8 @@
     const current=authorizations[authorizationCursor]||authorizations[authorizations.length-1];
     const progress=`<div class="authorization-progress" role="progressbar" aria-label="Progresso das autorizações" aria-valuemin="1" aria-valuemax="${authorizations.length}" aria-valuenow="${authorizationCursor+1}">${authorizations.map((item,index)=>`<span class="authorization-dot${typeof saved[item.key]?.decision==='boolean'?' is-complete':''}${index===authorizationCursor?' is-current':''}" aria-hidden="true"></span>`).join('')}</div>`;
     const decision=saved[current.key]?.decision;
-    const status=typeof decision==='boolean'?`<div class="auth-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Decisão registrada: ${decision?'autorizada':'não autorizada'}.</div>`:'';
     const choices=typeof decision==='boolean'?'':`<div class="authorization-buttons"><button class="primary-button authorization-allow-button" type="button" data-authorization="${current.key}" data-decision="true">${current.allowLabel}</button>${current.required?'':`<button class="secondary-button authorization-decline-button" type="button" data-authorization="${current.key}" data-decision="false">${current.declineLabel}</button>`}</div>`;
-    return `<article class="authorization-card">${progress}<h4>${current.title}</h4><p>${current.text}</p>${status}${choices}</article>`;
+    return `<article class="authorization-card">${progress}<h4>${current.title}</h4><p>${current.text}</p>${choices}</article>`;
   }
   function advanceAuthorization(){const saved=state.student.authorizations||{},current=authorizations[authorizationCursor];if(typeof saved[current.key]?.decision!=='boolean'){showFeedbackModal('Confirme esta autorização antes de avançar.');return;}const next=authorizations.findIndex((item,index)=>index>authorizationCursor&&typeof saved[item.key]?.decision!=='boolean');if(next>=0){authorizationCursor=next;render();window.scrollTo({top:0,behavior:'smooth'});return;}if(allAuthorizationsDone())saveStep();}
   function render(){
@@ -267,7 +266,7 @@
       state.student.authorizations=data.authorizations;
       modal.close();pendingAuthorization=null;legalCheck.checked=false;legalConfirmButton.disabled=true;
       if(allAuthorizationsDone()&&Number(state.student.stepProgress)>=8){lastCompletedStep=8;progressModalOpen=true;render();window.scrollTo({top:0,behavior:'smooth'});return;}
-      render();
+      advanceAuthorization();
     }catch(error){showFeedbackModal(error.message||'Não foi possível registrar a decisão.');}
   }
   function openAuthorizationConfirmation(key,decision){
