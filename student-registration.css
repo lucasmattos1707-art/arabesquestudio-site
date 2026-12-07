@@ -86,3 +86,8 @@ body{background:linear-gradient(145deg,#d94e96 0%,#c44589 54%,#a83f80 100%);colo
 @media(max-width:620px){.registration-steps-heading{margin-bottom:18px}.registration-steps-heading img{width:min(230px,68vw);max-height:64px}.step-tab{font-size:11.2px}.step-nav-icon{width:32px;height:32px}.step-nav-icon>img,.step-nav-icon .progress-step-inline-icon{width:28.6px;height:28.6px}.step-nav-name{font-size:11.2px}.step-progress-name{font-size:15.4px}.step-progress-list{column-gap:20px;row-gap:14px}.step-heading{font-size:clamp(16px,4.8vw,22px)}.camera-capture{border-color:#ffffffb8;background:transparent}.camera-capture[data-camera="document"]{border-color:#ffffffb8}}
 .document-attachments .camera-capture{border:1px solid #ffffffb8;background:transparent;box-shadow:none}
 .document-attachments .camera-capture[data-camera="document"]{border-color:#ffffffb8;background:transparent}
+.step-heading{display:flex;justify-content:center;align-items:center;gap:10px}
+.step-heading-icon{display:grid;place-items:center;flex:none;width:34px;height:34px}
+.step-heading-icon>img{display:block;width:32.5px;height:32.5px;object-fit:contain;filter:brightness(0) invert(1)}
+.step-heading-icon .progress-step-inline-icon{width:32.5px;height:32.5px;opacity:1}
+@media(max-width:620px){.step-heading{gap:8px}.step-heading-icon{width:30px;height:30px}.step-heading-icon>img,.step-heading-icon .progress-step-inline-icon{width:28.6px;height:28.6px}}
