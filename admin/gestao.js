@@ -174,6 +174,7 @@
         <label class="wide">Nome do responsável<input name="responsibleName" class="field" maxlength="120" required></label>
         <label class="wide">Telefone / WhatsApp<input name="phone" class="field" inputmode="tel" autocomplete="tel" placeholder="DDD + número" minlength="10" maxlength="15" required></label>
         <label class="wide">Turma (opcional)<select name="classId" class="field">${classSelect()}</select></label>
+        <section class="future-fields wide" aria-label="Dados que poderão ser preenchidos depois"><strong>Complementar depois</strong><span>Foto da aluna</span><span>Data de nascimento</span><span>CPF e RG</span><span>Endereço completo e cidade</span><span>Escola e turno escolar</span><span>Documentos e autorizações</span></section>
         <button class="primary wide" type="submit">Salvar cadastro</button>
       </form>`);
   }
