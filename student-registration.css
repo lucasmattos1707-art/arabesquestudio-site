@@ -37,3 +37,24 @@
 @media(prefers-reduced-motion:reduce){.contract-intro-char{opacity:1;animation:none}.contract-start-button:disabled{opacity:1}.step-progress-item.is-next.is-entering .step-progress-icon>img{opacity:1;animation:none}}
 /* Keep the RG camera controls visible without a card behind them. */
 .camera-capture[data-camera="document"]{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+/* Public registration page uses one uninterrupted pink canvas. */
+body{background:linear-gradient(145deg,#d94e96 0%,#c44589 54%,#a83f80 100%);color:#fff}
+.registration-card{padding:clamp(12px,3vw,28px) 0;border:0;border-radius:0;background:transparent;box-shadow:none;min-height:0;overflow:visible}
+.registration-header .brand,.registration-header .brand span,.registration-header .brand small,.registration-header .private-badge{color:#fff}
+.registration-header .private-badge{border-color:#ffffff9c;background:#ffffff12}
+.prompt-actions{display:grid;grid-template-columns:1fr;gap:10px}
+.prompt-actions button{width:100%;min-height:46px}
+.prompt-actions .prompt-no-button{background:#347fe5;color:#fff;box-shadow:0 6px 18px #193b7b30}
+.camera-actions{flex-wrap:wrap}
+.camera-actions [hidden]{display:none!important}
+.camera-actions .camera-upload-button,.camera-actions .pink-camera-button,.camera-actions .camera-capture-button{min-height:46px;padding:11px 19px}
+.camera-capture-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid transparent;border-radius:12px;background:#347fe5;color:#fff;font-weight:750;box-shadow:0 6px 18px #193b7b30}
+.camera-capture-button svg{width:21px;height:21px;color:#fff}
+.camera-capture-button:hover{background:#286fcf}
+.step-progress-item.is-just-completed .step-progress-icon>img{animation:progressCompletedIconReveal 1s ease-out both}
+.progress-step-inline-icon{display:block;width:54px;height:54px;opacity:.65;transition:opacity .55s ease,transform .55s ease}
+.is-complete .progress-step-inline-icon{opacity:1;transform:scale(1.05)}
+.is-just-completed .progress-step-inline-icon{animation:progressCompletedIconReveal 1s ease-out both}
+@keyframes progressCompletedIconReveal{from{opacity:.2}to{opacity:1}}
+@media(max-width:620px){.step-progress-list{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(103px,auto))}.progress-step-inline-icon{width:46px;height:46px}.prompt-actions{grid-template-columns:1fr}.camera-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.camera-actions .camera-upload-button,.camera-actions .pink-camera-button{width:100%;padding-inline:10px;font-size:12px}.camera-actions .camera-capture-button{grid-column:1/-1;width:100%}}
+@media(prefers-reduced-motion:reduce){.step-progress-item.is-just-completed .step-progress-icon>img{opacity:1;animation:none}}
