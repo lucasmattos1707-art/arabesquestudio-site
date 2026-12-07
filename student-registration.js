@@ -162,7 +162,7 @@
       stopAllCameras();
       if(!previewMode){try{localStorage.removeItem(draftKey);}catch{}}
       const finishTitle=previewMode?'Recebemos seus dados':'Tudo certo!';
-      const finishMessage=previewMode?'Fluxo finalizado. Nenhuma informação foi enviada ou salva.':'Recebemos seus dados, entraremos em contato se precisarmos de algum detalhe';
+      const finishMessage='Recebemos seus dados, entraremos em contato se precisarmos de algum detalhe';
       root.innerHTML=`<section class="contract-intro finish-screen" role="status"><div class="contract-intro-card finish-card"><h1>${finishTitle}</h1><svg class="finish-success-icon" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="43" fill="#f4def4"/><path d="M16 50 38 72 82 24" fill="none" stroke="#bd4384" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><p>${finishMessage}</p></div></section>`;
       return;
     }
