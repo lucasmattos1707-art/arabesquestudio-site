@@ -34,6 +34,7 @@
 .future-fields strong{grid-column:1/-1;font-size:12px;color:rgba(233,43,121,.5)}
 .mobile-admin-link{display:grid;justify-items:center;gap:3px;min-width:52px;padding:4px;color:var(--pink);font-size:10px;text-decoration:none}
 .mobile-admin-link .icon{width:21px;height:21px}
+.fictional-mark{display:inline-block;margin-left:4px;color:var(--muted);font-size:10px;font-weight:650;line-height:1;vertical-align:super}
 @media(max-width:650px){.top-actions{gap:7px}.search{width:min(42vw,220px)}.general-toggle{width:38px;height:38px}.section-head{align-items:flex-start}}
 .student-cell{width:100%;justify-content:flex-start;text-align:left}
 .student-cell-copy{display:grid;justify-items:start;align-content:center;min-width:0;text-align:left}
@@ -67,3 +68,4 @@
 .finance-summary{margin-bottom:15px}
 .data-table .student-cell .avatar{flex:none}
 @media(max-width:650px){.photo-picker{min-height:92px}.photo-preview,.photo-placeholder{width:76px;height:76px}.student-cell{gap:8px}.student-cell-copy b{white-space:normal}.data-table td{vertical-align:middle}}
+@media(max-width:970px){.mobile-menu{background:var(--pink);color:#fff;border-color:var(--pink)}}

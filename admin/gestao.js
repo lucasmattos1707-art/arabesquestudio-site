@@ -35,6 +35,12 @@
     ['relatorios','Relatórios','chart'],['configuracoes','Configurações','settings']
   ];
   const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.file}</svg>`;
+  const KPI_SOLID = {
+    users:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.4 0-8 2.6-8 6v2h16v-2c0-3.4-3.6-6-8-6ZM17 4a3.5 3.5 0 0 1 0 7 6 6 0 0 0 0-7Zm1 9c3 .5 5 2.7 5 5.5V21h-4v-2c0-2.4-1-4.4-2.7-6H18Z"/>',
+    user:'<path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5.5 0-9 3-9 6.5V22h18v-1.5C21 17 17.5 14 12 14Z"/>',
+    clock:'<path fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm-1.2 5a1.2 1.2 0 0 1 2.4 0v5.4l3.5 2.2a1.2 1.2 0 1 1-1.3 2l-4-2.5a1.2 1.2 0 0 1-.6-1V6Z"/>',
+    money:'<path fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm1 4v1.1c1.8.2 3.2 1.2 3.6 2.8l-2.2.6c-.3-.9-1.1-1.4-2.4-1.4-1.1 0-1.8.5-1.8 1.2 0 .8 1 1.1 2.5 1.5 2.1.5 4.1 1.3 4.1 3.7 0 2-1.5 3.3-3.8 3.5V19h-2v-1.1c-2.1-.3-3.6-1.4-4-3.2l2.3-.6c.3 1.1 1.3 1.7 2.8 1.7 1.3 0 2.1-.5 2.1-1.3 0-.9-1-1.2-2.6-1.6-2.1-.5-4-1.2-4-3.6 0-1.9 1.4-3.1 3.4-3.3V5h2Z"/>'
+  };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money = value => Number(value || 0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
   const dateBR = value => value ? String(value).slice(0,10).split('-').reverse().join('/') : 'Não informado';
@@ -48,6 +54,7 @@
   };
   const pill = value => `<span class="pill ${['Confirmado','Convertido','Ativa','Em dia'].includes(value) ? 'ok' : 'wait'}">${esc(value || 'Cadastro')}</span>`;
   const cardTitle = (ic,label,extra='') => `<h3 class="card-title">${icon(ic)}${esc(label)}${extra}</h3>`;
+  const fictitiousTitle = (ic,label,extra='') => `<h3 class="card-title">${icon(ic)}${esc(label)}<sup class="fictional-mark" title="Dados fictícios" aria-label="Dados fictícios">*</sup>${extra}</h3>`;
   const pageHead = (title,description,action='') => `<div class="section-head"><div><h2>${esc(title)}</h2><p>${esc(description)}</p></div>${action}</div>`;
   const buttonLink = (label,page) => `<button class="link" type="button" data-page="${page}">${esc(label)} ›</button>`;
   const closeButton = () => `<button class="icon-btn" type="button" data-action="close" aria-label="Fechar">${icon('close')}</button>`;
@@ -152,12 +159,12 @@
     return `<div class="subgrid">${list.map(group => `<section class="card class-card"><div class="kpi-icon" style="margin-bottom:12px">${icon('layers')}</div><h3>${esc(group.name)}</h3><p>${esc(group.ageRange)} · ${esc(group.modality)}</p><p>${esc(group.teacher)} · ${esc(group.days)} às ${esc(group.time)}</p><div class="progress"><span style="width:${Math.min(100,Number(group.enrolled)/Math.max(1,Number(group.capacity))*100)}%"></span></div><div class="row"><b>${esc(group.enrolled)}/${esc(group.capacity)} matriculadas</b> · <span class="tiny">${esc(group.available)} vagas</span></div><div class="class-actions"><button class="secondary" type="button" data-class="${esc(group.id)}">Ver turma</button><button class="link" type="button" data-attendance="${esc(group.id)}">Chamada ›</button></div></section>`).join('')}</div>`;
   }
 
-  function statCard(ic,value,label,page,missing=false) {
-    return `<button type="button" class="card kpi${missing?' future-card':''}" data-page="${page}"><span class="kpi-top">${icon(ic)}<b>${esc(value)}</b></span><span class="kpi-label">${esc(label)}</span></button>`;
+  function statCard(ic,value,label,page,fictitious=false) {
+    return `<button type="button" class="card kpi" data-page="${page}"><span class="kpi-top"><svg class="kpi-solid" viewBox="0 0 24 24" aria-hidden="true">${KPI_SOLID[ic] || KPI_SOLID.user}</svg><b>${esc(value)}</b></span><span class="kpi-label">${esc(label)}${fictitious?'<sup class="fictional-mark" title="Dado fictício" aria-label="Dado fictício">*</sup>':''}</span></button>`;
   }
 
-  function unavailableCard(title,description,ic='file') {
-    return `<section class="card future-card"><h3 class="card-title">${icon(ic)}${esc(title)}</h3><p class="future-label">${esc(description)}</p></section>`;
+  function fictionalRow(name,note,trailing='') {
+    return `<div class="mini-row demo-row">${avatar()}<span class="student-mini-copy"><span class="mini-name">${esc(name)}</span><span class="mini-sub">${esc(note)}</span></span>${trailing?`<span class="push tiny">${esc(trailing)}</span>`:''}</div>`;
   }
 
   function ageBands() {
@@ -168,24 +175,24 @@
   }
 
   function todayClasses() {
-    const weekday = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][new Date().getDay()];
-    const list = classes.filter(group => String(group.days).toLowerCase().includes(weekday.toLowerCase()));
-    return list.length ? list.map(group=>`<button type="button" class="mini-row" data-class="${esc(group.id)}"><span class="time">${esc(group.time)}</span><span><span class="mini-name">${esc(group.name)}</span><span class="mini-sub">${esc(group.ageRange)}</span></span><span class="push tiny">${esc(group.enrolled)}/${esc(group.capacity)}</span></button>`).join('') : '<div class="empty">Nenhum horário cadastrado para hoje.</div>';
+    return [['14:00','Ballet Baby','3–5 anos','12/15'],['15:00','Ballet Infantil I','6–8 anos','14/15']].map(([time,name,age,vacancies])=>`<div class="mini-row demo-row"><span class="time">${time}</span><span><span class="mini-name">${name}</span><span class="mini-sub">${age}</span></span><span class="push tiny">${vacancies}</span></div>`).join('');
   }
 
   function dashboard() {
     const activeCount = students.filter(student => ['Confirmado','Convertido'].includes(student.status)).length;
-    const birthdays = students.filter(student => student.birthDate && new Date(`${String(student.birthDate).slice(0,10)}T12:00:00`).getMonth() === new Date().getMonth()).slice(0,3);
     const recent = students.slice(0,3);
-    return `<div class="kpis">${statCard('users',students.length,'Alunas matriculadas','alunas')}${statCard('user',activeCount,'Alunas ativas','alunas')}${statCard('clock','0','Mensalidades atrasadas','financeiro',true)}${statCard('money','R$ 0,00','Recebido no mês','financeiro',true)}</div>
+    const alerts=[['12 mensalidades em atraso','financeiro','alert'],['8 autorizações pendentes','autorizacoes','shield'],['4 documentos pendentes','documentos','file'],['7 matrículas para renovação','matriculas','calendar'],['2 planos próximos do término','financeiro','clock']];
+    return `<div class="kpis">${statCard('users',students.length,'Alunas matriculadas','alunas')}${statCard('user',activeCount,'Alunas ativas','alunas')}${statCard('clock','12','Mensalidades atrasadas','financeiro',true)}${statCard('money','R$ 17.840,00','Recebido no mês','financeiro',true)}</div>
       <div class="dashgrid"><div class="dashleft"><div class="twocol">
         <section class="card future-content">${cardTitle('money','Resumo financeiro do mês',buttonLink('Detalhes','financeiro'))}<div class="finance-flex"><div class="finance-values"><div class="finance-row">Total recebido <b class="unavailable-text">R$ 0,00</b></div><div class="finance-row">Total a receber <b class="unavailable-text">R$ 0,00</b></div><div class="finance-row">Atrasados <b class="unavailable-text">R$ 0,00</b></div><div class="finance-row">Descontos <b class="unavailable-text">R$ 0,00</b></div></div><div class="donut donut-empty"><div class="donut-inner"><b>R$ 0,00</b><small>Previsto no mês</small></div></div></div><div class="legend unavailable-text"><span><i class="swatch"></i>Recebido —</span><span><i class="swatch" style="background:#f8bad4"></i>A receber —</span></div></section>
         <section class="card">${cardTitle('users','Alunas por faixa etária')}${ageBands()}</section></div>
-        <div class="threecol"><section class="card">${cardTitle('calendar','Turmas de hoje',buttonLink('Agenda','turmas'))}<div class="mini-list">${todayClasses()}</div></section>
-        <section class="card future-content">${cardTitle('trend','Frequência da semana')}<div class="stat-large unavailable-text">—</div><span class="tiny unavailable-text">Presença média · fluxo de chamada ainda não conectado</span><svg class="linechart" viewBox="0 0 200 100" preserveAspectRatio="none" aria-label="Gráfico semanal sem dados"><path d="M0 90H200" fill="none" stroke="#e8dce4" stroke-width="2" stroke-dasharray="4 5"/></svg><div class="barlabels"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span></div></section>
-        <section class="card future-content">${cardTitle('layers','Contratos e planos')}<div class="donut plan-donut donut-empty"><div class="donut-inner"><b>—</b><small>Planos ativos</small></div></div><div class="plan-legend unavailable-text"><div><i class="swatch"></i>Mensal <b>—</b></div><div><i class="swatch" style="background:#f58db7"></i>Semestral <b>—</b></div><div><i class="swatch" style="background:#f9c8dc"></i>Anual <b>—</b></div></div></section></div>
+        <div class="threecol"><section class="card">${fictitiousTitle('calendar','Turmas de hoje',buttonLink('Agenda','turmas'))}<div class="mini-list">${todayClasses()}</div></section>
+        <section class="card">${fictitiousTitle('trend','Frequência da semana')}<div class="stat-large">92%</div><span class="tiny">Presença média <b class="green-t">↑ 3%</b></span><svg class="linechart" viewBox="0 0 200 100" preserveAspectRatio="none" aria-label="Frequência semanal fictícia"><defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#ef5a99" stop-opacity=".5"/><stop offset="1" stop-color="#fce5ef" stop-opacity=".2"/></linearGradient></defs><path d="M0 70L50 48L100 60L150 32L200 19V94H0Z" fill="url(#area)"/><path d="M0 70L50 48L100 60L150 32L200 19" fill="none" stroke="#e92b79" stroke-width="2.5"/>${[[0,70],[50,48],[100,60],[150,32],[200,19]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#e92b79" stroke="white"/>`).join('')}</svg><div class="barlabels"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span></div></section>
+        <section class="card">${fictitiousTitle('layers','Contratos e planos')}<div class="donut plan-donut"><div class="donut-inner"><b>164</b><small>Planos ativos</small></div></div><div class="plan-legend">${[['Mensal','62%','#e92b79'],['Semestral','24%','#f58db7'],['Anual','14%','#f9c8dc']].map(a=>`<div><i class="swatch" style="background:${a[2]}"></i>${a[0]}<b>${a[1]}</b></div>`).join('')}</div></section></div>
         <div class="twocol"><section class="card banner"><small>Uma nova temporada</small><h2>Plano<br>2027</h2><button type="button" data-page="matriculas">Ver cadastros ›</button></section><section class="card">${cardTitle('users','Cadastros recentes',buttonLink('Ver todas','alunas'))}${recent.map((student,index)=>studentMini(student,index===0?'Mais recente':student.responsibleName)).join('') || '<p class="empty">Nenhum cadastro ainda.</p>'}</section></div>
-      </div><div class="dashright">${unavailableCard('Alertas e pendências','Mensalidades, autorizações e documentos ainda não têm dados conectados.','bell')}${unavailableCard('Aniversariantes do mês',birthdays.length?'A lista usa a data de nascimento preenchida na ficha.':'Preencha a data de nascimento nas fichas para mostrar aniversariantes.','gift')}${unavailableCard('Próximos eventos','Ainda não há calendário de eventos conectado.','calendar')}</div></div>`;
+      </div><div class="dashright"><section class="card">${fictitiousTitle('bell','Alertas e pendências','<span class="count">5</span>')}${alerts.map((a,i)=>`<button class="mini-row" type="button" data-page="${a[1]}"><span class="alert-icon ${i>2?'warn':''}">${icon(a[2])}</span><span class="mini-name">${esc(a[0])}</span><span class="push">${icon('chevron')}</span></button>`).join('')}</section>
+      <section class="card">${fictitiousTitle('gift','Aniversariantes do mês')}${fictionalRow('Maria Clara Alves','6 anos · 12 de dezembro')}${fictionalRow('Isabela Martins','9 anos · 18 de dezembro')}${fictionalRow('Luiza Ferreira','8 anos · 27 de dezembro')}</section>
+      <section class="card">${fictitiousTitle('calendar','Próximos eventos')}${[['20','DEZ','Encontro de fim de ano','Evento demonstrativo'],['10','JAN','Início do Plano 2027','Retorno das aulas']].map(e=>`<div class="mini-row demo-row"><span class="event-date"><b>${e[0]}</b><small>${e[1]}</small></span><span><span class="mini-name">${e[2]}</span><span class="mini-sub">${e[3]}</span></span></div>`).join('')}</section></div></div>`;
   }
 
   function alunasPage() {
@@ -271,7 +278,7 @@
   function go(page) {
     if (!pageRenderers[page]) return;
     current=page; renderNav();
-    const labels={dashboard:['Olá, Arabesque! 👋','Aqui está o resumo do Studio.'],alunas:['Cadastro de alunas','Arabesque Studio de Dança · Gestão'],turmas:['Turmas e horários','Arabesque Studio de Dança · Gestão'],matriculas:['Matrículas','Arabesque Studio de Dança · Gestão'],financeiro:['Financeiro','Arabesque Studio de Dança · Gestão'],frequencia:['Frequência','Arabesque Studio de Dança · Gestão'],autorizacoes:['Autorizações','Arabesque Studio de Dança · Gestão'],documentos:['Documentos','Arabesque Studio de Dança · Gestão'],notificacoes:['Notificações','Arabesque Studio de Dança · Gestão'],relatorios:['Relatórios','Arabesque Studio de Dança · Gestão'],configuracoes:['Configurações','Arabesque Studio de Dança · Gestão']};
+    const labels={dashboard:['Olá, Arabesque','Aqui está o resumo do Studio.'],alunas:['Cadastro de alunas','Arabesque Studio de Dança · Gestão'],turmas:['Turmas e horários','Arabesque Studio de Dança · Gestão'],matriculas:['Matrículas','Arabesque Studio de Dança · Gestão'],financeiro:['Financeiro','Arabesque Studio de Dança · Gestão'],frequencia:['Frequência','Arabesque Studio de Dança · Gestão'],autorizacoes:['Autorizações','Arabesque Studio de Dança · Gestão'],documentos:['Documentos','Arabesque Studio de Dança · Gestão'],notificacoes:['Notificações','Arabesque Studio de Dança · Gestão'],relatorios:['Relatórios','Arabesque Studio de Dança · Gestão'],configuracoes:['Configurações','Arabesque Studio de Dança · Gestão']};
     document.getElementById('pageTitle').textContent=labels[page][0]; document.getElementById('pageSubtitle').textContent=labels[page][1];
     content.innerHTML=pageRenderers[page](); document.getElementById('globalSearchBox').hidden=page==='turmas';
     window.scrollTo(0,0); loadPhotoImages(content);
