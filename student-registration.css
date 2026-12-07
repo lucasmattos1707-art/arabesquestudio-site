@@ -178,3 +178,13 @@ body{background:linear-gradient(145deg,#d94e96 0%,#c44589 54%,#a83f80 100%);colo
 .public-control:has(>input:-webkit-autofill)>input:-webkit-autofill,.public-control:has(>textarea:-webkit-autofill)>textarea:-webkit-autofill{position:relative;z-index:2;background:transparent!important;background-color:transparent!important;background-image:none!important;-webkit-box-shadow:0 0 0 1000px transparent inset!important;box-shadow:0 0 0 1000px transparent inset!important}
 .public-control:has(>input:-webkit-autofill)>.field-success,.public-control:has(>input:-webkit-autofill)>.field-error{z-index:3}
 .contract-intro,.contract-intro *,.step-progress-screen,.step-progress-screen *,.step-transition-screen,.step-transition-screen *{caret-color:transparent!important}
+.authorization-intro-copy{font-size:clamp(33px,6.3vw,46.5px)}
+.authorization-decline-modal{width:min(540px,calc(100% - 28px));padding:clamp(26px,6vw,40px);border-color:#ffffffaa;background:linear-gradient(145deg,#a88cc9 0%,#c4a9df 54%,#a78ac9 100%);color:#fff;text-align:center}
+.authorization-decline-modal .modal-close{border-color:#ffffff90;background:#ffffff26;color:#fff}
+.authorization-decline-modal h2{margin:12px 0 10px;color:#fff;font-size:clamp(30px,6vw,42px);font-weight:750;text-align:center}
+.authorization-decline-modal .authorization-decline-copy{max-width:470px;margin:0 auto 16px;color:#fff!important;font-size:clamp(21px,4.5vw,28px);font-weight:700;line-height:1.35;text-align:center}
+.authorization-decline-modal .legal-check{background:#ffffff20;border:1px solid #ffffff50;color:#fff;font-size:16px;line-height:1.4;text-align:left}
+.authorization-decline-actions button{min-height:56px;font-size:18px}
+.authorization-decline-actions .authorization-keep-button{border:1px solid #fff;background:#fff;color:#c21870;font-weight:800}
+@media(max-width:620px){.authorization-intro-copy{font-size:34.5px}}
+.authorization-card h4{margin-bottom:16px}
