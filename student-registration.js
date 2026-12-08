@@ -48,6 +48,7 @@
   let previewStarted = false;
   let pendingAuthorization = null;
   let busy = false;
+  let stepShortcutStartedAt = 0;
   const cameraPhotos = {};
   const cameraStreams = {};
   let uploadedDocuments = [];
@@ -170,6 +171,13 @@
   }  function allAuthorizationsDone(){
     const saved=state?.student?.authorizations||{};
     return authorizations.every(item=>typeof saved[item.key]?.decision==='boolean')&&saved.participation?.decision===true;
+  }
+  function jumpToShortcutStep(step){
+    if(!state||!started()||progressModalOpen||progressAdvancing||busy||step<1||step>steps.length)return;
+    stopAllCameras();
+    currentStep=step;
+    render();
+    window.scrollTo({top:0,behavior:'smooth'});
   }
   async function request(path,options={}){
     if(previewMode){
@@ -310,6 +318,15 @@
     else if(button.dataset.cameraStart)startCamera(button.dataset.cameraStart,button);
     else if(button.dataset.cameraTake)captureCamera(button.dataset.cameraTake,button);
     else if(button.dataset.authorization){if(button.dataset.decision==='true')openAuthorizationConfirmation(button.dataset.authorization,true);else openAuthorizationDeclinePrompt(button.dataset.authorization);}
+  });
+  document.addEventListener('keydown',event=>{
+    if(!matchMedia('(hover: hover) and (pointer: fine)').matches||event.isComposing||event.altKey||event.metaKey)return;
+    const target=event.target;
+    if(target instanceof Element&&target.closest('input,textarea,select,[contenteditable="true"],dialog[open]')){stepShortcutStartedAt=0;return;}
+    if(event.key.toLowerCase()==='c'&&!event.ctrlKey&&!event.shiftKey){stepShortcutStartedAt=Date.now();return;}
+    const digit=Number(event.key);
+    if(stepShortcutStartedAt&&Date.now()-stepShortcutStartedAt<=2000&&Number.isInteger(digit)&&digit>=1&&digit<=steps.length){event.preventDefault();stepShortcutStartedAt=0;jumpToShortcutStep(digit);return;}
+    stepShortcutStartedAt=0;
   });
   root.addEventListener('input',event=>{if(event.target.matches('[data-date-input]')){const digits=event.target.value.replace(/\D/g,'').slice(0,8);event.target.value=digits.length>4?`${digits.slice(0,2)}/${digits.slice(2,4)}/${digits.slice(4)}`:digits.length>2?`${digits.slice(0,2)}/${digits.slice(2)}`:digits;}if(event.target.name==='birthDate')setAgeFromBirthDate(event.target.form);if(event.target.form?.id==='step-form'&&state){event.target.closest('.public-field')?.classList.remove('is-saved','is-invalid');saveDraftStep(currentStep,formValues(event.target.form));}});
   root.addEventListener('focusout',event=>{if(event.target.form?.id==='step-form'&&event.target.name)updateFieldStatus(event.target,{requireSecondResponsible:currentStep===2&&secondResponsibleRequired});});
