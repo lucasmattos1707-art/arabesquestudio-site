@@ -6,6 +6,13 @@
   const drawer = document.getElementById('drawer');
   const overlay = document.getElementById('overlay');
   const toastNode = document.getElementById('toast');
+  const cryptoHoldProgress = document.createElement('div');
+  cryptoHoldProgress.className = 'crypto-hold-progress';
+  cryptoHoldProgress.setAttribute('aria-hidden', 'true');
+  cryptoHoldProgress.innerHTML = `<div class="crypto-hold-indicator"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="crypto-hold-track" cx="32" cy="32" r="27"></circle><circle class="crypto-hold-ring" cx="32" cy="32" r="27"></circle></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/></svg></div><span>Segure para abrir a ficha protegida</span>`;
+  document.body.append(cryptoHoldProgress);
+  let cryptoHoldTimer=0, cryptoHoldFrame=0, cryptoHoldStartedAt=0, cryptoHoldRow=null;
+  let cryptoHoldStartX=0, cryptoHoldStartY=0, suppressStudentClickUntil=0;
   let activeRegistrationStudent=null;
   const icons = {
     home:'<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',
@@ -139,8 +146,52 @@
 
   function studentRows(list) {
     if (!list.length) return '<tr><td class="empty">Nenhuma aluna encontrada.</td></tr>';
-    return list.map(student => `<tr><td><div class="student-name-only"><span class="student-avatar-open" data-student-open data-student="${esc(student.id)}" role="button" tabindex="0" aria-label="Abrir ficha de ${esc(student.studentName)}">${avatar(student)}</span><span class="student-name-label" data-student-open data-student="${esc(student.id)}" role="button" tabindex="0" aria-label="Abrir ficha de ${esc(student.studentName)}">${esc(student.studentName)}</span><button class="student-view-button" type="button" data-student="${esc(student.id)}" aria-label="Ver ficha de ${esc(student.studentName)}" title="Ver ficha">${icon('eye')}</button></div></td></tr>`).join('');
+    return list.map(student => `<tr data-student-row data-student="${esc(student.id)}"><td><div class="student-name-only"><span class="student-avatar-open" data-student-open data-student="${esc(student.id)}" role="button" tabindex="0" aria-label="Abrir ficha de ${esc(student.studentName)}">${avatar(student)}</span><span class="student-name-label" data-student-open data-student="${esc(student.id)}" role="button" tabindex="0" aria-label="Abrir ficha de ${esc(student.studentName)}">${esc(student.studentName)}</span><button class="student-view-button" type="button" data-student="${esc(student.id)}" aria-label="Ver ficha de ${esc(student.studentName)}" title="Ver ficha">${icon('eye')}</button></div></td></tr>`).join('');
   }
+
+  function stopCryptoHold() {
+    clearTimeout(cryptoHoldTimer); cryptoHoldTimer=0;
+    cancelAnimationFrame(cryptoHoldFrame); cryptoHoldFrame=0;
+    document.body.classList.remove('crypto-hold-active');
+    cryptoHoldProgress.style.setProperty('--crypto-hold-progress', '0');
+    cryptoHoldRow=null;
+  }
+  function animateCryptoHold() {
+    if(!cryptoHoldRow)return;
+    const progress=Math.min(1,(performance.now()-cryptoHoldStartedAt)/2000);
+    cryptoHoldProgress.style.setProperty('--crypto-hold-progress', String(progress));
+    const ring=cryptoHoldProgress.querySelector('.crypto-hold-ring');
+    if(ring)ring.style.strokeDashoffset=String(169.65*(1-progress));
+    if(progress<1) cryptoHoldFrame=requestAnimationFrame(animateCryptoHold);
+  }
+  document.addEventListener('pointerdown',event=>{
+    if(event.pointerType!=='touch')return;
+    const row=event.target.closest?.('[data-student-row]'); if(!row)return;
+    stopCryptoHold(); cryptoHoldRow=row;
+    cryptoHoldStartX=event.clientX; cryptoHoldStartY=event.clientY; cryptoHoldStartedAt=performance.now();
+    cryptoHoldProgress.classList.add('is-visible'); document.body.classList.add('crypto-hold-active');
+    cryptoHoldFrame=requestAnimationFrame(animateCryptoHold);
+    cryptoHoldTimer=setTimeout(()=>{
+      if(!cryptoHoldRow)return;
+      const studentId=cryptoHoldRow.dataset.student;
+      suppressStudentClickUntil=Date.now()+900;
+      stopCryptoHold(); cryptoHoldProgress.classList.remove('is-visible');
+      openRegistrationDetails(studentId);
+    },2000);
+  },{passive:true});
+  document.addEventListener('pointermove',event=>{
+    if(!cryptoHoldRow)return;
+    if(Math.hypot(event.clientX-cryptoHoldStartX,event.clientY-cryptoHoldStartY)>14){
+      stopCryptoHold(); cryptoHoldProgress.classList.remove('is-visible');
+    }
+  },{passive:true});
+  document.addEventListener('pointerup',()=>{
+    if(!cryptoHoldRow)return;
+    stopCryptoHold(); cryptoHoldProgress.classList.remove('is-visible');
+  },{passive:true});
+  document.addEventListener('pointercancel',()=>{
+    stopCryptoHold(); cryptoHoldProgress.classList.remove('is-visible');
+  },{passive:true});
 
   function studentTable(list = filteredStudents()) {
     return `<div class="tablewrap"><table class="data-table student-name-table"><thead><tr><th>Aluna</th></tr></thead><tbody id="studentTable">${studentRows(list)}</tbody></table></div>`;
@@ -490,6 +541,11 @@
   document.addEventListener('click',event=>{
     const documentButton=event.target.closest('[data-registration-document]');
     if(documentButton){downloadRegistrationDocument(documentButton.dataset.studentId,documentButton.dataset.registrationDocument,documentButton);return;}
+    const studentRow=event.target.closest('[data-student-row]');
+    if(studentRow){
+      if(Date.now()<suppressStudentClickUntil){event.preventDefault();event.stopPropagation();return;}
+      openStudent(studentRow.dataset.student,'personal'); return;
+    }
     const studentOpen=event.target.closest('[data-student-open]');
     if(studentOpen){openStudent(studentOpen.dataset.student,'personal');return;}
     const button=event.target.closest('button'); if(!button)return;
@@ -512,10 +568,11 @@
   });
 
   document.addEventListener('contextmenu',event=>{
-    const studentName=event.target.closest?.('.student-name-label');
-    if(!studentName)return;
+    const studentRow=event.target.closest?.('[data-student-row]');
+    if(!studentRow)return;
     event.preventDefault();
-    openRegistrationDetails(studentName.dataset.student);
+    if(event.pointerType==='touch'||window.matchMedia('(pointer: coarse)').matches)return;
+    openRegistrationDetails(studentRow.dataset.student);
   });
 
   document.addEventListener('input',event=>{

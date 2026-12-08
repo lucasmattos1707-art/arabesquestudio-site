@@ -144,3 +144,15 @@
 .drawer.registration-full-modal{left:50%;right:auto;top:50%;bottom:auto;width:min(860px,calc(100vw - 36px));max-height:min(90vh,920px);border-radius:20px;transform:translate(-50%,-46%);opacity:0;transition:transform .22s ease,opacity .22s ease}.drawer.registration-full-modal.show{transform:translate(-50%,-50%);opacity:1}.full-registration-loading,.registration-protected{padding:28px 12px;text-align:center;color:var(--muted)}.registration-protected svg{width:42px;height:42px;color:var(--pink)}.registration-protected h3{color:var(--ink);margin:12px 0 8px}.registration-protected p{max-width:520px;margin:0 auto;line-height:1.6}.full-registration-step{padding:16px 0;border-top:1px solid var(--line)}.full-registration-step h3,.full-registration-photo h3{margin:0 0 12px;color:var(--wine);font-size:16px}.full-registration-photo{padding:12px 0;border-top:1px solid var(--line)}.full-registration-photo img{display:block;max-width:100%;max-height:340px;margin:0 auto;border-radius:12px;object-fit:contain;background:#fff8fc}.registration-full-modal .detail-list{margin-top:8px}
 .registration-create-link{margin-top:20px;min-width:min(280px,100%)}
 .registration-protected--compact{padding:14px 0 18px;border-bottom:1px solid var(--line)}
+.student-name-table tbody tr[data-student-row]{cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background-color .16s ease}
+.student-name-table tbody tr[data-student-row]:hover{background:#fff7fb}
+.crypto-hold-progress{position:fixed;inset:0;z-index:10000;display:grid;align-content:center;justify-items:center;gap:14px;background:rgba(58,20,43,.32);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);color:#fff;font-size:14px;font-weight:700;letter-spacing:.2px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility .18s ease}
+.crypto-hold-progress.is-visible{opacity:1;visibility:visible}
+.crypto-hold-indicator{position:relative;display:grid;width:82px;height:82px;place-items:center}
+.crypto-hold-indicator>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.crypto-hold-track,.crypto-hold-ring{fill:none;stroke-width:4}
+.crypto-hold-track{stroke:#ffffff55}
+.crypto-hold-ring{stroke:#fff;stroke-linecap:round;stroke-dasharray:169.65;stroke-dashoffset:169.65}
+.crypto-hold-indicator>.icon{width:31px;height:31px;color:#fff;stroke-width:2.2}
+.crypto-hold-progress>span{padding:0 20px;text-align:center}
+.crypto-hold-active .shell,.crypto-hold-active .mobile-bottom,.crypto-hold-active #overlay,.crypto-hold-active #drawer,.crypto-hold-active .toast{opacity:0!important;pointer-events:none!important;transition:opacity 2s ease!important}
