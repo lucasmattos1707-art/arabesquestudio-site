@@ -378,7 +378,7 @@
         drawer.querySelector('[data-action="close"]')?.focus(); return;
       }
       const full=result.student||{}, data=full.registrationData||{}; activeRegistrationStudent=full;
-      const photoBlock=(type,label,available)=>`<section class="full-registration-photo"><h3>${esc(label)}</h3>${available?`<img data-registration-asset="${esc(id)}" data-asset-type="${type}" alt="${esc(label)}">`:'<p class="field-hint">Nenhuma imagem enviada.</p>'}${type==='responsible-photo'?`<button class="secondary responsible-photo-replace" type="button" data-action="replace-responsible-photo" data-student-id="${esc(id)}">Trocar foto do responsável</button><input class="responsible-photo-file" type="file" accept="image/png,image/jpeg,image/webp" data-responsible-photo-student="${esc(id)}" hidden>`:''}</section>`;
+      const photoBlock=(type,label,available)=>`<section class="full-registration-photo"><h3>${esc(label)}</h3>${available?`<img data-registration-asset="${esc(id)}" data-asset-type="${type}" alt="${esc(label)}">`:'<p class="field-hint">Nenhuma imagem enviada.</p>'}</section>`;
       drawer.innerHTML=`<div class="drawer-head"><div><h2>${esc(full.studentName||student.studentName)}</h2><span class="tiny">${esc(full.className||'Sem turma')}</span></div><button class="student-delete-button" type="button" data-student-delete="${esc(student.id)}" aria-label="Excluir aluna" title="Excluir aluna">${icon('trash')}</button>${closeButton()}</div>${photoBlock('student-photo','Foto da aluna',full.hasStudentPhoto)}${photoBlock('responsible-photo','Foto do responsável',full.hasResponsiblePhoto)}${photoBlock('document-photo','Foto do RG ou habilitação',full.hasResponsibleDocumentPhoto)}${registrationStepMarkup(data,1,'Responsável principal',full)}${registrationStepMarkup(data,2,'Responsável secundário',full)}${registrationStepMarkup(data,4,'Dados da aluna',full)}${registrationStepMarkup(data,5,'Dados financeiros',full)}${registrationStepMarkup(data,6,'Informações de saúde',full)}${registrationStepMarkup(data,7,'Documentos da aluna',full)}${registrationStepMarkup(data,8,'Dados e autorizações',full)}${details(authorizationRows(full))}`;
       drawer.querySelector('[data-action="close"]')?.focus(); loadRegistrationAssets(drawer);
     } catch(error) { if(drawer.classList.contains('show')) drawer.innerHTML=`<div class="drawer-head"><div><h2>Não foi possível abrir a ficha</h2></div>${closeButton()}</div><p class="notice">${esc(error.message||'Tente novamente em instantes.')}</p>`; }
@@ -387,19 +387,6 @@
     root.querySelectorAll('[data-registration-asset]').forEach(async node=>{
       try { const response=await fetch(`${API}/general-management/students/${encodeURIComponent(node.dataset.registrationAsset)}/registration-assets/${encodeURIComponent(node.dataset.assetType)}`,{headers:{Authorization:`Bearer ${token}`}}); if(!response.ok)return; const url=URL.createObjectURL(await response.blob()); photoUrls.push(url); node.src=url; } catch {}
     });
-  }
-  async function saveResponsiblePhoto(studentId,file,input) {
-    if(!file)return;
-    const button=drawer.querySelector('[data-action="replace-responsible-photo"]');
-    if(button){button.disabled=true;button.textContent='Preparando foto…';}
-    try{
-      const dataUrl=await processPhoto(file);
-      const bytes=Uint8Array.from(atob(dataUrl.split(',')[1]),character=>character.charCodeAt(0));
-      await request(`/general-management/students/${encodeURIComponent(studentId)}/responsible-photo`,{method:'PUT',headers:{'Content-Type':'image/webp'},body:new Blob([bytes],{type:'image/webp'})});
-      await openRegistrationDetails(studentId);
-      toast('Foto do responsável atualizada.');
-    }catch(error){toast(error.message||'Não foi possível atualizar a foto do responsável.');if(button){button.disabled=false;button.textContent='Trocar foto do responsável';}}
-    finally{if(input)input.value='';}
   }
   function authorizationRows(student) {
     const labels={participation:'Participação nas aulas',image:'Uso de imagem',events:'Apresentações e eventos',pickup:'Saída com pessoas indicadas'};
@@ -582,7 +569,6 @@
     else if(data.action==='create-student-form') createStudentFormLink(data.studentId,button);
     else if(button.hasAttribute('data-copy-form-link')) navigator.clipboard.writeText(button.dataset.copyFormLink).then(()=>toast('Link copiado.')).catch(()=>{const input=drawer.querySelector('.student-form-link-value input');input?.select();toast('Selecione e copie o link.');});
     else if(data.action==='newclass') classForm();
-    else if(data.action==='replace-responsible-photo') drawer.querySelector(`[data-responsible-photo-student="${CSS.escape(data.studentId||'')}"]`)?.click();
     else if(data.classDelete) confirmDeleteClass(data.classDelete);
     else if(data.classDeleteConfirm) deleteClass(data.classDeleteConfirm,button);
     else if(data.studentDelete) confirmDeleteStudent(data.studentDelete);
@@ -617,8 +603,7 @@
 
   document.addEventListener('change',async event=>{
     const target=event.target;
-    if(target.dataset.responsiblePhotoStudent) saveResponsiblePhoto(target.dataset.responsiblePhotoStudent,target.files?.[0],target);
-    else if(target.id==='studentFilter'){ studentFilter=target.value; go('alunas'); }
+    if(target.id==='studentFilter'){ studentFilter=target.value; go('alunas'); }
     else if(target.id==='classFilter'){ classFilter=target.value; go('alunas'); }
     else if(target.id==='attendanceClass'||target.id==='attendanceDate'){
       if(target.id==='attendanceClass') attendanceClass=target.value;
