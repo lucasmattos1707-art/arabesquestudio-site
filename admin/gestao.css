@@ -70,6 +70,9 @@
 .student-view-button{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;color:var(--pink);transition:background .18s,transform .18s}
 .student-view-button:hover{background:var(--soft);transform:scale(1.06)}
 .student-view-button .icon{width:21px;height:21px;stroke:currentColor}
+.student-avatar-open{display:grid;flex:none;cursor:pointer}
+.student-avatar-open:focus-visible,.student-name-label:focus-visible{outline:2px solid var(--pink);outline-offset:3px;border-radius:8px}
+.student-name-label{cursor:pointer}
 .class-delete-button{display:grid;place-items:center;width:36px;height:36px;margin-left:auto;border-radius:50%;background:#fff0f4;color:#d83476}
 .class-delete-button:hover{background:#ffe0eb}
 .class-delete-actions{display:flex;gap:9px;justify-content:flex-end;align-items:center}

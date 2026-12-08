@@ -137,11 +137,11 @@
 
   function studentRows(list) {
     if (!list.length) return '<tr><td class="empty">Nenhuma aluna encontrada.</td></tr>';
-    return list.map(student => `<tr><td><div class="student-name-only">${avatar({})}<span class="student-name-label">${esc(student.studentName)}</span><button class="student-view-button" type="button" data-student="${esc(student.id)}" aria-label="Ver ficha de ${esc(student.studentName)}" title="Ver ficha">${icon('eye')}</button></div></td></tr>`).join('');
+    return list.map(student => `<tr><td><div class="student-name-only"><span class="student-avatar-open" data-student-open data-student="${esc(student.id)}" role="button" tabindex="0" aria-label="Abrir ficha de ${esc(student.studentName)}">${avatar(student)}</span><span class="student-name-label" data-student-open data-student="${esc(student.id)}" role="button" tabindex="0" aria-label="Abrir ficha de ${esc(student.studentName)}">${esc(student.studentName)}</span><button class="student-view-button" type="button" data-student="${esc(student.id)}" aria-label="Ver ficha de ${esc(student.studentName)}" title="Ver ficha">${icon('eye')}</button></div></td></tr>`).join('');
   }
 
   function studentTable(list = filteredStudents()) {
-    return `<div class="tablewrap"><table class="data-table student-name-table"><thead><tr><th>Aluna</th></tr></thead><tbody>${studentRows(list)}</tbody></table></div>`;
+    return `<div class="tablewrap"><table class="data-table student-name-table"><thead><tr><th>Aluna</th></tr></thead><tbody id="studentTable">${studentRows(list)}</tbody></table></div>`;
   }
 
   function getClassOptions(selected = '') {
@@ -452,6 +452,8 @@
   document.addEventListener('click',event=>{
     const documentButton=event.target.closest('[data-registration-document]');
     if(documentButton){downloadRegistrationDocument(documentButton.dataset.studentId,documentButton.dataset.registrationDocument,documentButton);return;}
+    const studentOpen=event.target.closest('[data-student-open]');
+    if(studentOpen){openStudent(studentOpen.dataset.student,'personal');return;}
     const button=event.target.closest('button'); if(!button)return;
     const data=button.dataset;
     if(data.page){ closeDrawer(); query=''; go(data.page); toggleMenu(false); }
@@ -472,8 +474,14 @@
   });
 
   document.addEventListener('input',event=>{
-    if(event.target.id==='studentSearch'){ query=event.target.value; const table=document.getElementById('studentTable'); if(table)table.innerHTML=studentRows(filteredStudents()); }
+    if(event.target.id==='studentSearch'){ query=event.target.value; const table=document.getElementById('studentTable'); if(table){const filtered=filteredStudents();table.innerHTML=studentRows(filtered);loadPhotoImages(table);const count=content.querySelector('.section-head p');if(count)count.textContent=`${filtered.length} de ${students.length} cadastros.`;} }
     if(event.target.form?.id==='studentForm' && event.target.name==='ageOrigin' && event.target.value==='birthDate') updateAgeFromDate(event.target.form);
+  });
+
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Enter'&&event.key!==' ')return;
+    const studentOpen=event.target.closest?.('[data-student-open]');
+    if(studentOpen){event.preventDefault();openStudent(studentOpen.dataset.student,'personal');}
   });
 
   document.addEventListener('change',async event=>{
