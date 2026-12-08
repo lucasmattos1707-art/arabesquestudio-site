@@ -6,6 +6,7 @@
   const drawer = document.getElementById('drawer');
   const overlay = document.getElementById('overlay');
   const toastNode = document.getElementById('toast');
+  let activeRegistrationStudent=null;
   const icons = {
     home:'<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',
     users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>',
@@ -97,6 +98,7 @@
 
   function closeDrawer() {
     drawer.classList.remove('show'); overlay.classList.remove('show'); document.body.style.overflow = '';
+    drawer.classList.remove('registration-full-modal'); activeRegistrationStudent=null;
     photoUrls.forEach(url => URL.revokeObjectURL(url)); photoUrls = [];
   }
 
@@ -299,6 +301,34 @@
     if(!attachments.length)return '<p class="field-hint">Nenhum arquivo digital foi enviado.</p>';
     return `<section class="registration-document-list"><h3>Arquivos digitais</h3>${attachments.map(file=>`<button class="registration-document-download" type="button" data-registration-document="${esc(file.id)}" data-file-name="${esc(file.name)}" data-student-id="${esc(student.id)}">${icon('file')}<span>${esc(file.name)} <small>${esc(file.mimeType==='application/pdf'?'PDF':'Foto')}</small></span></button>`).join('')}</section>`;
   }
+  const registrationFieldLabels={responsible1Name:'Nome completo',responsible1Relationship:'Grau de parentesco',responsible1Cpf:'CPF',responsible1BirthDate:'Data de nascimento',responsible1Phone:'Telefone / WhatsApp',responsible1Email:'E-mail',responsible1Profession:'Profissão',responsible2Name:'Nome completo',responsible2Relationship:'Grau de parentesco',responsible2Cpf:'CPF',responsible2Phone:'Telefone / WhatsApp',responsible2Email:'E-mail',responsible2Profession:'Profissão',studentName:'Nome completo',birthDate:'Data de nascimento',age:'Idade',cpf:'CPF',rg:'RG',address:'Endereço completo',city:'Cidade',school:'Escola onde estuda',schoolShift:'Turno escolar',modality:'Modalidade',financialResponsibleName:'Responsável financeiro',financialRelationship:'Grau de parentesco',financialCpf:'CPF',financialPhone:'Telefone / WhatsApp',billingEmail:'E-mail financeiro',billingAddress:'Endereço de cobrança',allergies:'Alergias',medications:'Medicamentos',medicalRestrictions:'Restrições médicas ou de movimento',specialCare:'Cuidados especiais',healthNotes:'Informações adicionais de saúde',documentNotes:'Observações sobre documentos',desiredStartDate:'Data desejada para início',importantDate:'Outra data importante',importantDateDescription:'Descrição da data',dateNotes:'Observações sobre datas',signatureFullName:'Nome na assinatura'};
+  function registrationStepMarkup(data,step,title,student) {
+    const values=data?.[`step${step}`]||{};
+    const rows=Object.entries(values).filter(([key,value])=>key!=='attachments'&&key!=='signatureEvidence'&&value!==''&&value!==null&&value!==undefined);
+    return `<section class="full-registration-step"><h3>${esc(title)}</h3>${rows.length?details(rows.map(([key,value])=>[registrationFieldLabels[key]||key.replace(/([A-Z])/g,' $1'),typeof value==='boolean'?(value?'Sim':'Não'):String(value)])):'<p class="field-hint">Sem informações preenchidas.</p>'}${step===7?registrationDocumentMarkup(student):''}</section>`;
+  }
+  async function openRegistrationDetails(id) {
+    const student=students.find(item=>String(item.id)===String(id)); if(!student)return;
+    showDrawer(`<div class="drawer-head"><div><h2>Ficha da aluna</h2><span class="tiny">${esc(student.studentName)}</span></div>${closeButton()}</div><div class="full-registration-loading">Abrindo ficha…</div>`);
+    drawer.classList.add('registration-full-modal');
+    try {
+      const result=await request(`/general-management/students/${encodeURIComponent(id)}/registration-details`);
+      if(!drawer.classList.contains('show'))return;
+      if(result.protected){
+        drawer.innerHTML=`<div class="drawer-head"><div><h2>Ficha protegida</h2><span class="tiny">${esc(student.studentName)}</span></div>${closeButton()}</div><div class="registration-protected">${icon('shield')}<h3>Dados criptografados</h3><p>Todos os admins podem abrir esta ficha. A visualização descriptografada dos dados, fotos e documentos está disponível somente para a Kelly.</p></div>`;
+        drawer.querySelector('[data-action="close"]')?.focus(); return;
+      }
+      const full=result.student||{}, data=full.registrationData||{}; activeRegistrationStudent=full;
+      const photoBlock=(type,label,available)=>`<section class="full-registration-photo"><h3>${esc(label)}</h3>${available?`<img data-registration-asset="${esc(id)}" data-asset-type="${type}" alt="${esc(label)}">`:'<p class="field-hint">Nenhuma imagem enviada.</p>'}</section>`;
+      drawer.innerHTML=`<div class="drawer-head"><div><h2>${esc(full.studentName||student.studentName)}</h2><span class="tiny">${esc(full.className||'Sem turma')}</span></div>${closeButton()}</div>${photoBlock('student-photo','Foto da aluna',full.hasStudentPhoto)}${photoBlock('responsible-photo','Foto do responsável',full.hasResponsiblePhoto)}${photoBlock('document-photo','Foto do RG ou habilitação',full.hasResponsibleDocumentPhoto)}${registrationStepMarkup(data,1,'Responsável principal',full)}${registrationStepMarkup(data,2,'Responsável secundário',full)}${registrationStepMarkup(data,4,'Dados da aluna',full)}${registrationStepMarkup(data,5,'Dados financeiros',full)}${registrationStepMarkup(data,6,'Informações de saúde',full)}${registrationStepMarkup(data,7,'Documentos da aluna',full)}${registrationStepMarkup(data,8,'Dados e autorizações',full)}${details(authorizationRows(full))}`;
+      drawer.querySelector('[data-action="close"]')?.focus(); loadRegistrationAssets(drawer);
+    } catch(error) { if(drawer.classList.contains('show')) drawer.innerHTML=`<div class="drawer-head"><div><h2>Não foi possível abrir a ficha</h2></div>${closeButton()}</div><p class="notice">${esc(error.message||'Tente novamente em instantes.')}</p>`; }
+  }
+  async function loadRegistrationAssets(root) {
+    root.querySelectorAll('[data-registration-asset]').forEach(async node=>{
+      try { const response=await fetch(`${API}/general-management/students/${encodeURIComponent(node.dataset.registrationAsset)}/registration-assets/${encodeURIComponent(node.dataset.assetType)}`,{headers:{Authorization:`Bearer ${token}`}}); if(!response.ok)return; const url=URL.createObjectURL(await response.blob()); photoUrls.push(url); node.src=url; } catch {}
+    });
+  }
   function authorizationRows(student) {
     const labels={participation:'Participação nas aulas',image:'Uso de imagem',events:'Apresentações e eventos',pickup:'Saída com pessoas indicadas'};
     return Object.entries(labels).map(([key,label])=>{
@@ -340,6 +370,7 @@
 
   function openStudent(id,tab='personal') {
     const student=students.find(item=>String(item.id)===String(id)); if(!student)return;
+    if(student.canDecryptRegistration===false){openRegistrationDetails(id);return;}
     const tabs=[['personal','Dados pessoais'],['guardians','Responsáveis'],['financial','Financeiro'],['health','Saúde'],['docs','Documentos'],['dates','Datas']];
     let panel='';
     if(tab==='personal') panel=studentFormMarkup(student);
@@ -471,6 +502,13 @@
     else if(data.class) openClass(data.class);
     else if(data.attendance){ attendanceClass=data.attendance; closeDrawer(); go('frequencia'); }
     else if(data.export) exportCSV(data.export);
+  });
+
+  document.addEventListener('contextmenu',event=>{
+    const studentName=event.target.closest?.('.student-name-label');
+    if(!studentName)return;
+    event.preventDefault();
+    openRegistrationDetails(studentName.dataset.student);
   });
 
   document.addEventListener('input',event=>{
