@@ -194,3 +194,4 @@ body{background:linear-gradient(145deg,#d94e96 0%,#c44589 54%,#a83f80 100%);colo
 .authorization-buttons .authorization-allow-button,.authorization-buttons .authorization-decline-button{display:inline-flex;align-items:center;justify-content:center;gap:9px}
 .authorization-choice-icon{width:21px;height:21px;flex:none;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:620px){.step-progress-card h1{top:-36px}.step-progress-next{position:relative;top:20px}}
+.camera-capture .camera-selfie-preview{transform:scaleX(-1)}
