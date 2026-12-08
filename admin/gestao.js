@@ -302,10 +302,16 @@
     return `<section class="registration-document-list"><h3>Arquivos digitais</h3>${attachments.map(file=>`<button class="registration-document-download" type="button" data-registration-document="${esc(file.id)}" data-file-name="${esc(file.name)}" data-student-id="${esc(student.id)}">${icon('file')}<span>${esc(file.name)} <small>${esc(file.mimeType==='application/pdf'?'PDF':'Foto')}</small></span></button>`).join('')}</section>`;
   }
   const registrationFieldLabels={responsible1Name:'Nome completo',responsible1Relationship:'Grau de parentesco',responsible1Cpf:'CPF',responsible1BirthDate:'Data de nascimento',responsible1Phone:'Telefone / WhatsApp',responsible1Email:'E-mail',responsible1Profession:'Profissão',responsible2Name:'Nome completo',responsible2Relationship:'Grau de parentesco',responsible2Cpf:'CPF',responsible2Phone:'Telefone / WhatsApp',responsible2Email:'E-mail',responsible2Profession:'Profissão',studentName:'Nome completo',birthDate:'Data de nascimento',age:'Idade',cpf:'CPF',rg:'RG',address:'Endereço completo',city:'Cidade',school:'Escola onde estuda',schoolShift:'Turno escolar',modality:'Modalidade',financialResponsibleName:'Responsável financeiro',financialRelationship:'Grau de parentesco',financialCpf:'CPF',financialPhone:'Telefone / WhatsApp',billingEmail:'E-mail financeiro',billingAddress:'Endereço de cobrança',allergies:'Alergias',medications:'Medicamentos',medicalRestrictions:'Restrições médicas ou de movimento',specialCare:'Cuidados especiais',healthNotes:'Informações adicionais de saúde',documentNotes:'Observações sobre documentos',desiredStartDate:'Data desejada para início',importantDate:'Outra data importante',importantDateDescription:'Descrição da data',dateNotes:'Observações sobre datas',signatureFullName:'Nome na assinatura'};
-  function registrationStepMarkup(data,step,title,student) {
+  function registrationStepMarkup(data,step,title,student,masked=false) {
     const values=data?.[`step${step}`]||{};
     const rows=Object.entries(values).filter(([key,value])=>key!=='attachments'&&key!=='signatureEvidence'&&value!==''&&value!==null&&value!==undefined);
-    return `<section class="full-registration-step"><h3>${esc(title)}</h3>${rows.length?details(rows.map(([key,value])=>[registrationFieldLabels[key]||key.replace(/([A-Z])/g,' $1'),typeof value==='boolean'?(value?'Sim':'Não'):String(value)])):'<p class="field-hint">Sem informações preenchidas.</p>'}${step===7?registrationDocumentMarkup(student):''}</section>`;
+    const files=step===7?(masked?registrationMaskedDocumentMarkup(student):registrationDocumentMarkup(student)):'';
+    return `<section class="full-registration-step"><h3>${esc(title)}</h3>${rows.length?details(rows.map(([key,value])=>[registrationFieldLabels[key]||key.replace(/([A-Z])/g,' $1'),typeof value==='boolean'?(value?'Sim':'Não'):String(value)])):'<p class="field-hint">Sem informações preenchidas.</p>'}${files}</section>`;
+  }
+  function registrationMaskedDocumentMarkup(student) {
+    const attachments=student?.registrationData?.step7?.attachments||[];
+    if(!attachments.length)return '<p class="field-hint">Nenhum arquivo informado.</p>';
+    return `<section class="registration-document-list"><h3>Arquivos protegidos</h3>${attachments.map(file=>`<div class="registration-document-download is-masked">${icon('file')}<span>${esc(file.name)} <small>${esc(file.mimeType==='application/pdf'?'PDF':'Imagem')} · conteúdo oculto</small></span></div>`).join('')}</section>`;
   }
   async function openRegistrationDetails(id) {
     const student=students.find(item=>String(item.id)===String(id)); if(!student)return;
@@ -315,7 +321,9 @@
       const result=await request(`/general-management/students/${encodeURIComponent(id)}/registration-details`);
       if(!drawer.classList.contains('show'))return;
       if(result.protected){
-        drawer.innerHTML=`<div class="drawer-head"><div><h2>Ficha protegida</h2><span class="tiny">${esc(student.studentName)}</span></div>${closeButton()}</div><div class="registration-protected">${icon('shield')}<h3>Dados criptografados</h3><p>Os dados pessoais, fotos e documentos descriptografados estão disponíveis somente para a Kelly. Você pode gerar um link para o responsável completar a ficha.</p><button class="primary registration-create-link" type="button" data-action="create-student-form" data-student-id="${esc(student.id)}">Criar ficha de cadastro</button></div>`;
+        const masked=result.student||{}, data=masked.registrationData||{};
+        const protectedPhoto=(label,available)=>`<section class="full-registration-photo"><h3>${esc(label)}</h3><p class="field-hint">${available?'Imagem protegida · parte do conteúdo oculto':'Nenhuma imagem enviada.'}</p></section>`;
+        drawer.innerHTML=`<div class="drawer-head"><div><h2>Ficha protegida</h2><span class="tiny">${esc(masked.studentName||student.studentName)}</span></div>${closeButton()}</div><div class="registration-protected registration-protected--compact">${icon('shield')}<p>Os valores aparecem parcialmente protegidos. Só a Kelly visualiza a ficha completa.</p><button class="primary registration-create-link" type="button" data-action="create-student-form" data-student-id="${esc(student.id)}">Criar ficha de cadastro</button></div>${protectedPhoto('Foto da aluna',masked.hasStudentPhoto)}${protectedPhoto('Foto do responsável',masked.hasResponsiblePhoto)}${protectedPhoto('Foto do RG ou habilitação',masked.hasResponsibleDocumentPhoto)}${registrationStepMarkup(data,1,'Responsável principal',masked,true)}${registrationStepMarkup(data,2,'Responsável secundário',masked,true)}${registrationStepMarkup(data,4,'Dados da aluna',masked,true)}${registrationStepMarkup(data,5,'Dados financeiros',masked,true)}${registrationStepMarkup(data,6,'Informações de saúde',masked,true)}${registrationStepMarkup(data,7,'Documentos da aluna',masked,true)}${registrationStepMarkup(data,8,'Dados e autorizações',masked,true)}${details(authorizationRows(masked))}`;
         drawer.querySelector('[data-action="close"]')?.focus(); return;
       }
       const full=result.student||{}, data=full.registrationData||{}; activeRegistrationStudent=full;
@@ -333,7 +341,7 @@
     const labels={participation:'Participação nas aulas',image:'Uso de imagem',events:'Apresentações e eventos',pickup:'Saída com pessoas indicadas'};
     return Object.entries(labels).map(([key,label])=>{
       const decision=student?.registrationAuthorizations?.[key]?.decision;
-      return [label,typeof decision==='boolean'?(decision?'Autorizado':'Não autorizado'):'Aguardando responsável'];
+      return [label,typeof decision==='boolean'?(decision?'Autorizado':'Não autorizado'):typeof decision==='string'?decision:'Aguardando responsável'];
     });
   }
 
@@ -370,7 +378,6 @@
 
   function openStudent(id,tab='personal') {
     const student=students.find(item=>String(item.id)===String(id)); if(!student)return;
-    if(student.canDecryptRegistration===false){openRegistrationDetails(id);return;}
     const tabs=[['personal','Dados pessoais'],['guardians','Responsáveis'],['financial','Financeiro'],['health','Saúde'],['docs','Documentos'],['dates','Datas']];
     let panel='';
     if(tab==='personal') panel=studentFormMarkup(student);
