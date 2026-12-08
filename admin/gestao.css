@@ -74,6 +74,9 @@
 .student-avatar-open:focus-visible,.student-name-label:focus-visible{outline:2px solid var(--pink);outline-offset:3px;border-radius:8px}
 .student-name-label{cursor:pointer}
 .class-delete-button{display:grid;place-items:center;width:36px;height:36px;margin-left:auto;border-radius:50%;background:#fff0f4;color:#d83476}
+.student-delete-button{display:grid;place-items:center;width:36px;height:36px;flex:none;margin-left:auto;padding:0;border:0;border-radius:50%;background:transparent;color:#d83476;cursor:pointer;transition:background .16s ease,transform .16s ease}
+.student-delete-button:hover{background:#fff0f4;transform:scale(1.06)}
+.student-delete-button .icon{width:20px;height:20px}
 .class-delete-button:hover{background:#ffe0eb}
 .class-delete-actions{display:flex;gap:9px;justify-content:flex-end;align-items:center}
 .class-delete-actions button{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border-radius:9px;font-weight:700}

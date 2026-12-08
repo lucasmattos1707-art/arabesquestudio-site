@@ -373,13 +373,13 @@
       if(!drawer.classList.contains('show'))return;
       if(result.protected){
         const masked=result.student||{}, data=masked.registrationData||{};
-        const protectedPhoto=(label,available)=>`<section class="full-registration-photo"><h3>${esc(label)}</h3><p class="field-hint">${available?'Imagem protegida · parte do conteúdo oculto':'Nenhuma imagem enviada.'}</p></section>`;
-        drawer.innerHTML=`<div class="drawer-head"><div><h2>Ficha protegida</h2><span class="tiny">${esc(masked.studentName||student.studentName)}</span></div>${closeButton()}</div><div class="registration-protected registration-protected--compact">${icon('shield')}<p>Os valores aparecem parcialmente protegidos. Só a Kelly visualiza a ficha completa.</p><button class="primary registration-create-link" type="button" data-action="create-student-form" data-student-id="${esc(student.id)}">Criar ficha de cadastro</button></div>${protectedPhoto('Foto da aluna',masked.hasStudentPhoto)}${protectedPhoto('Foto do responsável',masked.hasResponsiblePhoto)}${protectedPhoto('Foto do RG ou habilitação',masked.hasResponsibleDocumentPhoto)}${registrationStepMarkup(data,1,'Responsável principal',masked,true)}${registrationStepMarkup(data,2,'Responsável secundário',masked,true)}${registrationStepMarkup(data,4,'Dados da aluna',masked,true)}${registrationStepMarkup(data,5,'Dados financeiros',masked,true)}${registrationStepMarkup(data,6,'Informações de saúde',masked,true)}${registrationStepMarkup(data,7,'Documentos da aluna',masked,true)}${registrationStepMarkup(data,8,'Dados e autorizações',masked,true)}${details(authorizationRows(masked))}`;
+        const protectedPhoto=(label,available)=>`<section class="full-registration-photo"><h3>${esc(label)}</h3><p class="field-hint">${available?'Imagem protegida · visualização disponível para Kelly':'Nenhuma imagem enviada.'}</p></section>`;
+        drawer.innerHTML=`<div class="drawer-head"><div><h2>Ficha protegida</h2><span class="tiny">${esc(masked.studentName||student.studentName)}</span></div><button class="student-delete-button" type="button" data-student-delete="${esc(student.id)}" aria-label="Excluir aluna" title="Excluir aluna">${icon('trash')}</button>${closeButton()}</div><div class="registration-protected registration-protected--compact">${icon('shield')}<p>Os dados preenchidos aparecem criptografados. A Kelly visualiza a ficha sem criptografia.</p><button class="primary registration-create-link" type="button" data-action="create-student-form" data-student-id="${esc(student.id)}">Criar ficha de cadastro</button></div>${protectedPhoto('Foto da aluna',masked.hasStudentPhoto)}${protectedPhoto('Foto do responsável',masked.hasResponsiblePhoto)}${protectedPhoto('Foto do RG ou habilitação',masked.hasResponsibleDocumentPhoto)}${registrationStepMarkup(data,1,'Responsável principal',masked,true)}${registrationStepMarkup(data,2,'Responsável secundário',masked,true)}${registrationStepMarkup(data,4,'Dados da aluna',masked,true)}${registrationStepMarkup(data,5,'Dados financeiros',masked,true)}${registrationStepMarkup(data,6,'Informações de saúde',masked,true)}${registrationStepMarkup(data,7,'Documentos da aluna',masked,true)}${registrationStepMarkup(data,8,'Dados e autorizações',masked,true)}${details(authorizationRows(masked))}`;
         drawer.querySelector('[data-action="close"]')?.focus(); return;
       }
       const full=result.student||{}, data=full.registrationData||{}; activeRegistrationStudent=full;
       const photoBlock=(type,label,available)=>`<section class="full-registration-photo"><h3>${esc(label)}</h3>${available?`<img data-registration-asset="${esc(id)}" data-asset-type="${type}" alt="${esc(label)}">`:'<p class="field-hint">Nenhuma imagem enviada.</p>'}</section>`;
-      drawer.innerHTML=`<div class="drawer-head"><div><h2>${esc(full.studentName||student.studentName)}</h2><span class="tiny">${esc(full.className||'Sem turma')}</span></div>${closeButton()}</div>${photoBlock('student-photo','Foto da aluna',full.hasStudentPhoto)}${photoBlock('responsible-photo','Foto do responsável',full.hasResponsiblePhoto)}${photoBlock('document-photo','Foto do RG ou habilitação',full.hasResponsibleDocumentPhoto)}${registrationStepMarkup(data,1,'Responsável principal',full)}${registrationStepMarkup(data,2,'Responsável secundário',full)}${registrationStepMarkup(data,4,'Dados da aluna',full)}${registrationStepMarkup(data,5,'Dados financeiros',full)}${registrationStepMarkup(data,6,'Informações de saúde',full)}${registrationStepMarkup(data,7,'Documentos da aluna',full)}${registrationStepMarkup(data,8,'Dados e autorizações',full)}${details(authorizationRows(full))}`;
+      drawer.innerHTML=`<div class="drawer-head"><div><h2>${esc(full.studentName||student.studentName)}</h2><span class="tiny">${esc(full.className||'Sem turma')}</span></div><button class="student-delete-button" type="button" data-student-delete="${esc(student.id)}" aria-label="Excluir aluna" title="Excluir aluna">${icon('trash')}</button>${closeButton()}</div>${photoBlock('student-photo','Foto da aluna',full.hasStudentPhoto)}${photoBlock('responsible-photo','Foto do responsável',full.hasResponsiblePhoto)}${photoBlock('document-photo','Foto do RG ou habilitação',full.hasResponsibleDocumentPhoto)}${registrationStepMarkup(data,1,'Responsável principal',full)}${registrationStepMarkup(data,2,'Responsável secundário',full)}${registrationStepMarkup(data,4,'Dados da aluna',full)}${registrationStepMarkup(data,5,'Dados financeiros',full)}${registrationStepMarkup(data,6,'Informações de saúde',full)}${registrationStepMarkup(data,7,'Documentos da aluna',full)}${registrationStepMarkup(data,8,'Dados e autorizações',full)}${details(authorizationRows(full))}`;
       drawer.querySelector('[data-action="close"]')?.focus(); loadRegistrationAssets(drawer);
     } catch(error) { if(drawer.classList.contains('show')) drawer.innerHTML=`<div class="drawer-head"><div><h2>Não foi possível abrir a ficha</h2></div>${closeButton()}</div><p class="notice">${esc(error.message||'Tente novamente em instantes.')}</p>`; }
   }
@@ -437,7 +437,7 @@
     else if(tab==='health') panel=`${details(savedRegistrationRows(student,6,[['allergies','Alergias'],['medications','Medicamentos de uso contínuo'],['medicalRestrictions','Restrições médicas ou de movimento'],['specialCare','Cuidados especiais'],['healthNotes','Informações adicionais de saúde']]))}`;
     else if(tab==='docs') panel=`${details([['CPF da aluna',student.cpf],['RG da aluna',student.rg],...savedRegistrationRows(student,7,[['birthCertificateNumber','Número da certidão de nascimento'],['guardianDocumentNumber','Documento do responsável'],['proofOfAddressHolder','Nome no comprovante de endereço'],['documentNotes','Observações sobre documentos']]),['Foto frontal do RG ou habilitação',student.hasResponsibleDocumentPhoto?'Foto salva':'Ainda não enviada'],['Foto do responsável',student.hasResponsiblePhoto?'Foto salva':'Ainda não enviada'],...authorizationRows(student)])}${registrationDocumentMarkup(student)}`;
     else panel=`${details([['Aniversário',student.birthDate?dateBR(student.birthDate):''],['Idade calculada',student.age?`${student.age} anos`:'' ],...savedRegistrationRows(student,8,[['desiredStartDate','Data desejada para início'],['importantDate','Outra data importante'],['importantDateDescription','Descrição da data'],['dateNotes','Observações sobre datas']]),['Renovação da matrícula','Ainda não informada',true],['Próximo vencimento','Ainda não informado',true],['Término do plano','Ainda não informado',true]])}`;
-    showDrawer(`<div class="drawer-head">${avatar(student,true)}<div><h2>${esc(student.studentName)}</h2><span class="tiny">${student.age?`${esc(student.age)} anos · `:''}${esc(student.modality||'Dados pendentes')}</span></div>${closeButton()}</div><div class="tabs">${tabs.map(([key,label])=>`<button type="button" data-student="${esc(student.id)}" data-tab="${key}" class="${tab===key?'active':''}">${label}</button>`).join('')}</div>${panel}`);
+    showDrawer(`<div class="drawer-head">${avatar(student,true)}<div><h2>${esc(student.studentName)}</h2><span class="tiny">${student.age?`${esc(student.age)} anos · `:''}${esc(student.modality||'Dados pendentes')}</span></div><button class="student-delete-button" type="button" data-student-delete="${esc(student.id)}" aria-label="Excluir aluna" title="Excluir aluna">${icon('trash')}</button>${closeButton()}</div><div class="tabs">${tabs.map(([key,label])=>`<button type="button" data-student="${esc(student.id)}" data-tab="${key}" class="${tab===key?'active':''}">${label}</button>`).join('')}</div>${panel}`);
   }
 
   function classForm() {
@@ -461,6 +461,19 @@
       await request(`/general-management/classes/${encodeURIComponent(id)}`,{method:'DELETE'});
       closeDrawer();await loadData();current='turmas';go('turmas');toast('Turma excluída.');
     }catch(error){toast(error.message||'Não foi possível excluir a turma.');if(button)button.disabled=false;}
+  }
+
+  function confirmDeleteStudent(id) {
+    const student=students.find(item=>String(item.id)===String(id)); if(!student)return;
+    showDrawer(`<div class="drawer-head"><div><h2>Excluir aluna?</h2><span class="tiny">Confirme a remoção</span></div>${closeButton()}</div><div class="notice">A ficha de <b>${esc(student.studentName)}</b> e os dados associados serão excluídos permanentemente.</div><div class="class-delete-actions"><button class="secondary" type="button" data-action="close">Manter ficha</button><button class="button-red" type="button" data-student-delete-confirm="${esc(student.id)}">${icon('trash')} Excluir aluna</button></div>`);
+  }
+
+  async function deleteStudent(id,button) {
+    if(button)button.disabled=true;
+    try{
+      await request(`/general-management/students/${encodeURIComponent(id)}`,{method:'DELETE'});
+      closeDrawer();await loadData();current='alunas';go('alunas');toast('Aluna excluída.');
+    }catch(error){toast(error.message||'Não foi possível excluir a aluna.');if(button)button.disabled=false;}
   }
 
   function toggleMenu(open) {
@@ -558,6 +571,8 @@
     else if(data.action==='newclass') classForm();
     else if(data.classDelete) confirmDeleteClass(data.classDelete);
     else if(data.classDeleteConfirm) deleteClass(data.classDeleteConfirm,button);
+    else if(data.studentDelete) confirmDeleteStudent(data.studentDelete);
+    else if(data.studentDeleteConfirm) deleteStudent(data.studentDeleteConfirm,button);
     else if(data.action==='close') closeDrawer();
     else if(data.action==='menu') toggleMenu(true);
     else if(data.action==='saveattendance') toast('O fluxo de gravação da frequência ainda não está conectado.');
