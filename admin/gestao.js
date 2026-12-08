@@ -315,7 +315,7 @@
       const result=await request(`/general-management/students/${encodeURIComponent(id)}/registration-details`);
       if(!drawer.classList.contains('show'))return;
       if(result.protected){
-        drawer.innerHTML=`<div class="drawer-head"><div><h2>Ficha protegida</h2><span class="tiny">${esc(student.studentName)}</span></div>${closeButton()}</div><div class="registration-protected">${icon('shield')}<h3>Dados criptografados</h3><p>Todos os admins podem abrir esta ficha. A visualização descriptografada dos dados, fotos e documentos está disponível somente para a Kelly.</p></div>`;
+        drawer.innerHTML=`<div class="drawer-head"><div><h2>Ficha protegida</h2><span class="tiny">${esc(student.studentName)}</span></div>${closeButton()}</div><div class="registration-protected">${icon('shield')}<h3>Dados criptografados</h3><p>Os dados pessoais, fotos e documentos descriptografados estão disponíveis somente para a Kelly. Você pode gerar um link para o responsável completar a ficha.</p><button class="primary registration-create-link" type="button" data-action="create-student-form" data-student-id="${esc(student.id)}">Criar ficha de cadastro</button></div>`;
         drawer.querySelector('[data-action="close"]')?.focus(); return;
       }
       const full=result.student||{}, data=full.registrationData||{}; activeRegistrationStudent=full;
