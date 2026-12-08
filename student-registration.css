@@ -195,3 +195,21 @@ body{background:linear-gradient(145deg,#d94e96 0%,#c44589 54%,#a83f80 100%);colo
 .authorization-choice-icon{width:21px;height:21px;flex:none;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:620px){.step-progress-card h1{top:-36px}.step-progress-next{position:relative;top:20px}}
 .camera-capture .camera-selfie-preview{transform:scaleX(-1)}
+.registration-flow-modal{position:fixed;inset:0;margin:auto;width:min(560px,calc(100vw - 32px));max-height:min(88vh,760px);overflow:auto;padding:clamp(22px,5vw,36px);border:1px solid #fff9;border-radius:24px;background:linear-gradient(145deg,#d75a9c 0%,#b8498d 100%);color:#fff;text-align:center;box-shadow:0 24px 70px #45172f55}
+.registration-flow-modal::backdrop{background:#25121fd1;backdrop-filter:blur(9px)}
+.registration-flow-modal .flow-modal-close{position:absolute;top:12px;right:14px;display:grid;place-items:center;width:36px;height:36px;border:1px solid #ffffff75;border-radius:50%;background:#ffffff18;color:#fff;font-size:24px;line-height:1}
+.flow-modal-step-icon{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 12px}
+.flow-modal-step-icon img{width:48px;height:48px;object-fit:contain;filter:brightness(0) invert(1)}
+.registration-flow-modal h2{margin:4px 18px 16px;font:700 clamp(20px,4vw,27px)/1.25 'Segoe UI',system-ui,sans-serif;color:#fff}
+.registration-flow-modal>p{margin:0 0 18px;color:#fff;font-size:15px}
+.flow-modal-options{display:grid;gap:10px;margin-top:18px}
+.flow-modal-options button,.flow-modal-continue{width:100%;min-height:50px}
+.flow-modal-options button:disabled{opacity:.45;cursor:not-allowed}
+.flow-modal-input{display:grid;gap:8px;margin-top:16px;text-align:left;color:#fff;font-size:14px;font-weight:700}
+.flow-modal-input textarea{width:100%;min-height:120px;resize:vertical;padding:14px;border:1px solid #ffffffa8;border-radius:13px;background:linear-gradient(110deg,#f9e6f3cc,#efd4ed66);color:#a92d71;font-size:16px;font-weight:700;outline:none}
+.flow-modal-input textarea::placeholder{color:#a92d7180}
+.flow-modal-continue{margin-top:14px}
+.flow-modal-error{margin:8px 0 0;color:#fff;font-weight:700}
+.flow-modal-error[hidden],.flow-modal-input[hidden],.flow-modal-continue[hidden],.flow-modal-options[hidden]{display:none!important}
+.payment-day-fixed{display:grid;align-content:center;gap:7px;min-height:61px;padding:8px 12px;border:1px solid #ffffff85;border-radius:12px;background:#ffffff16;color:#fff;font-size:12px;font-weight:650}
+.payment-day-fixed strong{font-size:15px;color:#fff}
