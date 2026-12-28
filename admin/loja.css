@@ -63,3 +63,10 @@
 
 .ab-stock .ab-action{min-height:58px;padding:10px;line-height:1}
 .ab-stock .ab-action svg{width:30px;height:30px;stroke-width:1.8}
+
+.ab-stock .ab-modal-title{margin-right:auto}
+.ab-stock .ab-delete{width:36px;height:36px;display:grid;place-items:center;flex:none;color:#cf4273;border:1px solid #efc4d2;background:#fff3f7;border-radius:50%}
+.ab-stock .ab-delete[hidden]{display:none}
+.ab-stock .ab-delete:hover{background:#f8dfe8}
+.ab-stock .ab-delete svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ab-stock .ab-delete:disabled{opacity:.5}
