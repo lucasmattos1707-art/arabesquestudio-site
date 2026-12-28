@@ -71,6 +71,7 @@
   const buttonLink = (label,page) => `<button class="link" type="button" data-page="${page}">${esc(label)} ›</button>`;
   const closeButton = () => `<button class="icon-btn" type="button" data-action="close" aria-label="Fechar">${icon('close')}</button>`;
   let students = [];
+  let overdueOrders = [], overdueToday = '';
   let classes = [];
   let current = 'dashboard';
   let query = '';
@@ -153,9 +154,13 @@
     return `<button type="button" class="mini-row" data-student="${esc(student.id)}">${avatar(student)}<span class="student-mini-copy"><span class="mini-name">${esc(student.studentName)}</span><span class="mini-sub">${esc(note || student.responsibleName || 'Cadastro incompleto')}</span></span><span class="push tiny">${esc(getClass(student.classId)?.name || 'Sem turma')}</span></button>`;
   }
 
+  function overdueParts(studentId){return overdueOrders.filter(o=>String(o.studentId)===String(studentId)).flatMap(o=>o.installments.filter(p=>p.status==='pending'&&p.dueDate&&p.dueDate<overdueToday).map(p=>({order:o,part:p})));}
+  function overdueBadge(student){const count=overdueParts(student.id).length;return count?`<button class="student-overdue-badge" type="button" data-overdue-student="${esc(student.id)}" aria-label="${count} pagamentos atrasados de ${esc(student.studentName)}">${count}</button>`:'';}
+  async function refreshOverdue(){const result=await request('/shop/overdue');overdueOrders=result.orders||[];overdueToday=result.today||'';const table=document.getElementById('studentTable');if(table&&current==='alunas'){table.innerHTML=studentRows(filteredStudents());loadPhotoImages(table);}}
+  function showOverdue(studentId){const student=students.find(s=>String(s.id)===String(studentId)),parts=overdueParts(studentId);showDrawer(`<div class="drawer-head"><div><h2>Pagamentos atrasados</h2><span class="tiny">${esc(student?.studentName||'Aluna')}</span></div>${closeButton()}</div>${parts.length?parts.map(({order,part})=>`<section class="student-payment-card"><strong>${order.paymentType==='agendado'?'Pagamento agendado':`${part.number}ª parcela`} · ${money(part.amountCents/100)}</strong><p>Venceu em ${dateBR(part.dueDate)}</p><p>${esc(order.items.map(i=>`${i.quantity}× ${i.name}`).join(', '))}</p><button class="secondary" type="button" data-receive-order="${esc(order.id)}" data-part="${part.number}" data-overdue-owner="${esc(studentId)}">Marcar como recebido</button></section>`).join(''):'<p class="notice">Nenhum pagamento atrasado.</p>'}`);}
   function studentRows(list) {
     if (!list.length) return '<tr><td class="empty">Nenhuma aluna encontrada.</td></tr>';
-    return list.map(student => `<tr data-student-row data-student="${esc(student.id)}"><td><div class="student-name-only"><span class="student-avatar-open" data-student-open data-student="${esc(student.id)}" role="button" tabindex="0" aria-label="Abrir ficha de ${esc(student.studentName)}">${avatar(student)}</span><span class="student-name-label" data-student-open data-student="${esc(student.id)}" role="button" tabindex="0" aria-label="Abrir ficha de ${esc(student.studentName)}">${esc(student.studentName)}</span><button class="student-view-button" type="button" data-student="${esc(student.id)}" aria-label="Ver ficha de ${esc(student.studentName)}" title="Ver ficha">${icon('eye')}</button></div></td></tr>`).join('');
+    return list.map(student => `<tr data-student-row data-student="${esc(student.id)}"><td><div class="student-name-only"><span class="student-avatar-open" data-student-open data-student="${esc(student.id)}" role="button" tabindex="0" aria-label="Abrir ficha de ${esc(student.studentName)}">${avatar(student)}</span><span class="student-name-label" data-student-open data-student="${esc(student.id)}" role="button" tabindex="0" aria-label="Abrir ficha de ${esc(student.studentName)}">${esc(student.studentName)}</span>${overdueBadge(student)}<button class="student-view-button" type="button" data-student="${esc(student.id)}" aria-label="Ver ficha de ${esc(student.studentName)}" title="Ver ficha">${icon('eye')}</button></div></td></tr>`).join('');
   }
 
   function stopCryptoHold() {
@@ -174,7 +179,7 @@
     if(progress<1) cryptoHoldFrame=requestAnimationFrame(animateCryptoHold);
   }
   document.addEventListener('pointerdown',event=>{
-    if(event.pointerType!=='touch')return;
+    if(event.pointerType!=='touch'||event.target.closest?.('[data-overdue-student]'))return;
     const row=event.target.closest?.('[data-student-row]'); if(!row)return;
     stopCryptoHold(); cryptoHoldRow=row;
     cryptoHoldStartX=event.clientX; cryptoHoldStartY=event.clientY; cryptoHoldStartedAt=performance.now();
@@ -348,6 +353,7 @@
     const labels={lojinha:['Lojinha','Produtos, estoque e vendas do Studio'],dashboard:['Olá, Arabesque','Aqui está o resumo do Studio.'],alunas:['Cadastro de alunas','Arabesque Studio de Dança · Gestão'],turmas:['Turmas e horários','Arabesque Studio de Dança · Gestão'],matriculas:['Matrículas','Arabesque Studio de Dança · Gestão'],financeiro:['Financeiro','Arabesque Studio de Dança · Gestão'],frequencia:['Frequência','Arabesque Studio de Dança · Gestão'],autorizacoes:['Autorizações','Arabesque Studio de Dança · Gestão'],documentos:['Documentos','Arabesque Studio de Dança · Gestão'],notificacoes:['Notificações','Arabesque Studio de Dança · Gestão'],relatorios:['Relatórios','Arabesque Studio de Dança · Gestão'],configuracoes:['Configurações','Arabesque Studio de Dança · Gestão']};
     document.getElementById('pageTitle').textContent=labels[page][0]; document.getElementById('pageSubtitle').textContent=labels[page][1];
     content.innerHTML=pageRenderers[page](); document.getElementById('globalSearchBox').hidden=page==='turmas'||page==='lojinha';
+    if(page==='alunas') refreshOverdue().catch(()=>toast('Não foi possível carregar os pagamentos atrasados.'));
     if(page==='lojinha') window.initArabesqueShop(document.getElementById('shop-mount'), request, token, students, loadPhotoImages, defaultStudentPortrait);
     window.scrollTo(0,0); loadPhotoImages(content);
   }
@@ -454,7 +460,7 @@
 
   async function loadStudentShopPayments(studentId) {
     const target=drawer.querySelector('.student-shop-payments');
-    try {const data=await request('/shop/orders?studentId='+encodeURIComponent(studentId));if(!target?.isConnected)return;const amount=cents=>money(cents/100);const date=value=>!value?'—':String(value).includes('T')?new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo'}).format(new Date(value)):dateBR(value);const methods={pix:'Pix',credito:'Cartão de crédito',debito:'Cartão de débito',dinheiro:'Dinheiro',boleto:'Boleto',cheque:'Cheque',carne:'Carnê'};target.innerHTML=data.orders.length?`<h3>Compras da lojinha</h3>${data.orders.map(order=>`<section class="student-payment-card"><strong>${amount(order.totalCents)} · ${date(order.createdAt)}</strong><p>${esc(order.items.map(i=>`${i.quantity}× ${i.name}`).join(', '))}</p><p>${esc(methods[order.method]||order.method)} · ${order.paymentType==='avista'?'À vista':'Parcelado'}</p>${order.installments.map(part=>`<div><span>${order.installments.length>1?`${part.number}ª parcela · ${date(part.dueDate)}`:'À vista'}</span><b>${amount(part.amountCents)} · ${part.status==='received'?'Recebido':'Pendente'}</b></div>`).join('')}</section>`).join('')}`:'<p class="notice">Nenhuma compra da lojinha registrada para esta aluna.</p>';}catch(e){if(target?.isConnected)target.textContent=e.message||'Não foi possível carregar os pagamentos.';}
+    try {const data=await request('/shop/orders?studentId='+encodeURIComponent(studentId));if(!target?.isConnected)return;const amount=cents=>money(cents/100);const date=value=>!value?'—':String(value).includes('T')?new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo'}).format(new Date(value)):dateBR(value);const methods={pix:'Pix',credito:'Cartão de crédito',debito:'Cartão de débito',dinheiro:'Dinheiro',boleto:'Boleto',cheque:'Cheque',carne:'Carnê'};target.innerHTML=data.orders.length?`<h3>Compras da lojinha</h3>${data.orders.map(order=>`<section class="student-payment-card"><strong>${amount(order.totalCents)} · ${date(order.createdAt)}</strong><p>${esc(order.items.map(i=>`${i.quantity}× ${i.name}`).join(', '))}</p><p>${esc(methods[order.method]||order.method)} · ${order.paymentType==='avista'?'À vista':order.paymentType==='agendado'?'Agendado':'Parcelado'}</p>${order.installments.map(part=>`<div><span>${order.installments.length>1?`${part.number}ª parcela · ${date(part.dueDate)}`:order.paymentType==='agendado'?`Agendado · ${date(part.dueDate)}`:'À vista'}</span><b>${amount(part.amountCents)} · ${part.status==='received'?'Recebido':'Pendente'}</b>${part.status==='pending'?`<button type="button" class="link" data-pay-order="${esc(order.id)}" data-part="${part.number}" data-pay-student="${esc(studentId)}">Marcar recebido</button>`:''}</div>`).join('')}</section>`).join('')}`:'<p class="notice">Nenhuma compra da lojinha registrada para esta aluna.</p>';}catch(e){if(target?.isConnected)target.textContent=e.message||'Não foi possível carregar os pagamentos.';}
   }
 
 
@@ -572,6 +578,9 @@
   document.addEventListener('click',event=>{
     const documentButton=event.target.closest('[data-registration-document]');
     if(documentButton){downloadRegistrationDocument(documentButton.dataset.studentId,documentButton.dataset.registrationDocument,documentButton);return;}
+    const overdueButton=event.target.closest('[data-overdue-student]');if(overdueButton){event.stopPropagation();showOverdue(overdueButton.dataset.overdueStudent);return;}
+    const payButton=event.target.closest('[data-pay-order]');if(payButton){payButton.disabled=true;request('/shop/orders/'+encodeURIComponent(payButton.dataset.payOrder)+'/installments/'+encodeURIComponent(payButton.dataset.part)+'/receive',{method:'POST'}).then(async()=>{await refreshOverdue();loadStudentShopPayments(payButton.dataset.payStudent);toast('Pagamento marcado como recebido.');}).catch(e=>{payButton.disabled=false;toast(e.message||'Não foi possível atualizar o pagamento.');});return;}
+    const receiveButton=event.target.closest('[data-receive-order]');if(receiveButton){receiveButton.disabled=true;request('/shop/orders/'+encodeURIComponent(receiveButton.dataset.receiveOrder)+'/installments/'+encodeURIComponent(receiveButton.dataset.part)+'/receive',{method:'POST'}).then(async()=>{await refreshOverdue();showOverdue(receiveButton.dataset.overdueOwner);toast('Pagamento marcado como recebido.');}).catch(e=>{receiveButton.disabled=false;toast(e.message||'Não foi possível atualizar o pagamento.');});return;}
     const studentRow=event.target.closest('[data-student-row]');
     if(studentRow){
       if(Date.now()<suppressStudentClickUntil){event.preventDefault();event.stopPropagation();return;}
