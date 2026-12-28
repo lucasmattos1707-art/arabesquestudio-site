@@ -40,7 +40,7 @@
   };
   const pages = [
     ['dashboard','Dashboard','home'],['alunas','Alunas','users'],['turmas','Turmas e Horários','layers'],
-    ['matriculas','Matrículas','calendar'],['financeiro','Financeiro','money'],['frequencia','Frequência','check'],
+    ['lojinha','Lojinha','gift'],['matriculas','Matrículas','calendar'],['financeiro','Financeiro','money'],['frequencia','Frequência','check'],
     ['autorizacoes','Autorizações','shield'],['documentos','Documentos','file'],['notificacoes','Notificações','bell'],
     ['relatorios','Relatórios','chart'],['configuracoes','Configurações','settings']
   ];
@@ -322,7 +322,7 @@
   }
 
   const pageRenderers = {
-    dashboard, alunas:alunasPage, turmas:classesPage, matriculas:matriculasPage, financeiro:financeiroPage,
+    lojinha:()=>`<div id="shop-mount"></div>`, dashboard, alunas:alunasPage, turmas:classesPage, matriculas:matriculasPage, financeiro:financeiroPage,
     frequencia:frequenciaPage, autorizacoes:()=>documentPage(true), documentos:()=>documentPage(false),
     notificacoes:notificationsPage, relatorios:reportsPage, configuracoes:settingsPage
   };
@@ -336,9 +336,10 @@
   function go(page) {
     if (!pageRenderers[page]) return;
     current=page; renderNav();
-    const labels={dashboard:['Olá, Arabesque','Aqui está o resumo do Studio.'],alunas:['Cadastro de alunas','Arabesque Studio de Dança · Gestão'],turmas:['Turmas e horários','Arabesque Studio de Dança · Gestão'],matriculas:['Matrículas','Arabesque Studio de Dança · Gestão'],financeiro:['Financeiro','Arabesque Studio de Dança · Gestão'],frequencia:['Frequência','Arabesque Studio de Dança · Gestão'],autorizacoes:['Autorizações','Arabesque Studio de Dança · Gestão'],documentos:['Documentos','Arabesque Studio de Dança · Gestão'],notificacoes:['Notificações','Arabesque Studio de Dança · Gestão'],relatorios:['Relatórios','Arabesque Studio de Dança · Gestão'],configuracoes:['Configurações','Arabesque Studio de Dança · Gestão']};
+    const labels={lojinha:['Lojinha','Produtos, estoque e vendas do Studio'],dashboard:['Olá, Arabesque','Aqui está o resumo do Studio.'],alunas:['Cadastro de alunas','Arabesque Studio de Dança · Gestão'],turmas:['Turmas e horários','Arabesque Studio de Dança · Gestão'],matriculas:['Matrículas','Arabesque Studio de Dança · Gestão'],financeiro:['Financeiro','Arabesque Studio de Dança · Gestão'],frequencia:['Frequência','Arabesque Studio de Dança · Gestão'],autorizacoes:['Autorizações','Arabesque Studio de Dança · Gestão'],documentos:['Documentos','Arabesque Studio de Dança · Gestão'],notificacoes:['Notificações','Arabesque Studio de Dança · Gestão'],relatorios:['Relatórios','Arabesque Studio de Dança · Gestão'],configuracoes:['Configurações','Arabesque Studio de Dança · Gestão']};
     document.getElementById('pageTitle').textContent=labels[page][0]; document.getElementById('pageSubtitle').textContent=labels[page][1];
-    content.innerHTML=pageRenderers[page](); document.getElementById('globalSearchBox').hidden=page==='turmas';
+    content.innerHTML=pageRenderers[page](); document.getElementById('globalSearchBox').hidden=page==='turmas'||page==='lojinha';
+    if(page==='lojinha') window.initArabesqueShop(document.getElementById('shop-mount'), request, token);
     window.scrollTo(0,0); loadPhotoImages(content);
   }
 
