@@ -159,3 +159,4 @@
 .crypto-hold-indicator>.icon{width:31px;height:31px;color:#fff;stroke-width:2.2}
 .crypto-hold-progress>span{padding:0 20px;text-align:center}
 .crypto-hold-active .shell,.crypto-hold-active .mobile-bottom,.crypto-hold-active #overlay,.crypto-hold-active #drawer,.crypto-hold-active .toast{opacity:0!important;pointer-events:none!important;transition:opacity 2s ease!important}
+.student-shop-payments h3{margin:0 0 14px;color:#612940}.student-payment-card{padding:16px;margin-bottom:12px;border:1px solid #f0dce5;border-radius:14px;background:#fff9fc}.student-payment-card p{color:#8a7482;font-size:12px}.student-payment-card>div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #f0e3ea;font-size:12px}
