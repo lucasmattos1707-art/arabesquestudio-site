@@ -60,3 +60,6 @@
 .ab-stock .ab-history ul{list-style:none;padding:0;margin:0}
 .ab-stock .ab-history li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ead1d9;flex-wrap:wrap}
 .ab-stock .ab-confirm:disabled{opacity:.5;cursor:wait}
+
+.ab-stock .ab-action{min-height:58px;padding:10px;line-height:1}
+.ab-stock .ab-action svg{width:30px;height:30px;stroke-width:1.8}
