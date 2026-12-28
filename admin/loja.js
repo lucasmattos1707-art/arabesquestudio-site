@@ -1,4 +1,4 @@
-window.initArabesqueShop = async function (mount, request, token, students, loadPhotos) {
+window.initArabesqueShop = async function (mount, request, token, students, loadPhotos, defaultStudentPortrait) {
   const base = '/shop';
   let products = [], sales = [], orders = [], mode = '', activeId = null, imageKey = null, uploading = false, objectUrls = [], previousFocus;
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -13,7 +13,7 @@ window.initArabesqueShop = async function (mount, request, token, students, load
     let deleting=false;
     const history=document.createElement('section'); history.className='ab-history'; root.insertBefore(history,root.querySelector('[data-ab-add-area]') || root.querySelector('.ab-add-area'));
     const notify = text => {toast.textContent=text;toast.hidden=false;setTimeout(()=>{toast.hidden=true;},4000);};
-    const checkout=window.createShopCheckout({root,request,students,refresh,notify,loadPhotos,getProducts:()=>products});
+    const checkout=window.createShopCheckout({root,request,students,refresh,notify,loadPhotos,defaultStudentPortrait,getProducts:()=>products});
     async function loadImage(img,key) { try {const id=key.split('/').pop().replace('.webp',''); const r=await fetch('https://fluentlevelup.com/api/arabesque/admin/shop/image/'+encodeURIComponent(id),{headers:{Authorization:'Bearer '+token}});if(!r.ok)return;const url=URL.createObjectURL(await r.blob());if(!img.isConnected){URL.revokeObjectURL(url);return;}objectUrls.push(url);img.src=url;}catch{}}
     function render() {
       objectUrls.forEach(URL.revokeObjectURL);objectUrls=[];

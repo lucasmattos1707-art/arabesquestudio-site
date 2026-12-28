@@ -133,11 +133,19 @@
     return `<span class="student-source">${student.sourceLeadId ? 'Plano TOP' : 'Cadastro admin'}</span>`;
   }
 
+  function defaultStudentPortrait(student) {
+    if (!student?.id) return '';
+    const ordered=[...students].sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+    const index=ordered.findIndex(item=>String(item.id)===String(student.id));
+    return index<0?'':`/admin/student-portraits-v2/${String(index%50+1).padStart(2,'0')}.webp`;
+  }
+
   function avatar(student, large = false) {
     const size = large ? ' avatar-large' : '';
     const photo = student?.hasPhoto ? ` data-photo-student="${esc(student.id)}" data-photo-approved="true"` : '';
     const approved = student?.hasPhoto ? '<span class="photo-approved" aria-label="Foto aprovada" title="Foto aprovada"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.2 8.2 3.1 3.1 6.5-6.6"/></svg></span>' : '';
-    const inside = student?.hasPhoto ? '' : `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="14" r="8"/><path d="M6 35c0-8 6-13 14-13s14 5 14 13Z"/></svg>`;
+    const placeholder=defaultStudentPortrait(student);
+    const inside = student?.hasPhoto ? '' : placeholder ? `<img src="${esc(placeholder)}" alt="">` : `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="14" r="8"/><path d="M6 35c0-8 6-13 14-13s14 5 14 13Z"/></svg>`;
     return `<span class="avatar${size}"${photo}>${inside}${approved}</span>`;
   }
 
@@ -255,7 +263,7 @@
 
   function alunasPage() {
     const otherStatuses=[...new Set(students.map(student=>student.status).filter(Boolean))].filter(status=>!ACTIVE_STUDENT_STATUSES.includes(status));
-    return pageHead('Cadastro de alunas',`${filteredStudents().length} de ${students.length} cadastros.`, '<button class="secondary" type="button" data-action="assign-portraits">Distribuir 50 retratos</button><button class="primary" type="button" data-action="newstudent">'+icon('plus')+' Nova aluna</button>')
+    return pageHead('Cadastro de alunas',`${filteredStudents().length} de ${students.length} cadastros.`, '<button class="primary" type="button" data-action="newstudent">'+icon('plus')+' Nova aluna</button>')
       + `<section class="card"><div class="toolbar"><input class="field" id="studentSearch" placeholder="Buscar nome, responsável ou turma" value="${esc(query)}"><select class="field" id="studentFilter"><option value="active" ${studentFilter==='active'?'selected':''}>Ativas</option><option value="all" ${studentFilter==='all'?'selected':''}>Todos os status</option>${otherStatuses.map(status=>`<option value="${esc(status)}" ${studentFilter===status?'selected':''}>${esc(status)}</option>`).join('')}</select><select class="field" id="classFilter"><option value="all">Todas as turmas</option>${classes.map(group=>`<option value="${esc(group.id)}" ${String(classFilter)===String(group.id)?'selected':''}>${esc(group.name)}</option>`).join('')}</select></div>${studentTable()}</section>`;
   }
 
@@ -340,7 +348,7 @@
     const labels={lojinha:['Lojinha','Produtos, estoque e vendas do Studio'],dashboard:['Olá, Arabesque','Aqui está o resumo do Studio.'],alunas:['Cadastro de alunas','Arabesque Studio de Dança · Gestão'],turmas:['Turmas e horários','Arabesque Studio de Dança · Gestão'],matriculas:['Matrículas','Arabesque Studio de Dança · Gestão'],financeiro:['Financeiro','Arabesque Studio de Dança · Gestão'],frequencia:['Frequência','Arabesque Studio de Dança · Gestão'],autorizacoes:['Autorizações','Arabesque Studio de Dança · Gestão'],documentos:['Documentos','Arabesque Studio de Dança · Gestão'],notificacoes:['Notificações','Arabesque Studio de Dança · Gestão'],relatorios:['Relatórios','Arabesque Studio de Dança · Gestão'],configuracoes:['Configurações','Arabesque Studio de Dança · Gestão']};
     document.getElementById('pageTitle').textContent=labels[page][0]; document.getElementById('pageSubtitle').textContent=labels[page][1];
     content.innerHTML=pageRenderers[page](); document.getElementById('globalSearchBox').hidden=page==='turmas'||page==='lojinha';
-    if(page==='lojinha') window.initArabesqueShop(document.getElementById('shop-mount'), request, token, students, loadPhotoImages);
+    if(page==='lojinha') window.initArabesqueShop(document.getElementById('shop-mount'), request, token, students, loadPhotoImages, defaultStudentPortrait);
     window.scrollTo(0,0); loadPhotoImages(content);
   }
 
@@ -449,15 +457,6 @@
     try {const data=await request('/shop/orders?studentId='+encodeURIComponent(studentId));if(!target?.isConnected)return;const amount=cents=>money(cents/100);const date=value=>!value?'—':String(value).includes('T')?new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo'}).format(new Date(value)):dateBR(value);const methods={pix:'Pix',credito:'Cartão de crédito',debito:'Cartão de débito',dinheiro:'Dinheiro',boleto:'Boleto',cheque:'Cheque',carne:'Carnê'};target.innerHTML=data.orders.length?`<h3>Compras da lojinha</h3>${data.orders.map(order=>`<section class="student-payment-card"><strong>${amount(order.totalCents)} · ${date(order.createdAt)}</strong><p>${esc(order.items.map(i=>`${i.quantity}× ${i.name}`).join(', '))}</p><p>${esc(methods[order.method]||order.method)} · ${order.paymentType==='avista'?'À vista':'Parcelado'}</p>${order.installments.map(part=>`<div><span>${order.installments.length>1?`${part.number}ª parcela · ${date(part.dueDate)}`:'À vista'}</span><b>${amount(part.amountCents)} · ${part.status==='received'?'Recebido':'Pendente'}</b></div>`).join('')}</section>`).join('')}`:'<p class="notice">Nenhuma compra da lojinha registrada para esta aluna.</p>';}catch(e){if(target?.isConnected)target.textContent=e.message||'Não foi possível carregar os pagamentos.';}
   }
 
-  async function assignDefaultStudentPortraits(button) {
-    const targets=students.filter(student=>!student.hasPhoto).sort((a,b)=>String(a.studentName).localeCompare(String(b.studentName),'pt-BR',{sensitivity:'base'}));
-    if(targets.length!==50){toast(`Encontrei ${targets.length} alunas sem foto. A distribuição precisa de exatamente 50 alunas sem foto para manter a ordem dos retratos.`);return;}
-    if(!window.confirm('Distribuir os 50 retratos em ordem alfabética entre as 50 alunas sem foto? As fotos já cadastradas serão preservadas.'))return;
-    button.disabled=true;let saved=0;
-    try { for(let i=0;i<targets.length;i++){button.textContent=`Salvando retrato ${i+1} de 50…`;const response=await fetch(`/admin/student-portraits/${String(i+1).padStart(2,'0')}.webp`,{cache:'force-cache'});if(!response.ok)throw new Error(`Não foi possível carregar o retrato ${i+1}.`);const image=await response.arrayBuffer();await request(`/general-management/students/${encodeURIComponent(targets[i].id)}/photo`,{method:'PUT',headers:{'Content-Type':'image/webp'},body:image});saved++;}await loadData();current='alunas';go('alunas');toast('Os 50 retratos foram atribuídos em ordem alfabética.');}
-    catch(error){await loadData();current='alunas';go('alunas');toast(`Foram salvos ${saved} retratos. ${error.message||'Confira a conexão e tente novamente.'}`);}
-    finally{button.disabled=false;button.innerHTML=icon('plus')+' Distribuir 50 retratos';}
-  }
 
   function classForm() {
     showDrawer(`<div class="drawer-head"><div><h2>Nova turma</h2><span class="tiny">Cadastre uma turma real do Studio</span></div>${closeButton()}</div><form id="classForm" class="formgrid registration-form"><label class="wide">Nome da turma<input class="field" name="name" maxlength="100" required></label><label>Idade mínima<input class="field" type="number" name="ageMin" min="1" max="99" step="1" inputmode="numeric" required></label><label>Idade máxima<input class="field" type="number" name="ageMax" min="1" max="99" step="1" inputmode="numeric" required></label><label>Modalidade<select class="field" name="modality" required><option value="">Selecione</option><option>Ballet</option><option>Jazz</option><option>Ballet e Jazz</option></select></label><label class="wide">Professora<input class="field" name="teacher" maxlength="120" required></label><label class="wide">Dias da semana<details class="weekday-picker"><summary data-weekday-summary>Selecione os dias</summary><div class="weekday-options">${['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'].map(day=>`<label><input type="checkbox" name="weekday" value="${day}"><span>${day}</span></label>`).join('')}</div></details></label><label>Horário<input class="field" type="time" name="time" required></label><label>Limite de vagas<input class="field" type="number" min="1" max="100" name="capacity" required></label><button class="primary wide" type="submit">Salvar turma</button></form>`);
@@ -584,7 +583,6 @@
     const data=button.dataset;
     if(data.page){ closeDrawer(); query=''; go(data.page); toggleMenu(false); }
     else if(data.action==='newstudent') studentForm();
-    else if(data.action==='assign-portraits') assignDefaultStudentPortraits(button);
     else if(data.action==='capture-student-photo') drawer.querySelector('#studentForm [name="photoFile"]')?.click();
     else if(data.action==='create-student-form') createStudentFormLink(data.studentId,button);
     else if(button.hasAttribute('data-copy-form-link')) navigator.clipboard.writeText(button.dataset.copyFormLink).then(()=>toast('Link copiado.')).catch(()=>{const input=drawer.querySelector('.student-form-link-value input');input?.select();toast('Selecione e copie o link.');});
