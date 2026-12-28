@@ -91,3 +91,11 @@
 .ab-stock .ab-add-area:empty{display:none}
 @media(max-width:1250px){.ab-stock.shop-floating-bar{left:234px}}
 @media(max-width:970px){.ab-stock.shop-floating-bar{left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom))}}
+/* Imagem e texto ocupam áreas separadas no checkout. */
+.ab-stock .shop-method,.ab-stock .shop-terms button{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:7px;min-width:0;height:auto;min-height:0;padding:0;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;text-align:center}
+.ab-stock .shop-method-art,.ab-stock .shop-term-art{display:grid;place-items:center;flex:none;width:100%;height:88px;max-width:none;padding:8px;border:1px solid #eed7df;border-radius:15px;background:#fff;box-sizing:border-box}
+.ab-stock .shop-method.is-selected .shop-method-art,.ab-stock .shop-terms button.is-selected .shop-term-art{border:2px solid #d25c86;box-shadow:0 4px 14px #ac567322}
+.ab-stock .shop-method-art img,.ab-stock .shop-term-art img{width:100%;height:100%;object-fit:contain}
+.ab-stock .shop-method>span:last-child,.ab-stock .shop-terms button>b,.ab-stock .shop-terms button>small{display:block;max-width:100%;line-height:1.3;overflow-wrap:anywhere}
+.ab-stock .shop-terms button>small{margin-top:-3px}
+@media(max-width:700px){.ab-stock .shop-method-art,.ab-stock .shop-term-art{width:100%;height:75px}.ab-stock .shop-method{font-size:10px}}
