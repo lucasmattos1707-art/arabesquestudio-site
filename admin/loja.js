@@ -43,5 +43,13 @@ window.initArabesqueShop = async function (mount, request, token, students, load
     grid.addEventListener('click',e=>{const b=e.target.closest('[data-shop-action]');if(b)open(b.dataset.shopAction,b.dataset.id);});
     form.addEventListener('submit',async e=>{e.preventDefault();if(uploading||!form.reportValidity())return;if(mode==='sell'){const p=products.find(x=>x.id===activeId);if(!p){error.textContent='Produto não encontrado.';return;}const n=Number(new FormData(form).get('amount'));if(checkout.add(p,n))dialog.close();return;}confirm.disabled=true;error.textContent='';const d=new FormData(form);try{let path,method,body;if(mode==='new'||mode==='edit'){const raw=String(d.get('price')||'');body={name:String(d.get('name')||'').trim(),priceCents:raw===''?null:Math.round(Number(raw)*100),imageKey};if(mode==='new')body.stock=Number(d.get('stock'));path=mode==='new'?'/products':'/products/'+encodeURIComponent(activeId);method=mode==='new'?'POST':'PUT';}else{path='/products/'+encodeURIComponent(activeId)+'/movements';method='POST';body={kind:mode==='sell'?'sale':'addition',quantity:Number(d.get('amount'))};}await request(base+path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});dialog.close();notify(mode==='sell'?'Venda registrada!':mode==='add'?'Estoque atualizado!':'Produto salvo!');try{await refresh();}catch(e){notify('Salvo, mas não foi possível atualizar a lista. Abra a lojinha novamente.');}}catch(e){error.textContent=e.message;}finally{confirm.disabled=false;}});
     await refresh();
+    if (!mount.isConnected) return;
+    const toolbar=document.createElement('div');
+    toolbar.className='ab-stock shop-floating-bar';
+    toolbar.append(checkout.cartButton,root.querySelector('[data-ab-new]'));
+    document.body.append(toolbar);
+    const parent=mount.parentNode;
+    const observer=new MutationObserver(()=>{if(!mount.isConnected){toolbar.remove();observer.disconnect();}});
+    observer.observe(parent,{childList:true});
   } catch(e) { if(mount.isConnected) mount.innerHTML=`<section class="card">${esc(e.message || 'Não foi possível carregar a lojinha.')}</section>`; }
 };
