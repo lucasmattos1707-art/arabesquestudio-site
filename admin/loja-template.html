@@ -11,6 +11,14 @@
       <div class="ab-modal-actions"><button type="button" class="ab-cancel" data-ab-close>Cancelar</button><button type="submit" class="ab-confirm" data-ab-confirm>Confirmar</button></div>
     </form>
   </dialog>
+  <dialog class="ab-dialog ab-product-dialog" data-ab-product-dialog aria-labelledby="ab-product-title">
+    <div class="ab-form">
+      <div class="ab-product-head"><h2 class="ab-modal-title" data-ab-product-title id="ab-product-title"></h2><button type="button" class="ab-close" data-ab-product-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div class="ab-product-image"><img data-ab-product-image alt=""></div>
+      <div class="ab-product-placeholder" data-ab-product-placeholder hidden>Sem imagem cadastrada</div>
+      <div class="ab-product-inventory"><h3>Estoque atual</h3><table aria-label="Estoque atual do produto"><tbody data-ab-product-stock></tbody></table></div>
+    </div>
+  </dialog>
   <dialog class="ab-dialog ab-delete-dialog" data-ab-delete-dialog aria-labelledby="ab-delete-title">
     <div class="ab-form"><div class="ab-modal-head"><h2 class="ab-modal-title" id="ab-delete-title">Excluir produto?</h2></div>
       <p class="ab-context" data-ab-delete-message></p><p class="ab-note">O produto sairá da lojinha. As vendas já registradas serão mantidas.</p>
