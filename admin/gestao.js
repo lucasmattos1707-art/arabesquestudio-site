@@ -349,7 +349,7 @@
 
   function go(page) {
     if (!pageRenderers[page]) return;
-    current=page; renderNav();
+    current=page; document.body.classList.toggle('aulas-fullscreen',page==='aulas'); renderNav();
     const labels={lojinha:['Lojinha','Produtos, estoque e vendas do Studio'],dashboard:['Olá, Arabesque','Aqui está o resumo do Studio.'],alunas:['Cadastro de alunas','Arabesque Studio de Dança · Gestão'],turmas:['Turmas e horários','Arabesque Studio de Dança · Gestão'],matriculas:['Matrículas','Arabesque Studio de Dança · Gestão'],financeiro:['Financeiro','Arabesque Studio de Dança · Gestão'],frequencia:['Frequência','Arabesque Studio de Dança · Gestão'],aulas:['Aulas','Planejamento e acompanhamento das aulas do Studio'],autorizacoes:['Autorizações','Arabesque Studio de Dança · Gestão'],documentos:['Documentos','Arabesque Studio de Dança · Gestão'],notificacoes:['Notificações','Arabesque Studio de Dança · Gestão'],relatorios:['Relatórios','Arabesque Studio de Dança · Gestão'],configuracoes:['Configurações','Arabesque Studio de Dança · Gestão']};
     document.getElementById('pageTitle').textContent=labels[page][0]; document.getElementById('pageSubtitle').textContent=labels[page][1];
     content.innerHTML=pageRenderers[page](); document.getElementById('globalSearchBox').hidden=page==='turmas'||page==='lojinha'||page==='aulas';

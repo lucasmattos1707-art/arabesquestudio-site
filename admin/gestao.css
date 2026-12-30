@@ -164,3 +164,9 @@
 .student-overdue-badge{display:grid;place-items:center;flex:none;min-width:23px;height:23px;padding:0 6px;border-radius:50%;background:#e33d50;color:white;font-size:12px;font-weight:700;line-height:1;margin-left:5px}.student-overdue-badge:hover{background:#bb273d}
 
 .lessons-frame{display:block;width:100%;min-height:calc(100vh - 190px);border:0;border-radius:20px;background:#fff}
+body.aulas-fullscreen{overflow:hidden;background:#f7e2ec}
+body.aulas-fullscreen .shell{display:block;width:100%;height:100vh;min-height:100vh}
+body.aulas-fullscreen .sidebar,body.aulas-fullscreen .nav-backdrop,body.aulas-fullscreen .mobile-bottom,body.aulas-fullscreen .topbar,body.aulas-fullscreen #overlay,body.aulas-fullscreen .drawer{display:none!important}
+body.aulas-fullscreen .main{display:block;width:100%;max-width:none;height:100vh;min-height:100vh;margin:0;padding:0;overflow:hidden}
+body.aulas-fullscreen #content{width:100%;height:100vh;min-height:100vh;margin:0;padding:0}
+body.aulas-fullscreen .lessons-frame{width:100%;height:100vh;min-height:100vh;border:0;border-radius:0;background:#f7e2ec}
