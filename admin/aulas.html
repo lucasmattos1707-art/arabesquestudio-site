@@ -91,7 +91,7 @@ async function loadStudentPhotos(){const roster=[...STUDENTS];await Promise.all(
 const dateLocal=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const KEY='arabesque.pedagogico.v2';const defaults={group:'',date:dateLocal(),plans:{},sessions:[],attendance:{},program:{},library:{music:[],materials:[]},active:null};let store;try{store=Object.assign(defaults,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{store=defaults}let storageOK=true;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store));storageOK=true}catch{storageOK=false;toast('Não foi possível salvar neste navegador. Exporte os dados para evitar perdas.')}}
-let view='home',stageIndex=0,planIndex=0,attIndex=0,standalone=false,managementTab='semana',direction=0,modalOpen=false,toastTimeout,reviewMode=false,skipQueue=[],lastNav=0;let startPlans=[],startClassIndex=0,startLessonIndex=0,startFlowBusy=false,planSuggestionCatalog={objectives:[],contentProgram:[],strategies:[]},planSuggestionCatalogReady=false,planSuggestionCatalogLoading=null,touch=null;let wheelSum=0,wheelAt=0;
+ let view='home',stageIndex=0,planIndex=0,attIndex=0,standalone=false,managementTab='semana',direction=0,modalOpen=false,toastTimeout,reviewMode=false,skipQueue=[],lastNav=0;let startPlans=[],startClassIndex=0,startLessonIndex=0,startFlowBusy=false,activeSuggestionInput=null,planSuggestionCatalog={objectives:[],contentProgram:[],strategies:[]},planSuggestionCatalogReady=false,planSuggestionCatalogLoading=null,touch=null;let wheelSum=0,wheelAt=0;
 const esc=(v='')=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const fmtTime=t=>new Date(t).toLocaleTimeString('pt-BR',{hour12:false});const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString('pt-BR');function lessonDisplayName(item){const d=new Date(`${item.date}T12:00:00`),cap=value=>value?value[0].toLocaleUpperCase('pt-BR')+value.slice(1):'';const weekday=new Intl.DateTimeFormat('pt-BR',{weekday:'long'}).format(d).replace(/-feira$/,'');const day=new Intl.DateTimeFormat('pt-BR',{day:'numeric'}).format(d);const month=new Intl.DateTimeFormat('pt-BR',{month:'long'}).format(d);return `${cap(weekday)}, ${day} de ${cap(month)} | ${item.group}`}
 function duration(ms){let s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return [h&&`${h} h`,m&&`${m} min`,(r||(!h&&!m))&&`${r} s`].filter(Boolean).join(' ')}
@@ -123,7 +123,7 @@ async function startClass(){
  try{
   const result=await adminApi('/aulas/approved');
   startPlans=approvedPlansSorted(result.plans||[]);
-  if(!startPlans.length){showModal('Nenhuma aula aprovada','',`<p>Uma aula só pode começar depois que o plano for enviado e aprovado.</p>`,[{label:'Voltar ao menu',cls:'primary',fn:()=>setView('home')}]);return}
+   if(!startPlans.length){showModal('Sem aulas para iniciar','',`<p>Não há aulas com plano aprovado para iniciar agora.</p>`,[{label:'Voltar ao menu',cls:'primary',fn:()=>setView('home')}]);return}
   startClassIndex=0;startLessonIndex=0;startFlowBusy=false;setView('start-class');
  }catch(error){showModal('Não foi possível carregar as aulas','',`<p>${esc(error.message)}</p>`,[{label:'Voltar ao menu',cls:'primary',fn:()=>setView('home')}])}
  finally{startFlowBusy=false}
