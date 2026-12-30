@@ -162,3 +162,5 @@
 .student-shop-payments h3{margin:0 0 14px;color:#612940}.student-payment-card{padding:16px;margin-bottom:12px;border:1px solid #f0dce5;border-radius:14px;background:#fff9fc}.student-payment-card p{color:#8a7482;font-size:12px}.student-payment-card>div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #f0e3ea;font-size:12px}
 .avatar{position:relative;overflow:visible}.photo-approved{position:absolute;right:-3px;bottom:-2px;width:16px;height:16px;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;background:#27ae60;color:#fff;box-shadow:0 1px 3px #183b2b44}.photo-approved svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .student-overdue-badge{display:grid;place-items:center;flex:none;min-width:23px;height:23px;padding:0 6px;border-radius:50%;background:#e33d50;color:white;font-size:12px;font-weight:700;line-height:1;margin-left:5px}.student-overdue-badge:hover{background:#bb273d}
+
+.lessons-frame{display:block;width:100%;min-height:calc(100vh - 190px);border:0;border-radius:20px;background:#fff}
