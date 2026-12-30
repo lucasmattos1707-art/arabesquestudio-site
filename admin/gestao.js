@@ -337,7 +337,7 @@
 
   const pageRenderers = {
     lojinha:()=>`<div id="shop-mount"></div>`, dashboard, alunas:alunasPage, turmas:classesPage, matriculas:matriculasPage, financeiro:financeiroPage,
-    frequencia:frequenciaPage, aulas:()=>`<iframe class="lessons-frame" title="Aulas" src="/admin/aulas.html" loading="lazy"></iframe>`, autorizacoes:()=>documentPage(true), documentos:()=>documentPage(false),
+    frequencia:frequenciaPage, aulas:()=>`<iframe class="lessons-frame" title="Aulas" src="/admin/aulas.html?v=prototype-v2" loading="lazy"></iframe>`, autorizacoes:()=>documentPage(true), documentos:()=>documentPage(false),
     notificacoes:notificationsPage, relatorios:reportsPage, configuracoes:settingsPage
   };
 
@@ -574,6 +574,11 @@
     } catch(error){toast(error.message||'Não foi possível baixar o documento.');}
     finally{button.disabled=false;}
   }
+
+  window.addEventListener('message',event=>{
+    if(event.origin!==window.location.origin||event.data?.type!=='arabesque-aulas-dashboard')return;
+    closeDrawer();query='';go('dashboard');
+  });
 
   document.addEventListener('click',event=>{
     const documentButton=event.target.closest('[data-registration-document]');
